@@ -6,7 +6,7 @@
 export const site = {
   /** The deployed address, e.g. "https://adi.is-a.dev". Used for links in search results and shares. */
   url: "https://portfolio-plum-delta-43.vercel.app" as string,
-  name: "Adi",
+  name: "Aditya Mishra",
   role: "AI engineer",
   focus: ["Agentic AI", "Voice AI"],
   headline: "I build AI agents that listen, think and act.",
@@ -19,7 +19,7 @@ export const site = {
    * transcript as visitors scroll, so keep it spoken and short.
    */
   story: [
-    "I'm Adi, an AI engineer. I build agents you can actually talk to: systems that listen, work out what to do next, and then do it.",
+    "I'm Aditya, an AI engineer. I build agents you can actually talk to: systems that listen, work out what to do next, and then do it.",
     "The problems I like live where language models meet the real world. Turn-taking in a live conversation. A plan the model can't wander away from. A pipeline that answers before the silence gets awkward.",
     "I build on free tiers on purpose. When every token and every second of compute is rationed, you stop prompting and start engineering.",
     "I just shipped a rentals platform with a 3D home tour, and I'm running a study of when AI agents answer from rules that have already changed. Everything I make ends up here, in the city.",
@@ -85,11 +85,11 @@ export const site = {
    */
   offClock: [] as { title: string; note: string }[],
   /** Public contact email. Leave empty to hide the email button. */
-  email: "" as string,
+  email: "adityamishra7990@gmail.com" as string,
   /** Path under /public, e.g. "/resume.pdf". Leave empty to hide. */
   resume: "" as string,
   links: {
     github: "https://github.com/Addy4336",
-    linkedin: "" as string,
+    linkedin: "https://www.linkedin.com/in/aditya-mishra-8303a2264" as string,
   },
 } as const;
