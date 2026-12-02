@@ -87,7 +87,7 @@ export const site = {
   /** Public contact email. Leave empty to hide the email button. */
   email: "adityamishra7990@gmail.com" as string,
   /** Path under /public, e.g. "/resume.pdf". Leave empty to hide. */
-  resume: "" as string,
+  resume: "/resume.pdf" as string,
   links: {
     github: "https://github.com/Addy4336",
     linkedin: "https://www.linkedin.com/in/aditya-mishra-8303a2264" as string,
