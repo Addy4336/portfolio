@@ -20,7 +20,7 @@ export function Hero({ projects }: { projects: Project[] }) {
           </p>
           <h1
             id="hero-title"
-            className="font-display text-[clamp(4rem,16vw,11rem)] font-semibold leading-[0.85] tracking-[-0.04em]"
+            className="font-display text-[clamp(3.5rem,13vw,8.5rem)] font-semibold leading-[0.85] tracking-[-0.04em]"
           >
             {site.name}
             <span className="text-signal">.</span>
@@ -50,7 +50,7 @@ export function Hero({ projects }: { projects: Project[] }) {
           </div>
         </div>
       </div>
-      <p className="pointer-events-none absolute bottom-6 left-1/2 hidden -translate-x-1/2 items-center gap-3 font-mono text-[11px] uppercase tracking-[0.2em] text-paper-dim md:flex">
+      <p className="fly-cue pointer-events-none absolute bottom-6 left-1/2 hidden -translate-x-1/2 items-center gap-3 font-mono text-[11px] uppercase tracking-[0.2em] text-paper-dim md:flex">
         <span className="scroll-cue" aria-hidden />
         scroll to fly in
       </p>

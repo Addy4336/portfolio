@@ -33,6 +33,19 @@ function StatusChip({ project }: { project: Project }) {
 function ProjectPanel({ project, index, district }: { project: Project; index: number; district: DistrictId }) {
   return (
     <article className="rounded-2xl border border-line bg-void/90 p-5 sm:p-7">
+      {(project.cover ?? project.video?.poster) && (
+        // width/height reserve the space, so the card never shifts as the image loads
+        // eslint-disable-next-line @next/next/no-img-element -- static export, no image optimiser
+        <img
+          src={project.cover ?? project.video?.poster}
+          alt=""
+          width={1280}
+          height={720}
+          loading="lazy"
+          decoding="async"
+          className="mb-5 h-36 w-full rounded-xl border border-line object-cover object-top sm:h-32 [@media(max-height:820px)]:md:hidden"
+        />
+      )}
       <p className="font-mono text-[11px] uppercase tracking-[0.16em] text-paper-dim">
         District 0{index + 1} · {DISTRICT_NAMES[district]}
       </p>
@@ -42,7 +55,7 @@ function ProjectPanel({ project, index, district }: { project: Project; index: n
       </div>
       <h3 className="mt-3 font-display text-3xl font-semibold tracking-tight sm:text-4xl">{project.title}</h3>
       <p className="mt-2 text-lg leading-snug text-paper">{project.tagline}</p>
-      <p className="mt-3 hidden leading-relaxed text-paper-dim sm:block">{project.summary}</p>
+      <p className="mt-3 text-[15px] leading-relaxed text-paper-dim sm:text-base">{project.summary}</p>
       <p className="mt-3 text-sm text-paper-dim">
         <span className="text-paper">Role</span> · {project.role}
       </p>
@@ -53,7 +66,12 @@ function ProjectPanel({ project, index, district }: { project: Project; index: n
           </li>
         ))}
       </ul>
-      {project.progress < 1 && (
+      {project.progressNote ? (
+        <p className="mt-5 flex items-center gap-2 font-mono text-xs text-paper">
+          <span className="size-1.5 rounded-full bg-signal" aria-hidden />
+          {project.progressNote}
+        </p>
+      ) : project.progress < 1 && (
         <div className="mt-5">
           <div className="flex justify-between font-mono text-[11px] uppercase tracking-[0.12em] text-paper-dim">
             <span>Construction</span>
@@ -100,7 +118,7 @@ function ProjectPanel({ project, index, district }: { project: Project; index: n
 function DistrictSection({ id, children }: { id: DistrictId; children: React.ReactNode }) {
   const right = TEXT_SIDE[id] === "right";
   return (
-    <section id={`district-${id}`} data-cam={`district-${id}`} data-cam-hold="0.7" className="relative min-h-[160svh]">
+    <section id={`district-${id}`} data-cam={`district-${id}`} data-cam-hold="0.6" className="relative min-h-[125svh]">
       <div className="sticky top-0 flex min-h-svh items-end px-4 pb-8 pt-24 sm:px-8 md:items-center md:pb-0">
         <div className="mx-auto w-full max-w-7xl">
           <div className={`md:w-[min(32rem,44vw)] ${right ? "md:ml-auto" : ""}`}>{children}</div>
@@ -122,14 +140,14 @@ export function Work({ projects, city }: Props) {
   return (
     <div id="work">
       <div className="px-4 pb-8 pt-24 sm:px-8">
-        <div className="mx-auto max-w-7xl">
+        <div className="mx-auto max-w-7xl rounded-2xl bg-void/88 p-5 md:bg-transparent md:p-0">
           <p className="font-mono text-xs uppercase tracking-[0.18em] text-signal">Districts · work</p>
           <h2 className="mt-3 max-w-2xl font-display text-3xl font-semibold tracking-tight sm:text-5xl">
             Every project gets its own corner of the city.
           </h2>
           <p className="mt-4 max-w-xl leading-relaxed text-paper-dim">
-            The city grows with the work: finished projects stand complete, the ones in progress
-            are still under scaffolding, and new side projects open a kiosk on Workshop Row.
+            The city grows with the work: finished projects stand complete, and the ones in progress
+            are still under scaffolding.
           </p>
         </div>
       </div>
@@ -140,39 +158,35 @@ export function Work({ projects, city }: Props) {
         </DistrictSection>
       ))}
 
+      {side.length > 0 && (
       <DistrictSection id="workshop">
         <div className="rounded-2xl border border-line bg-void/90 p-5 sm:p-7">
           <p className="font-mono text-[11px] uppercase tracking-[0.16em] text-paper-dim">
             District 0{flagships.length + 1} · {DISTRICT_NAMES.workshop}
           </p>
           <h3 className="mt-3 font-display text-3xl font-semibold tracking-tight">Side projects</h3>
-          {side.length ? (
-            <ul className="mt-5 space-y-2">
-              {side.map((p) => (
-                <li key={p.slug}>
-                  <Link
-                    href={`/work/${p.slug}/`}
-                    className="flex items-baseline justify-between gap-4 rounded-xl border border-line px-4 py-3 hover:border-paper/30"
-                  >
-                    <span>
-                      <span className="font-display">{p.title}</span>
-                      <span className="mt-0.5 block text-sm text-paper-dim">{p.tagline}</span>
-                    </span>
-                    <span className="font-mono text-[11px] uppercase text-paper-dim">{statusLabel[p.status]}</span>
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          ) : (
-            <p className="mt-3 leading-relaxed text-paper-dim">
-              Smaller builds open a kiosk here as they ship. The first ones arrive this month.
-            </p>
-          )}
+          <ul className="mt-5 space-y-2">
+            {side.map((p) => (
+              <li key={p.slug}>
+                <Link
+                  href={`/work/${p.slug}/`}
+                  className="flex items-baseline justify-between gap-4 rounded-xl border border-line px-4 py-3 hover:border-paper/30"
+                >
+                  <span>
+                    <span className="font-display">{p.title}</span>
+                    <span className="mt-0.5 block text-sm text-paper-dim">{p.tagline}</span>
+                  </span>
+                  <span className="font-mono text-[11px] uppercase text-paper-dim">{statusLabel[p.status]}</span>
+                </Link>
+              </li>
+            ))}
+          </ul>
           <p className="mt-5 font-mono text-xs text-paper-dim">
             <span className="text-signal">●</span> {free} plot{free === 1 ? "" : "s"} free
           </p>
         </div>
       </DistrictSection>
+      )}
     </div>
   );
 }

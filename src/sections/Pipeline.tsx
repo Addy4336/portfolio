@@ -86,14 +86,14 @@ export function Pipeline({ stages, toolbox }: Props) {
         aria-labelledby="pipeline-title"
         className="relative min-h-[330svh]"
       >
-        <div className="sticky top-0 flex min-h-svh items-end px-4 pb-8 pt-24 sm:px-8 md:items-center md:pb-0">
+        <div className="sticky top-0 flex min-h-svh items-end px-4 pb-8 pt-24 sm:px-8 md:items-center md:pb-0 [@media(max-height:820px)]:md:pt-20">
           <div className="mx-auto w-full max-w-7xl">
             <div className="md:w-[min(31rem,44vw)]">
               <p className="font-mono text-xs uppercase tracking-[0.18em] text-signal">Transit · how I build</p>
               <h2 id="pipeline-title" className="mt-3 font-display text-3xl font-semibold tracking-tight sm:text-4xl">
                 Every request takes the same trip.
               </h2>
-              <p className="mt-4 hidden max-w-md leading-relaxed text-paper-dim md:block">
+              <p className="mt-4 hidden max-w-md leading-relaxed text-paper-dim md:block [@media(max-height:820px)]:md:hidden">
                 A voice agent is a relay: audio comes in, gets understood, gets thought about,
                 sometimes does something in the world, and goes back out as speech. Scroll to
                 ride one request around the city.
@@ -109,7 +109,7 @@ export function Pipeline({ stages, toolbox }: Props) {
                         type="button"
                         onClick={() => goTo(i)}
                         aria-current={on ? "step" : undefined}
-                        className={`w-full rounded-xl border px-4 py-3 text-left transition-colors ${
+                        className={`w-full rounded-xl border px-4 py-3 text-left transition-colors [@media(max-height:820px)]:py-2.5 ${
                           on ? "border-signal/60 bg-void/90" : "border-line bg-void/70 hover:border-paper/25"
                         }`}
                       >
@@ -154,16 +154,7 @@ export function Pipeline({ stages, toolbox }: Props) {
                 </div>
               </div>
 
-              <RequestLog stages={stages} active={active} />
-
-              <button
-                type="button"
-                onClick={play}
-                className="group mt-4 inline-flex items-center gap-2 rounded-full border border-line bg-void/70 px-4 py-2 text-sm text-paper transition-colors hover:border-signal hover:text-signal"
-              >
-                <Play size={14} aria-hidden className="fill-current" />
-                Play the trip
-              </button>
+              <RequestLog stages={stages} active={active} onPlay={play} />
             </div>
           </div>
         </div>
@@ -198,10 +189,20 @@ function StackChips({ stack }: { stack: readonly string[] }) {
 }
 
 /** The example request's log: one line per stage, revealed as the trip progresses. */
-function RequestLog({ stages, active }: { stages: readonly Stage[]; active: number }) {
+function RequestLog({ stages, active, onPlay }: { stages: readonly Stage[]; active: number; onPlay: () => void }) {
   return (
     <div className="mt-4 rounded-xl border border-line bg-void/90 px-4 py-3 font-mono text-[11px] leading-relaxed sm:text-xs">
-      <p className="mb-1.5 uppercase tracking-[0.14em] text-paper-dim">example request</p>
+      <div className="mb-1.5 flex items-center justify-between gap-3">
+        <p className="uppercase tracking-[0.14em] text-paper-dim">example request</p>
+        <button
+          type="button"
+          onClick={onPlay}
+          className="inline-flex items-center gap-1.5 rounded-full border border-line px-3 py-1 font-sans text-xs text-paper transition-colors hover:border-signal hover:text-signal"
+        >
+          <Play size={12} aria-hidden className="fill-current" />
+          Play the trip
+        </button>
+      </div>
       <ol aria-label="Example request log">
         {stages.map((stage, i) => (
           <li

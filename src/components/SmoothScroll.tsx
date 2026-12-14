@@ -54,7 +54,7 @@ export function SmoothScroll() {
     import("lenis").then(({ default: LenisCtor }) => {
       if (cancelled) return;
       window.removeEventListener("scroll", updateFromNative);
-      const instance = new LenisCtor({ autoRaf: true, anchors: true, lerp: 0.1 });
+      const instance = new LenisCtor({ autoRaf: true, anchors: { offset: -80 }, lerp: 0.1 });
       lenis = instance;
       const off = instance.on("scroll", (l) => {
         scrollState.progress = l.progress;

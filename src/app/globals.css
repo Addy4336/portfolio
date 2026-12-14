@@ -292,6 +292,16 @@ html[data-tier="0"] .stage-grid {
   }
 }
 
+/* Anchor jumps land below the fixed header (Lenis applies its own offset). */
+html {
+  scroll-padding-top: 5rem;
+}
+
+/* The fly-in cue means nothing when the still image is showing instead of the city. */
+html[data-tier="0"] .fly-cue {
+  display: none;
+}
+
 /* Over a building in the 3D city the bare page behind the text is clickable. */
 html[data-city-hover] body,
 html[data-city-hover] section {

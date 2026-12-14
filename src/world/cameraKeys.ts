@@ -42,7 +42,7 @@ function districtShot(cx: number, cz: number, lift: number, textSide: "left" | "
 
 export const CAMERA_KEYS = {
   hero: {
-    desktop: { position: [17, 13, 18], target: [0, 1, 0], fov: 30, frame: [-0.24, 0.02] },
+    desktop: { position: [17, 13, 18], target: [0, 1, 0], fov: 30, frame: [-0.3, 0.02] },
     mobile: { position: [22, 19, 24], target: [0, 1.2, 0], fov: 34, frame: [0, 0.27] },
   },
   // Low angle on Adi standing on the HQ plaza, the tower rising behind.

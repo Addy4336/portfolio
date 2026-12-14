@@ -12,10 +12,13 @@ import { join } from "node:path";
 
 const BASE = process.argv[2] ?? "http://localhost:4173";
 const CHROME = process.env.CHROME ?? "C:/Program Files/Google/Chrome/Application/chrome.exe";
-const OUT = join(process.cwd(), ".shots");
+// SHOTS_DIR sends a run to its own folder, e.g. .shots/before and .shots/after.
+const OUT = join(process.cwd(), process.env.SHOTS_DIR || ".shots");
 
 const desktop = { width: 1440, height: 900, mobile: false, scale: 1 };
 const phone = { width: 390, height: 844, mobile: true, scale: 2 };
+const phone375 = { width: 375, height: 812, mobile: true, scale: 2 };
+const laptop700 = { width: 1440, height: 700, mobile: false, scale: 1 };
 const og = { width: 1200, height: 630, mobile: false, scale: 1 };
 
 // scroll: an element id plus a fraction of the viewport height past its top, or a pixel offset.
@@ -91,7 +94,29 @@ const ALL = [
   { name: "bench-t1", path: "/?tier=1&bench", device: desktop, scroll: null, wait: 6000, bench: true },
   { name: "bench-t2", path: "/?tier=2&bench", device: desktop, scroll: null, wait: 6000, bench: true },
 ];
-const list = shots.length ? ALL.filter((s) => shots.includes(s.name)) : ALL;
+// Before/after comparison set: the same views at 1440 and 375 px (SHOTS=cmp runs them all).
+const CMP_VIEWS = [
+  ["hero", null],
+  ["about", ["about", 0.9]],
+  ["pipeline", ["pipeline", 0.15]],
+  ["work-intro", ["work", 0.02]],
+  ["studio", ["cam:district-studio", 0.3]],
+  ["lab", ["cam:district-lab", 0.3]],
+  ["contact", ["contact", 0.05]],
+];
+for (const [view, scroll] of CMP_VIEWS) {
+  ALL.push({ name: `cmp-${view}-1440`, group: "cmp", path: "/?tier=2", device: desktop, scroll, wait: 7000 });
+  ALL.push({ name: `cmp-${view}-375`, group: "cmp", path: "/?tier=1", device: phone375, scroll, wait: 7000 });
+}
+// Fit checks: the pipeline's four stages on a short laptop screen, and the Experience section.
+[["listen", 0.15], ["think", 0.75], ["act", 1.35], ["speak", 2.0]].forEach(([stage, f]) =>
+  ALL.push({ name: `fit-pipeline-${stage}-1440x700`, group: "fit", path: "/?tier=2", device: laptop700, scroll: ["pipeline", f], wait: 7000 }),
+);
+ALL.push({ name: "fit-experience-1440", group: "fit", path: "/?tier=2", device: desktop, scroll: ["experience", 0.0], wait: 7000 });
+ALL.push({ name: "fit-menu-375", group: "fit", path: "/?tier=1", device: phone375, scroll: null, wait: 5000, eval: "document.querySelector('[aria-controls=mobile-menu]').click()", after: 600 });
+ALL.push({ name: "fit-reduced-1440", group: "fit", path: "/", device: desktop, scroll: null, wait: 5000, reduced: true });
+ALL.push({ name: "fit-static-1440", group: "fit", path: "/?tier=0", device: desktop, scroll: null, wait: 4000 });
+const list = shots.length ? ALL.filter((s) => shots.includes(s.name) || shots.includes(s.group)) : ALL;
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
@@ -138,6 +163,10 @@ async function main() {
         mobile: d.mobile,
       });
       await send("Emulation.setTouchEmulationEnabled", { enabled: d.mobile });
+      // reduced: emulate "prefers-reduced-motion: reduce" for this shot
+      await send("Emulation.setEmulatedMedia", {
+        features: [{ name: "prefers-reduced-motion", value: shot.reduced ? "reduce" : "no-preference" }],
+      });
       await send("Page.navigate", { url: BASE + shot.path });
       await sleep(shot.wait);
       if (typeof shot.scroll === "number") {

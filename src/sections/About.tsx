@@ -41,9 +41,9 @@ export function About({ story, readouts }: Props) {
       data-cam="about"
       data-cam-hold="0.82"
       aria-labelledby="about-title"
-      className="relative min-h-[240svh]"
+      className="relative md:min-h-[240svh]"
     >
-      <div className="sticky top-0 flex min-h-svh items-end px-4 pb-8 pt-24 sm:px-8 md:items-center md:pb-0">
+      <div className="flex px-4 pb-12 pt-24 sm:px-8 md:sticky md:top-0 md:min-h-svh md:items-center md:pb-0">
         <div className="mx-auto w-full max-w-7xl">
           <div className="md:ml-auto md:w-[min(34rem,46vw)]">
             <button
