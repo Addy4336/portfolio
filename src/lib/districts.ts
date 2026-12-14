@@ -13,7 +13,7 @@ export const DISTRICT_NAMES: Record<DistrictId, string> = {
 /** What the 3D city needs to know about a project (serialisable, no MDX). */
 export type CityProject = Pick<
   Project,
-  "slug" | "title" | "tagline" | "status" | "progress" | "category" | "accent"
+  "slug" | "title" | "tagline" | "status" | "progress" | "progressNote" | "category" | "accent"
 > & {
   district: DistrictId;
   /** Where the building's "try it" portal leads, if the project is live. */
@@ -42,6 +42,7 @@ export function assignDistricts(projects: Project[]): CityProject[] {
     tagline: p.tagline,
     status: p.status,
     progress: p.progress,
+    progressNote: p.progressNote,
     category: p.category,
     accent: p.accent,
     district,

@@ -453,7 +453,7 @@ export function LabLive({ project, shared }: { project: CityProject; shared: Sha
       {project.live && <LivePortal position={labPortalLocal(portrait)} />}
 
       <Sign
-        lines={[`Research Lab · ${Math.round(project.progress * 100)}% built`, project.title]}
+        lines={[project.progressNote ? "Research Lab · results pending" : `Research Lab · ${Math.round(project.progress * 100)}% built`, project.title]}
         position={[0, 2.45, 0.3]}
         accent={project.accent}
       />

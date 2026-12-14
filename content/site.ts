@@ -5,7 +5,7 @@
  */
 export const site = {
   /** The deployed address, e.g. "https://adi.is-a.dev". Used for links in search results and shares. */
-  url: "https://portfolio-plum-delta-43.vercel.app" as string,
+  url: "https://www.aditya-mishra.me" as string,
   name: "Aditya Mishra",
   role: "AI engineer",
   focus: ["Agentic AI", "Voice AI"],
@@ -77,7 +77,41 @@ export const site = {
     "Vitest",
     "pytest",
     "GitHub Actions",
+    "OpenAI Realtime",
+    "Gemini Live",
+    "Plivo",
+    "Deepgram",
+    "Silero VAD",
+    "Mastra",
+    "LangChain.js",
+    "pgvector",
   ],
+  /** Work history, shown in the Experience section. Bullets are the résumé's, word for word. */
+  experience: [
+    {
+      org: "Slaab.ai",
+      role: "AI Engineer",
+      place: "Ahmedabad",
+      dates: "Jun 2025 – Jun 2026",
+      bullets: [
+        "Built and ran BotSlaab's production AI agents across WhatsApp, Telegram, web chat and phone (Node.js/TypeScript, Python, Mastra), serving ~1,000 conversations a day per product analytics; diagnosed and fixed live issues to keep chat and voice stable.",
+        "Built the AI calling system: a Pipecat voice pipeline on Plivo PSTN for inbound and outbound calls, plus browser voice over WebRTC, with voice activity detection and barge-in (caller interruption) via OpenAI Realtime and Gemini Live; streamed LLM output into TTS to keep replies fast.",
+        "Built a pgvector RAG service with tool calling and conversation memory, shared by the voice and chat agents so both answered from the same knowledge base.",
+      ],
+    },
+  ],
+  education: [
+    {
+      org: "TransStadia University",
+      degree: "B.Sc. Computer Science (AI & ET)",
+      place: "Ahmedabad",
+      dates: "2022 – 2025",
+      note: "CGPA 9.07 / 10",
+    },
+  ],
+  /** Shown under the availability line in Contact. */
+  location: "Ahmedabad, open to remote",
+  joining: "Available to join immediately",
   /**
    * Off the clock: a few things outside engineering, shown as lit signs on a
    * little island next to the city. Leave the list empty to hide the section.

@@ -7,6 +7,7 @@ import { OffClock } from "@/sections/OffClock";
 import { Work } from "@/sections/Work";
 import { About, type Readout } from "@/sections/About";
 import { Hero } from "@/sections/Hero";
+import { Experience } from "@/sections/Experience";
 import { Pipeline } from "@/sections/Pipeline";
 
 /** HQ readouts for the About section, derived from the project files. */
@@ -28,12 +29,15 @@ export default function Home() {
     <main>
       <Hero projects={projects} />
       <About story={site.story} readouts={readoutsFor(projects)} />
+      <Experience jobs={site.experience} schools={site.education} />
       <Pipeline stages={site.pipeline} toolbox={site.toolbox} />
       <Work projects={projects} city={assignDistricts(projects)} />
       <OffClock items={site.offClock} />
       <Contact
         name={site.name}
         availability={site.availability}
+        location={site.location}
+        joining={site.joining}
         email={site.email}
         resume={site.resume}
         links={site.links}

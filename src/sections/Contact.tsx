@@ -8,13 +8,15 @@ import { sendFlare } from "@/lib/signal";
 type Props = {
   name: string;
   availability: string;
+  location: string;
+  joining: string;
   email: string;
   resume: string;
   links: { github?: string; linkedin?: string };
 };
 
 /** Contact: the camera pulls back over the whole city; reaching out fires a flare from HQ. */
-export function Contact({ name, availability, email, resume, links }: Props) {
+export function Contact({ name, availability, location, joining, email, resume, links }: Props) {
   const [copied, setCopied] = useState(false);
 
   const copy = async () => {
@@ -48,6 +50,8 @@ export function Contact({ name, availability, email, resume, links }: Props) {
               <span className="size-1.5 rounded-full bg-signal" aria-hidden />
               {availability}
             </p>
+            <p className="mt-2 font-mono text-xs text-paper-dim">{location}</p>
+            <p className="mt-2 font-mono text-xs text-paper-dim">{joining}</p>
 
             <div className="mt-8 flex flex-wrap gap-2">
               {email ? (
@@ -99,8 +103,8 @@ export function Contact({ name, availability, email, resume, links }: Props) {
       <footer className="relative border-t border-line bg-void/85 px-4 py-8 sm:px-8">
         <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-4 text-sm text-paper-dim">
           <p>
-            © {new Date().getFullYear()} {name}. The whole city is drawn in code with three.js, React
-            Three Fiber and GSAP: not a single 3D model was downloaded.
+            © {new Date().getFullYear()} {name}. The whole city is drawn in code with three.js and React
+            Three Fiber: not a single 3D model was downloaded.
           </p>
           <button
             type="button"
