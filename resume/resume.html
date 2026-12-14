@@ -1,0 +1,101 @@
+<!doctype html>
+<!--
+  The résumé served at /resume.pdf. Edit this file, then run `npm run resume`
+  to print it to public/resume.pdf. Rebuilt from the Dec 2026 PDF (v3), word
+  for word, with the portfolio link moved to www.aditya-mishra.me.
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Aditya Mishra - Resume</title>
+<style>
+  @page { size: A4; margin: 0; }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  body {
+    width: 210mm;
+    padding: 28pt 36.5pt 24pt;
+    font: 9.8pt/1.3 "Times New Roman", Times, serif;
+    color: #000;
+  }
+  a { color: inherit; text-decoration: underline; text-underline-offset: 1.5pt; text-decoration-thickness: 0.6pt; }
+  header { text-align: center; }
+  h1 { font-size: 19pt; font-weight: bold; line-height: 1.15; }
+  .tagline { font-style: italic; margin-top: 2.5pt; }
+  .contact { font-size: 9pt; line-height: 1.25; }
+  h2 {
+    font-size: 10.5pt;
+    font-weight: bold;
+    text-transform: uppercase;
+    border-bottom: 0.8pt solid #000;
+    margin-top: 8.5pt;
+    margin-bottom: 3pt;
+    line-height: 1.2;
+  }
+  .row { display: flex; justify-content: space-between; gap: 12pt; }
+  .org { font-size: 10pt; font-weight: bold; margin-top: 1pt; }
+  .role { font-style: italic; }
+  .project { font-weight: bold; margin-top: 3pt; }
+  .project .links { font-weight: normal; }
+  ul { list-style: none; }
+  li { position: relative; padding-left: 11.3pt; margin-top: 0.8pt; }
+  li::before { content: "•"; position: absolute; left: 0; font-size: 10pt; }
+  .skills p { margin-top: 1.4pt; }
+  .skills b { font-weight: bold; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Aditya Mishra</h1>
+  <p class="tagline">AI Engineer · Voice AI &amp; Agentic AI · Ahmedabad, India</p>
+  <p class="contact">+91 9824300710 | <a href="mailto:adityamishra7990@gmail.com">adityamishra7990@gmail.com</a> | <a href="https://www.linkedin.com/in/aditya-mishra-8303a2264">linkedin.com/in/aditya-mishra-8303a2264</a></p>
+  <p class="contact"><a href="https://github.com/Addy4336">github.com/Addy4336</a> | Portfolio: <a href="https://www.aditya-mishra.me/">www.aditya-mishra.me</a></p>
+</header>
+
+<h2>Summary</h2>
+<p>AI engineer who ships production voice and chat agents. One year running live agents at an early-stage startup (~1,000 conversations a day across WhatsApp, web and phone) with Pipecat, Plivo, WebRTC and pgvector RAG. Since then I've built and deployed a real-time voice interviewer and a multilingual RAG system with its own evaluation benchmark.</p>
+
+<h2>Work Experience</h2>
+<div class="row org"><span>Slaab.ai</span><span>Ahmedabad, Gujarat</span></div>
+<div class="row role"><span>AI Engineer</span><span>Jun 2025 – Jun 2026</span></div>
+<ul>
+  <li>Built and ran BotSlaab's production AI agents across WhatsApp, Telegram, web chat and phone (Node.js/TypeScript, Python, Mastra), serving ~1,000 conversations a day per product analytics; diagnosed and fixed live issues to keep chat and voice stable.</li>
+  <li>Built the AI calling system: a Pipecat voice pipeline on Plivo PSTN for inbound and outbound calls, plus browser voice over WebRTC, with voice activity detection and barge-in (caller interruption) via OpenAI Realtime and Gemini Live; streamed LLM output into TTS to keep replies fast.</li>
+  <li>Built a pgvector RAG service with tool calling and conversation memory, shared by the voice and chat agents so both answered from the same knowledge base.</li>
+</ul>
+
+<h2>Projects</h2>
+<p class="project">InterviewIQ: Voice AI mock interviewer <span class="links">| <a href="https://interview-iq-mu-nine.vercel.app/">Live</a> · <a href="https://github.com/Addy4336/InterviewIQ">GitHub</a></span></p>
+<ul>
+  <li>Built and deployed a real-time spoken interviewer: candidates talk to an AI over WebRTC (LiveKit, Pipecat, Deepgram, Groq) and get a scored report and transcript; runs entirely on free tiers.</li>
+  <li>Cut session start from ~14 s to ~1 s with a pre-warmed standby bot; stayed inside Groq's ~8k tokens/min limit by trimming history and failing over to a second model on HTTP 429.</li>
+  <li>Moved the interview plan into code (intro → project deep-dive → 9-area question bank → close) and gave the LLM a per-turn directive, so interviews don't repeat questions or ramble.</li>
+  <li>Locked it down with Postgres row-level security, a shared-secret voice server, per-caller LiveKit tokens and per-account rate limits; 78 tests (Vitest, pytest) in GitHub Actions CI.</li>
+</ul>
+<p class="project">PolicyDrift: Multilingual RAG for Indian government rules <span class="links">| <a href="https://policydrift-lime.vercel.app/">Live</a> · <a href="https://github.com/Addy4336/policydrift">GitHub</a></span></p>
+<ul>
+  <li>Built a benchmark of 42 real policy changes across 14 schemes (255 questions in English, Hindi and Gujarati) from 46 hash-verified official sources, with a frozen, checksummed test split.</li>
+  <li>On the dev split, found that 38 of 40 stale answers in standard RAG came from retrieval missing the current rule, and that a one-line date-stamped prompt removed the rest (6.7% to 0%), matching a conflict-checker agent at half the LLM calls.</li>
+  <li>Shipped the fix as a live assistant (FastAPI, Next.js, Vercel) that answers from the rule in force on a chosen date, validates every citation and figure, and flags rule changes.</li>
+  <li>Evaluated with a deterministic number matcher plus an LLM judge (κ = 0.83 vs human labels); 131 tests, mypy strict.</li>
+</ul>
+<p class="project">NexState: Furnished-rentals platform <span class="links">| <a href="https://nexstate-site.vercel.app/">Live</a> · <a href="https://github.com/Addy4336/Nexstate-">GitHub</a></span></p>
+<ul>
+  <li>Built a full-stack rentals platform (Next.js, Supabase, Razorpay) with admin CMS and plain-English AI search; a row-locking Postgres function prevents double bookings and payments are verified server-side via signed webhooks.</li>
+  <li>Built an interactive 3D home tour (three.js, React Three Fiber): cut draw calls from ~1,000 to 70, lifting an integrated GPU from 10 to 45–60 fps.</li>
+</ul>
+
+<h2>Technical Skills</h2>
+<div class="skills">
+  <p><b>Languages:</b> Python, TypeScript, JavaScript, SQL</p>
+  <p><b>Voice AI:</b> Pipecat, LiveKit, WebRTC, Plivo, Deepgram, OpenAI Realtime, Gemini Live, Silero VAD</p>
+  <p><b>LLM &amp; RAG:</b> RAG, tool calling, multi-agent flows, pgvector, BM25, embeddings, LLM-as-judge evals, Mastra, LangChain.js</p>
+  <p><b>Web &amp; Data:</b> Next.js, React, Node.js, FastAPI, Supabase/PostgreSQL (RLS), Docker, Vercel, GitHub Actions</p>
+  <p><b>Testing:</b> pytest, Vitest, mypy</p>
+</div>
+
+<h2>Education</h2>
+<div class="row org"><span>TransStadia University</span><span>Ahmedabad, India</span></div>
+<div class="row role"><span>B.Sc. Computer Science (AI &amp; ET) · 2022 – 2025</span><span>CGPA 9.07 / 10</span></div>
+</body>
+</html>
