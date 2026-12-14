@@ -1,7 +1,6 @@
 "use client";
 
 import { Menu, X } from "lucide-react";
-import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 
 type Item = { href: string; label: string; external?: boolean };
@@ -10,6 +9,7 @@ type Item = { href: string; label: string; external?: boolean };
 export function MobileMenu({ items }: { items: Item[] }) {
   const [open, setOpen] = useState(false);
   const button = useRef<HTMLButtonElement>(null);
+  const root = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     if (!open) return;
@@ -18,14 +18,33 @@ export function MobileMenu({ items }: { items: Item[] }) {
       setOpen(false);
       button.current?.focus();
     };
+    // a tap anywhere outside the menu closes it
+    const onDown = (e: PointerEvent) => {
+      if (!root.current?.contains(e.target as Node)) setOpen(false);
+    };
     window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
+    window.addEventListener("pointerdown", onDown);
+    return () => {
+      window.removeEventListener("keydown", onKey);
+      window.removeEventListener("pointerdown", onDown);
+    };
   }, [open]);
 
-  const close = () => setOpen(false);
+  // the list is hidden as it closes, so hand focus back to the button rather than lose it
+  const close = () => {
+    setOpen(false);
+    button.current?.focus();
+  };
 
   return (
-    <div className="lg:hidden">
+    <div
+      ref={root}
+      className="lg:hidden"
+      onBlur={(e) => {
+        // tabbing past the last item closes the menu
+        if (open && !root.current?.contains(e.relatedTarget as Node | null)) setOpen(false);
+      }}
+    >
       <button
         ref={button}
         type="button"
@@ -53,11 +72,14 @@ export function MobileMenu({ items }: { items: Item[] }) {
                 className="block rounded-xl px-4 py-3 text-base text-paper hover:bg-paper/10"
               >
                 {item.label}
+                <span className="sr-only"> (opens in a new tab)</span>
               </a>
             ) : (
-              <Link href={item.href} onClick={close} className="block rounded-xl px-4 py-3 text-base text-paper hover:bg-paper/10">
+              // a plain link: the browser jumps to the section natively (with the header's
+              // scroll-padding), where a client-side Link to "/#x" on the same page did not
+              <a href={item.href} onClick={close} className="block rounded-xl px-4 py-3 text-base text-paper hover:bg-paper/10">
                 {item.label}
-              </Link>
+              </a>
             )}
           </li>
         ))}

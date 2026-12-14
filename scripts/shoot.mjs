@@ -115,6 +115,10 @@ for (const [view, scroll] of CMP_VIEWS) {
 ALL.push({ name: "fit-experience-1440", group: "fit", path: "/?tier=2", device: desktop, scroll: ["experience", 0.0], wait: 7000 });
 ALL.push({ name: "fit-menu-375", group: "fit", path: "/?tier=1", device: phone375, scroll: null, wait: 5000, eval: "document.querySelector('[aria-controls=mobile-menu]').click()", after: 600 });
 ALL.push({ name: "fit-reduced-1440", group: "fit", path: "/", device: desktop, scroll: null, wait: 5000, reduced: true });
+ALL.push({ name: "fit-menu-experience-375", group: "fit", path: "/?tier=1", device: phone375, scroll: null, wait: 5000, steps: [
+  ["document.querySelector('[aria-controls=mobile-menu]').click()", 500],
+  ["document.querySelector('#mobile-menu a[href=\"/#experience\"]').click()", 2500],
+] });
 ALL.push({ name: "fit-static-1440", group: "fit", path: "/?tier=0", device: desktop, scroll: null, wait: 4000 });
 const list = shots.length ? ALL.filter((s) => shots.includes(s.name) || shots.includes(s.group)) : ALL;
 

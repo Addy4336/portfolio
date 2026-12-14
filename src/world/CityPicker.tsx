@@ -4,7 +4,7 @@ import { useFrame, useThree } from "@react-three/fiber";
 import { useEffect, useMemo, useRef } from "react";
 import { Box3, Mesh, MeshBasicMaterial, Raycaster, RingGeometry, Vector2, Vector3 } from "three";
 import { scrollToTarget } from "@/components/SmoothScroll";
-import { DISTRICT_NAMES, type CityProject, type DistrictId } from "@/lib/districts";
+import { DISTRICT_NAMES, pickableDistricts, type CityProject, type DistrictId } from "@/lib/districts";
 import { hoverState, type CityTarget } from "@/lib/hover-state";
 import { isCityTarget, listenToPointer, pointerState } from "@/lib/pointer-state";
 import { BOOKING_EVENT, VILLA_TOGGLE_EVENT } from "@/lib/estate-state";
@@ -36,7 +36,7 @@ const DISTRICT_HINT: Record<string, string> = {
 /** Every pickable thing is just a box; the ray is tested against each once per frame. */
 function buildTargets(projects: CityProject[], portrait: boolean): Target[] {
   const out: Target[] = [];
-  for (const id of ["studio", "estate", "lab", "workshop"] as DistrictId[]) {
+  for (const id of pickableDistricts(projects)) {
     const [x, z] = blockCentre(id);
     const first = projects.find((p) => p.district === id);
     out.push({

@@ -45,7 +45,12 @@ export function SmoothScroll() {
     window.addEventListener("scroll", updateFromNative, { passive: true });
     updateFromNative();
 
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    // Touch screens keep native scrolling (Lenis doesn't smooth touch anyway), which also
+    // spares phones its download and start-up work.
+    if (
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches ||
+      window.matchMedia("(pointer: coarse)").matches
+    ) {
       return () => window.removeEventListener("scroll", updateFromNative);
     }
 
@@ -54,7 +59,7 @@ export function SmoothScroll() {
     import("lenis").then(({ default: LenisCtor }) => {
       if (cancelled) return;
       window.removeEventListener("scroll", updateFromNative);
-      const instance = new LenisCtor({ autoRaf: true, anchors: { offset: -80 }, lerp: 0.1 });
+      const instance = new LenisCtor({ autoRaf: true, anchors: true, lerp: 0.1 });
       lenis = instance;
       const off = instance.on("scroll", (l) => {
         scrollState.progress = l.progress;

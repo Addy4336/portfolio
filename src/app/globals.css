@@ -292,7 +292,7 @@ html[data-tier="0"] .stage-grid {
   }
 }
 
-/* Anchor jumps land below the fixed header (Lenis applies its own offset). */
+/* Anchor jumps land below the fixed header (Lenis reads this too). */
 html {
   scroll-padding-top: 5rem;
 }

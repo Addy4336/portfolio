@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { assignDistricts } from "./districts";
+import { assignDistricts, pickableDistricts } from "./districts";
 import type { Project } from "./project-schema";
 
 const base: Omit<Project, "slug" | "category" | "district" | "order"> = {
@@ -71,5 +71,12 @@ describe("assignDistricts", () => {
     // a clip without a board loop gets no screen
     const [d] = assignDistricts([{ ...withMedia, video: { src: "/v.mp4", poster: "/p.jpg" } }]);
     expect(d.screen).toBeUndefined();
+  });
+});
+
+describe("pickableDistricts", () => {
+  it("leaves Workshop Row out until a project lives there", () => {
+    expect(pickableDistricts([{ district: "studio" }, { district: "lab" }])).toEqual(["studio", "estate", "lab"]);
+    expect(pickableDistricts([{ district: "workshop" }])).toContain("workshop");
   });
 });

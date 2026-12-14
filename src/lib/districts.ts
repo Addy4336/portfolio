@@ -75,3 +75,12 @@ export function assignDistricts(projects: Project[]): CityProject[] {
   const order = new Map(projects.map((p, i) => [p.slug, i]));
   return out.sort((a, b) => order.get(a.slug)! - order.get(b.slug)!);
 }
+
+/**
+ * Districts the city lets you click to fly to. Workshop Row has no page
+ * section until there is a side project, so it is only clickable then.
+ */
+export function pickableDistricts(city: Pick<CityProject, "district">[]): DistrictId[] {
+  const hasWorkshop = city.some((c) => c.district === "workshop");
+  return ["studio", "estate", "lab", ...(hasWorkshop ? (["workshop"] as const) : [])];
+}
