@@ -32,7 +32,9 @@ A trace of the idle hero on tier 1 (13 samples over 40 s) names the cost:
 **Chrome's GPU process, translating our draw calls.** Its main thread spends 15 to 25 ms on each drawn
 frame, and 12 to 20 ms of that is WebGL commands (36 to 41 ms and 32 ms in the first sample, right after loading).
 Nearly all of it is processor time, not waiting. The graphics chip itself is only about 45% busy.
-So the limit is the **number of draw calls**, about 170, and not pixels or triangles.
+That points at the cost of issuing draw calls, about 170 a frame, rather than at pixels.
+**This is a lead, not a proven cause.** Contact has the most draw calls and the best frame rate, and the same
+WebGL work has measured 5 ms and 40 ms on an unchanged page, so the laptop's own speed matters at least as much.
 
 | Per drawn frame, outside the scene bench | Time |
 |---|---|
@@ -50,11 +52,12 @@ The laptop itself speeds up and slows down (heat or power limits are likely, not
 **Header blur (`backdrop-blur-md`):** no measurable gain from removing it. 14 alternating pairs gave a median of 29.0 fps with
 the blur and 28.9 without. It stays.
 
-**For phase 2:** cut draw calls first. Merge the static buildings, signs and plots.
+**For phase 2:** before merging anything, test the lead. Hide groups of objects, alternate with and without, and
+see whether real frame rate follows the draw-call count. If it does, merge the signs, cards and plots first.
 
 ## Loading
 
-Three first visits, each with an empty browser profile, 1440 x 900, automatic tier:
+Three first visits, each with an empty browser profile, headless, 1440 x 900. The site chose tier 1 itself:
 
 | Visit | First text and largest item | City ready | Downloaded |
 |---|---|---|---|
