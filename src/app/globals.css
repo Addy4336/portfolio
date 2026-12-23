@@ -145,33 +145,32 @@ html[data-tier="0"] .stage-grid {
   .hero-vignette::before {
     background: linear-gradient(0deg, rgb(7 8 12 / 0.92) 0%, rgb(7 8 12 / 0.8) 46%, transparent 68%);
   }
-  #contact::before {
+  /* Follows the text's own height, so the city above it stays bright on any phone. */
+  #contact > div,
+  #pipeline .sticky > div {
+    position: relative;
+  }
+  #contact > div::before,
+  #pipeline .sticky > div::before {
     content: "";
     position: absolute;
-    inset: 0;
+    inset: -3rem -1rem -4rem;
     z-index: -1;
     pointer-events: none;
-    background: linear-gradient(0deg, rgb(7 8 12 / 0.92) 0%, rgb(7 8 12 / 0.88) 62%, transparent 82%);
+    background: linear-gradient(transparent, rgb(7 8 12 / 0.88) 7rem);
   }
-  /* Too narrow for a side column: Work has its own card here, and Transit's heading its floor below. */
+  /* Too narrow for a side column: Work has its own card here, and Transit the floor above. */
   #pipeline > :first-child::before,
   #work > :first-child::before {
     content: none;
   }
 }
 /* A heading alone over the city gets the same floor, just around its own words. */
-#about-title,
-#pipeline-title {
+#about-title {
   width: fit-content;
   border-radius: 1rem;
   background: rgb(7 8 12 / 0.75);
   box-shadow: 0 0 2rem 1.5rem rgb(7 8 12 / 0.75);
-}
-@media (min-width: 768px) {
-  #pipeline-title {
-    background: none;
-    box-shadow: none;
-  }
 }
 
 .scroll-cue {
