@@ -1,9 +1,9 @@
 "use client";
 
 import { ArrowUp, Check, CodeXml, Copy, FileText, Link2, Mail, Radio } from "lucide-react";
-import { useState } from "react";
 import { scrollToTarget } from "@/components/SmoothScroll";
 import { sendFlare } from "@/lib/signal";
+import { useCopyEmail } from "@/lib/use-copy-email";
 
 type Props = {
   name: string;
@@ -17,18 +17,7 @@ type Props = {
 
 /** Contact: the camera pulls back over the whole city; reaching out fires a flare from HQ. */
 export function Contact({ name, availability, location, joining, email, resume, links }: Props) {
-  const [copied, setCopied] = useState(false);
-
-  const copy = async () => {
-    sendFlare();
-    try {
-      await navigator.clipboard.writeText(email);
-      setCopied(true);
-      window.setTimeout(() => setCopied(false), 2200);
-    } catch {
-      window.location.href = `mailto:${email}`;
-    }
-  };
+  const { copied, copy } = useCopyEmail(email);
 
   const linkClass =
     "inline-flex items-center gap-2 rounded-full border border-line bg-void/70 px-4 py-2 text-sm text-paper transition-colors hover:border-paper/40";
@@ -58,7 +47,10 @@ export function Contact({ name, availability, location, joining, email, resume, 
                 <>
                   <button
                     type="button"
-                    onClick={copy}
+                    onClick={() => {
+                      sendFlare();
+                      copy();
+                    }}
                     className="inline-flex items-center gap-2 rounded-full bg-signal px-5 py-3 font-medium text-void transition-transform hover:-translate-y-0.5"
                   >
                     {copied ? <Check size={16} aria-hidden /> : <Copy size={16} aria-hidden />}
