@@ -397,7 +397,7 @@ function Workshop({ projects, mats }: { projects: CityProject[]; mats: Mats }) {
       <Sign
         lines={[
           DISTRICT_NAMES.workshop,
-          kiosks.length ? `${kiosks.length} side project${kiosks.length > 1 ? "s" : ""}` : "Opening soon",
+          kiosks.length ? `${kiosks.length} side project${kiosks.length > 1 ? "s" : ""}` : "Plots free",
         ]}
         position={[0, 1.45, 0]}
       />
