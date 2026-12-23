@@ -1,4 +1,5 @@
 import { ArrowDown, ArrowUpRight } from "lucide-react";
+import Link from "next/link";
 import { site } from "@content/site";
 import { CityStatus } from "@/components/CityStatus";
 import type { Project } from "@/lib/project-schema";
@@ -31,21 +32,32 @@ export function Hero({ projects }: { projects: Project[] }) {
           </p>
           <div className="mt-7 flex gap-2 sm:mt-8 sm:gap-3">
             <a
-              href="#about"
-              className="group inline-flex items-center gap-2 rounded-full bg-signal px-4 py-2.5 font-medium text-void transition-transform hover:-translate-y-0.5 sm:px-5 sm:py-3"
+              href="#district-studio"
+              className="group inline-flex min-h-11 items-center gap-2 rounded-full bg-signal px-4 py-2.5 font-medium text-void transition-transform hover:-translate-y-0.5 sm:px-5 sm:py-3"
             >
-              Explore the city
+              See InterviewIQ
               <ArrowDown size={16} aria-hidden className="transition-transform group-hover:translate-y-0.5" />
             </a>
-            <a
-              href="#work"
-              className="group inline-flex items-center gap-2 rounded-full border border-line bg-void/60 px-4 py-2.5 font-medium text-paper transition-colors hover:border-paper/40 sm:px-5 sm:py-3"
-            >
-              See the work
-              <ArrowUpRight size={16} aria-hidden className="transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
-            </a>
+            {site.resume && (
+              <a
+                href={site.resume}
+                target="_blank"
+                rel="noreferrer"
+                className="group inline-flex min-h-11 items-center gap-2 rounded-full border border-line bg-void/60 px-4 py-2.5 font-medium text-paper transition-colors hover:border-paper/40 sm:px-5 sm:py-3"
+              >
+                Résumé
+                <ArrowUpRight size={16} aria-hidden className="transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
+                <span className="sr-only"> (opens in a new tab)</span>
+              </a>
+            )}
           </div>
-          <div className="mt-8 max-w-md sm:mt-10">
+          <Link
+            href="/quick/"
+            className="mt-2 inline-flex min-h-11 items-center text-sm text-paper-dim underline decoration-paper/30 underline-offset-4 transition-colors hover:text-paper"
+          >
+            In a hurry? The 30-second version
+          </Link>
+          <div className="mt-4 max-w-md sm:mt-6">
             <CityStatus districts={districts} live={live} availability={site.availability} />
           </div>
         </div>
