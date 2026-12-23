@@ -6,6 +6,7 @@ import { Nav } from "@/components/Nav";
 import { SmoothScroll } from "@/components/SmoothScroll";
 import { assignDistricts } from "@/lib/districts";
 import { getProjects } from "@/lib/projects";
+import { BackdropGrid } from "@/world/BackdropGrid";
 import { Stage } from "@/world/Stage";
 import "./globals.css";
 
@@ -58,7 +59,9 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       className={`${display.variable} ${sans.variable} ${mono.variable} antialiased`}
     >
       <body>
-        <Stage projects={assignDistricts(getProjects())} />
+        <Stage projects={assignDistricts(getProjects())}>
+          <BackdropGrid />
+        </Stage>
         <SmoothScroll />
         <div className="relative z-10">
           <a

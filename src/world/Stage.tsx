@@ -1,9 +1,9 @@
 "use client";
 
-import { lazy, Suspense, useCallback, useEffect, useState } from "react";
+import { usePathname } from "next/navigation";
+import { lazy, Suspense, useCallback, useEffect, useState, type ReactNode } from "react";
 import type { CityProject } from "@/lib/districts";
 import { detectTier, type Tier, type TierResult } from "@/lib/tier";
-import { BackdropGrid } from "./BackdropGrid";
 import { CITY_STANDBY_EVENT, CITY_TIER_EVENT, type CityTierDetail } from "./boot";
 import { CityBoundary } from "./CityBoundary";
 
@@ -12,6 +12,12 @@ import { CityBoundary } from "./CityBoundary";
 // and the lazy component go through it, so the bundler emits a single chunk.
 const loadScene = () => import("./Scene");
 const Scene = lazy(loadScene);
+
+// Outlives a trip to /quick/ (which unmounts the city): 3D that died once is not retried this visit.
+let failed = false;
+
+/** `children` is the static backdrop, passed in so it stays server-rendered and out of the JS. */
+type Props = { projects: CityProject[]; children: ReactNode };
 
 function onIdle(cb: () => void) {
   if (typeof window.requestIdleCallback === "function") {
@@ -61,17 +67,26 @@ function announceTier(tier: Tier) {
 }
 
 /**
+ * No city on /quick/: nothing is downloaded or rendered there. Going there from
+ * the city unmounts it (freeing the GPU); going back starts it afresh.
+ */
+export function Stage(props: Props) {
+  return usePathname().startsWith("/quick") ? null : <CityStage {...props} />;
+}
+
+/**
  * Fixed, full-screen layer behind the page. The CSS backdrop shows instantly
  * (and is all tier-0 visitors get); the WebGL city fades in over it once the
  * page has painted and the device can handle it (on touch devices, after the
  * first interaction).
  */
-export function Stage({ projects }: { projects: CityProject[] }) {
+function CityStage({ projects, children }: Props) {
   const [tier, setTier] = useState<TierResult | null>(null);
   const [ready, setReady] = useState(false);
 
   // The 3D died (an error, or the GPU took the context away): the still takes over for this visit.
   const dropToStill = useCallback(() => {
+    failed = true;
     announceTier(0);
     setTier((t) => t && { ...t, tier: 0, reason: "3D failed" });
   }, []);
@@ -79,6 +94,7 @@ export function Stage({ projects }: { projects: CityProject[] }) {
   useEffect(() => {
     let cancelled = false;
     const start = () => {
+      if (failed) return announceTier(0);
       // Start downloading the 3D chunk while the GPU check runs, unless this
       // visitor will certainly get the static view.
       const saveData = (navigator as Navigator & { connection?: { saveData?: boolean } })
@@ -121,9 +137,7 @@ export function Stage({ projects }: { projects: CityProject[] }) {
 
   return (
     <div aria-hidden="true" className="stage">
-      <div className="stage-backdrop">
-        <BackdropGrid />
-      </div>
+      <div className="stage-backdrop">{children}</div>
       {tier && tier.tier !== 0 && (
         <div className="stage-canvas" data-ready={ready}>
           <CityBoundary onError={dropToStill}>
