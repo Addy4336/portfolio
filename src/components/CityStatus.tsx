@@ -60,8 +60,8 @@ export function CityStatus({ districts, live, availability }: Props) {
   ];
 
   return (
-    <div className="font-mono text-xs">
-      <dl className="flex flex-wrap gap-x-6 gap-y-2 border-t border-line pt-4">
+    <div>
+      <dl className="flex font-mono text-[13px] flex-wrap gap-x-6 gap-y-2 border-t border-line pt-4">
         {rows.map(([label, value]) => (
           <div key={label} className="flex items-baseline gap-2">
             <dt className="text-paper-dim">{label}</dt>
@@ -69,10 +69,7 @@ export function CityStatus({ districts, live, availability }: Props) {
           </div>
         ))}
       </dl>
-      <p className="mt-3 flex items-center gap-2 text-paper-dim">
-        <span className="size-1.5 rounded-full bg-signal" aria-hidden />
-        {availability}
-      </p>
+      <p className="mt-3 text-[15px] text-paper">{availability}</p>
     </div>
   );
 }

@@ -31,10 +31,7 @@ export function Nav() {
         className="relative mx-auto flex max-w-7xl items-center justify-between gap-4 px-4 py-3 sm:px-8"
       >
         <Link href="/" className="group flex items-center gap-2.5 whitespace-nowrap" aria-label={`${site.name}, home`}>
-          <span className="relative grid size-2.5 place-items-center">
-            <span className="absolute size-2.5 animate-ping rounded-full bg-signal/60" />
-            <span className="size-2 rounded-full bg-signal" />
-          </span>
+          <span className="size-2 rounded-full bg-signal" />
           <span className="font-display text-base font-semibold lowercase tracking-tight sm:text-lg">
             {site.name}
           </span>
@@ -59,7 +56,7 @@ export function Nav() {
           <SoundToggle />
           <Link
             href="/#contact"
-            className="hidden rounded-full bg-signal px-4 py-2 text-sm font-medium whitespace-nowrap text-void transition-transform hover:-translate-y-0.5 md:block"
+            className="hidden rounded-full border border-line bg-void/70 px-4 py-2 text-sm font-medium whitespace-nowrap text-paper transition-colors hover:border-paper/40 md:block"
           >
             Get in touch
           </Link>
