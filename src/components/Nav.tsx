@@ -3,12 +3,15 @@ import { site } from "@content/site";
 import { MobileMenu } from "./MobileMenu";
 import { SoundToggle } from "./SoundToggle";
 
+const resume = site.resume ? [{ href: site.resume, label: "Résumé", external: true }] : [];
+
 const links = [
   { href: "/#about", label: "About" },
   { href: "/#experience", label: "Experience" },
   { href: "/#pipeline", label: "How I build" },
   { href: "/#work", label: "Work" },
   { href: "/#contact", label: "Contact" },
+  ...resume,
 ];
 
 const mobileLinks = [
@@ -16,13 +19,13 @@ const mobileLinks = [
   { href: "/#about", label: "About" },
   { href: "/#experience", label: "Experience" },
   { href: "/#contact", label: "Contact" },
-  ...(site.resume ? [{ href: site.resume, label: "Resume", external: true }] : []),
+  ...resume,
 ];
 
 export function Nav() {
   return (
     // A solid, blurred bar, so nothing on the page ever reads through it.
-    <header className="fixed inset-x-0 top-0 z-50 border-b border-line bg-void/80 backdrop-blur-md">
+    <header className="fixed inset-x-0 top-0 z-50 border-b border-line bg-void/80 backdrop-blur-md print:hidden">
       <nav
         aria-label="Main"
         className="relative mx-auto flex max-w-7xl items-center justify-between gap-4 px-4 py-3 sm:px-8"
@@ -42,9 +45,11 @@ export function Nav() {
             <li key={link.href}>
               <Link
                 href={link.href}
-                className="block rounded-full px-4 py-1.5 text-sm text-paper-dim transition-colors hover:bg-paper/10 hover:text-paper"
+                {...("external" in link ? { target: "_blank", rel: "noreferrer", prefetch: false } : {})}
+                className="block rounded-full px-4 py-1.5 text-sm whitespace-nowrap text-paper-dim transition-colors hover:bg-paper/10 hover:text-paper"
               >
                 {link.label}
+                {"external" in link && <span className="sr-only"> (opens in a new tab)</span>}
               </Link>
             </li>
           ))}
