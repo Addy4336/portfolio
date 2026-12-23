@@ -62,10 +62,7 @@ body {
 .stage-backdrop {
   position: absolute;
   inset: 0;
-  background:
-    radial-gradient(ellipse 70% 45% at 50% 62%, rgb(122 92 255 / 0.16), transparent 70%),
-    radial-gradient(ellipse 40% 25% at 50% 70%, rgb(200 245 58 / 0.08), transparent 70%),
-    var(--void);
+  background: var(--void);
 }
 
 /* Floor grid (src/world/BackdropGrid.tsx); its fade is a gradient inside the
@@ -146,7 +143,15 @@ html[data-tier="0"] .stage-grid {
 }
 @media (max-width: 767px) {
   .hero-vignette::before {
-    background: linear-gradient(0deg, rgb(7 8 12 / 0.92) 0%, rgb(7 8 12 / 0.6) 45%, transparent 70%);
+    background: linear-gradient(0deg, rgb(7 8 12 / 0.92) 0%, rgb(7 8 12 / 0.8) 46%, transparent 68%);
+  }
+  #contact::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    background: linear-gradient(0deg, rgb(7 8 12 / 0.92) 0%, rgb(7 8 12 / 0.88) 62%, transparent 82%);
   }
   /* Too narrow for a side column: Work has its own card here, and Transit's heading its floor below. */
   #pipeline > :first-child::before,

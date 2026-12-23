@@ -9,7 +9,7 @@ export function CityHover() {
     <div
       id="city-hover"
       aria-hidden="true"
-      className="pointer-events-none fixed left-0 top-0 z-50 max-w-52 rounded-xl border border-signal/40 bg-void/90 px-3 py-2 opacity-0 shadow-[0_0_24px_-6px_rgba(200,245,58,0.5)] transition-opacity duration-150"
+      className="pointer-events-none fixed left-0 top-0 z-50 max-w-52 rounded-xl border border-line bg-void/90 px-3 py-2 opacity-0 transition-opacity duration-150"
     >
       <span data-t className="block font-display text-sm font-semibold text-paper" />
       <span data-h className="mt-0.5 block text-[13px] text-paper" />

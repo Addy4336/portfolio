@@ -4,14 +4,16 @@
 import { sleep, withChrome } from "./cdp.mjs";
 
 const BASE = process.argv[2] ?? "http://localhost:4173";
-const SIZES = [[390, 844, 1], [1258, 581, 2], [1440, 900, 2]]; // width, height, tier
+// width, height, tier. WIDTH=390 checks one size only.
+const SIZES = [[390, 844, 1], [1258, 581, 2], [1440, 900, 2]].filter(([w]) => !process.env.WIDTH || w === +process.env.WIDTH);
 const VIEWS = [
   // 0.4 as well: on a short laptop the links and status start below the fold.
-  ...[0, 0.4].map((f) => ({ name: "hero", at: ["body", f], texts: { h1: "#hero-title", headline: "#hero-title + p", intro: "#hero-title + p + p", links: "[data-cam=hero] a", status: "#hero-title ~ div:last-child" } })),
+  ...[0, 0.4].map((f) => ({ name: "hero", at: ["body", f], texts: { h1: "#hero-title", role: "#hero-title + p", headline: "#hero-title + p + p", intro: "#hero-title + p + p + p", links: "[data-cam=hero] a", status: "#hero-title ~ div:last-child" } })),
   ...[0.1, 0.5, 0.9].map((f) => ({ name: "about", at: ["#about", f], texts: { heading: "#about-title" } })),
   { name: "transit", at: ["#pipeline", 0.15], texts: { heading: "#pipeline-title", intro: "#pipeline-title + p" } },
   // The Work intro scrolls past while the camera is still flying in, so catch it low, middle and high.
   ...[-0.6, -0.3, 0.02].map((f) => ({ name: "work", at: ["#work", f], texts: { heading: "#work h2", intro: "#work h2 + p" } })),
+  ...[0, 0.2].map((f) => ({ name: "contact", at: ["#contact", f], texts: { heading: "#contact-title", text: "#contact-title ~ p", links: "#contact-title ~ div" } })),
 ];
 // The ends of CameraRig's idle drift (sin(t * 0.07): 22 s and 67 s of a 90 s cycle) with the cursor pushing the same way, and the middle.
 const CYCLE = (2 * Math.PI) / 0.07;

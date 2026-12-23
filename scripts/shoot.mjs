@@ -19,6 +19,8 @@ const desktop = { width: 1440, height: 900, mobile: false, scale: 1 };
 const phone = { width: 390, height: 844, mobile: true, scale: 2 };
 const phone375 = { width: 375, height: 812, mobile: true, scale: 2 };
 const laptop700 = { width: 1440, height: 700, mobile: false, scale: 1 };
+const phone360 = { width: 360, height: 740, mobile: true, scale: 2 };
+const laptop1258 = { width: 1258, height: 581, mobile: false, scale: 1 };
 const og = { width: 1200, height: 630, mobile: false, scale: 1 };
 
 // scroll: an element id plus a fraction of the viewport height past its top, or a pixel offset.
@@ -124,10 +126,13 @@ ALL.push({ name: "fit-static-1440", group: "fit", path: "/?tier=0", device: desk
 for (const [view, scroll] of [
   ["hero", null], ["about", ["about", 0.9]], ["experience", ["experience", 0]], ["transit", ["pipeline", 0.15]], ["work", ["work", 0.02]],
   ["studio", ["cam:district-studio", 0.3]], ["estate", ["cam:district-estate", 0.3]], ["lab", ["cam:district-lab", 0.3]],
-  ["offclock", ["off-the-clock", 0.3]], ["contact", ["contact", 0.05]],
+  ["contact", ["contact", 0.05]],
 ]) {
   ALL.push({ name: `base-${view}-1440x900`, group: "base", path: "/?tier=1", device: desktop, scroll, wait: 5000 });
   ALL.push({ name: `base-${view}-390x844`, group: "base", path: "/?tier=1", device: phone, scroll, wait: 5000 });
+  // The slop check's other two sizes (SHOTS=small).
+  ALL.push({ name: `base-${view}-1258x581`, group: "small", path: "/?tier=1", device: laptop1258, scroll, wait: 5000 });
+  ALL.push({ name: `base-${view}-360x740`, group: "small", path: "/?tier=1", device: phone360, scroll, wait: 5000 });
 }
 const list = shots.length ? ALL.filter((s) => shots.includes(s.name) || shots.includes(s.group)) : ALL;
 
