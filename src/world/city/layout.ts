@@ -116,7 +116,9 @@ export function generateBuildings(reserved: BlockId[] = ["hq"], seed = 7): Build
       }
     }
   }
-  return out;
+  // This lot stays empty: a building here stands a metre from the About camera and blacks out the left of the
+  // frame. Dropped at the end so the seeded sequence, and with it every other building, stays the same.
+  return out.filter((b) => Math.round(b.x) !== 1 || Math.round(b.z) !== 3);
 }
 
 /** Street intersections, and which neighbours each one connects to. */

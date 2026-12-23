@@ -109,19 +109,63 @@ html[data-tier="0"] .stage-grid {
   opacity: 1;
 }
 
-/* ---- Hero ---- */
-/* Darkens the left side behind the text so it reads over the lit city. */
-.hero-vignette::before {
+/* ---- Text over the city: a soft dark floor behind the text column ---- */
+/* Solid under the text (--column wide, from the page's left margin), then fading out so the city stays
+   bright beside it. At this strength even a white sign behind it leaves grey text above 4.5:1.
+   Checked by scripts/check-contrast.mjs. */
+.hero-vignette::before,
+#pipeline > :first-child::before,
+#work > :first-child::before {
+  --column: 38rem;
+  --end: calc(max(2rem, (100vw - 80rem) / 2) + var(--column));
   content: "";
   position: absolute;
   inset: 0;
   z-index: -1;
   pointer-events: none;
-  background: linear-gradient(90deg, rgb(7 8 12 / 0.9) 0%, rgb(7 8 12 / 0.7) 30%, rgb(7 8 12 / 0.25) 48%, transparent 60%);
+  background: linear-gradient(
+    90deg,
+    rgb(7 8 12 / 0.92) var(--end),
+    rgb(7 8 12 / 0.55) calc(var(--end) + 6rem),
+    rgb(7 8 12 / 0.18) calc(var(--end) + 12rem),
+    transparent calc(var(--end) + 18rem)
+  );
+}
+/* These two scroll into view, so they reach past their block and fade at the top and bottom too. */
+#pipeline > :first-child::before,
+#work > :first-child::before {
+  --column: min(32rem, 45vw);
+  inset: -9rem 0;
+  mask-image: linear-gradient(transparent, #000 9rem, #000 calc(100% - 9rem), transparent);
+}
+#work > :first-child {
+  position: relative;
+}
+#work > :first-child::before {
+  --column: 41rem;
 }
 @media (max-width: 767px) {
   .hero-vignette::before {
     background: linear-gradient(0deg, rgb(7 8 12 / 0.92) 0%, rgb(7 8 12 / 0.6) 45%, transparent 70%);
+  }
+  /* Too narrow for a side column: Work has its own card here, and Transit's heading its floor below. */
+  #pipeline > :first-child::before,
+  #work > :first-child::before {
+    content: none;
+  }
+}
+/* A heading alone over the city gets the same floor, just around its own words. */
+#about-title,
+#pipeline-title {
+  width: fit-content;
+  border-radius: 1rem;
+  background: rgb(7 8 12 / 0.75);
+  box-shadow: 0 0 2rem 1.5rem rgb(7 8 12 / 0.75);
+}
+@media (min-width: 768px) {
+  #pipeline-title {
+    background: none;
+    box-shadow: none;
   }
 }
 
