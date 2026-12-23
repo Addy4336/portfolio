@@ -24,7 +24,9 @@ export function CityStatus({ districts, live, availability }: Props) {
   useEffect(() => {
     let raf = 0;
     const onTier = (e: Event) => {
-      if ((e as CustomEvent<CityTierDetail>).detail.tier === 0) setAgents("static view");
+      if ((e as CustomEvent<CityTierDetail>).detail.tier !== 0) return;
+      cancelAnimationFrame(raf); // the city can die mid-count
+      setAgents("static view");
     };
     const onStandby = (e: Event) => {
       const waking = (e as CustomEvent<{ waking?: boolean }>).detail?.waking;

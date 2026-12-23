@@ -6,7 +6,7 @@
  *   1  light city: phones and integrated GPUs
  *   2  full city
  *   3  full city plus extras (higher DPR, contact shadows)
- * `?tier=N` in the URL forces a tier, for testing.
+ * `?tier=N` in the URL forces a tier, for testing (1 to 3 still need WebGL2).
  */
 export type Tier = 0 | 1 | 2 | 3;
 
@@ -42,6 +42,7 @@ export async function detectTier(): Promise<TierResult> {
   const forced = new URLSearchParams(window.location.search).get("tier");
   const isMobile = window.matchMedia("(pointer: coarse)").matches;
   if (forced !== null && /^[0-3]$/.test(forced)) {
+    if (forced !== "0" && !hasWebGL2()) return { tier: 0, isMobile, reason: "no WebGL2" };
     return { tier: clampTier(Number(forced)), isMobile, reason: "forced by ?tier" };
   }
   if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {

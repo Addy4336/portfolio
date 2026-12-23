@@ -1,10 +1,11 @@
 "use client";
 
-import { lazy, Suspense, useEffect, useState } from "react";
+import { lazy, Suspense, useCallback, useEffect, useState } from "react";
 import type { CityProject } from "@/lib/districts";
-import { detectTier, type TierResult } from "@/lib/tier";
+import { detectTier, type Tier, type TierResult } from "@/lib/tier";
 import { BackdropGrid } from "./BackdropGrid";
 import { CITY_STANDBY_EVENT, CITY_TIER_EVENT, type CityTierDetail } from "./boot";
+import { CityBoundary } from "./CityBoundary";
 
 // The whole 3D stack (three, R3F, drei, postprocessing) lives behind this one
 // import, so it is never part of the first page load. Both the early prefetch
@@ -53,6 +54,12 @@ function afterFirstPaint(cb: () => void) {
   else window.addEventListener("load", waitForPaint, { once: true });
 }
 
+/** Tells the page (CSS and the hero status) which tier it's on. */
+function announceTier(tier: Tier) {
+  document.documentElement.dataset.tier = String(tier);
+  window.dispatchEvent(new CustomEvent<CityTierDetail>(CITY_TIER_EVENT, { detail: { tier } }));
+}
+
 /**
  * Fixed, full-screen layer behind the page. The CSS backdrop shows instantly
  * (and is all tier-0 visitors get); the WebGL city fades in over it once the
@@ -62,6 +69,12 @@ function afterFirstPaint(cb: () => void) {
 export function Stage({ projects }: { projects: CityProject[] }) {
   const [tier, setTier] = useState<TierResult | null>(null);
   const [ready, setReady] = useState(false);
+
+  // The 3D died (an error, or the GPU took the context away): the still takes over for this visit.
+  const dropToStill = useCallback(() => {
+    announceTier(0);
+    setTier((t) => t && { ...t, tier: 0, reason: "3D failed" });
+  }, []);
 
   useEffect(() => {
     let cancelled = false;
@@ -76,10 +89,7 @@ export function Stage({ projects }: { projects: CityProject[] }) {
 
       detectTier().then((result) => {
         if (cancelled) return;
-        document.documentElement.dataset.tier = String(result.tier);
-        window.dispatchEvent(
-          new CustomEvent<CityTierDetail>(CITY_TIER_EVENT, { detail: { tier: result.tier } }),
-        );
+        announceTier(result.tier);
         setTier(result);
       });
     };
@@ -116,14 +126,17 @@ export function Stage({ projects }: { projects: CityProject[] }) {
       </div>
       {tier && tier.tier !== 0 && (
         <div className="stage-canvas" data-ready={ready}>
-          <Suspense fallback={null}>
-            <Scene
-              tier={tier.tier}
-              isMobile={tier.isMobile}
-              projects={projects}
-              onReady={() => setReady(true)}
-            />
-          </Suspense>
+          <CityBoundary onError={dropToStill}>
+            <Suspense fallback={null}>
+              <Scene
+                tier={tier.tier}
+                isMobile={tier.isMobile}
+                projects={projects}
+                onReady={() => setReady(true)}
+                onContextLost={dropToStill}
+              />
+            </Suspense>
+          </CityBoundary>
         </div>
       )}
     </div>

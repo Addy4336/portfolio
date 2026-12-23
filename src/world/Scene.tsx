@@ -1,6 +1,6 @@
 "use client";
 
-import { Canvas, useFrame } from "@react-three/fiber";
+import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import { PerformanceMonitor } from "@react-three/drei";
 import { lazy, startTransition, Suspense, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { QUALITY, type Tier } from "@/lib/tier";
@@ -32,7 +32,18 @@ type SceneProps = {
   isMobile: boolean;
   projects: CityProject[];
   onReady: () => void;
+  onContextLost: () => void;
 };
+
+/** Reports the GPU taking the context away. Stops listening before R3F's own unmount releases it. */
+function ContextGuard({ onLost }: { onLost: () => void }) {
+  const canvas = useThree((s) => s.gl.domElement);
+  useEffect(() => {
+    canvas.addEventListener("webglcontextlost", onLost);
+    return () => canvas.removeEventListener("webglcontextlost", onLost);
+  }, [canvas, onLost]);
+  return null;
+}
 
 /** Starts the boot clock on the first frame and tells the page the city is up. */
 function BootClock({ agents, onReady }: { agents: number; onReady: () => void }) {
@@ -108,7 +119,7 @@ function City({
 
 const LAST_STAGE = 3;
 
-export default function Scene({ tier, isMobile, projects, onReady }: SceneProps) {
+export default function Scene({ tier, isMobile, projects, onReady, onContextLost }: SceneProps) {
   const quality = QUALITY[tier];
   // The tier is fixed for the session; PerformanceMonitor nudges DPR within its range.
   const [dpr, setDpr] = useState(quality.dpr[1]);
@@ -147,6 +158,7 @@ export default function Scene({ tier, isMobile, projects, onReady }: SceneProps)
       <CityPicker projects={projects} />
       {staged && <Precompile onDone={onCompiled} />}
       <BootClock agents={agents} onReady={onReady} />
+      <ContextGuard onLost={onContextLost} />
       <Bench />
       {quality.bloom && (
         <Suspense fallback={null}>

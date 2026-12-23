@@ -1,0 +1,64 @@
+// Proves the page survives losing its 3D: every case must keep the text and end on the still backdrop.
+//   node scripts/check-fallback.mjs [baseUrl]     (serve a build first: npm run preview)
+import { mkdirSync, writeFileSync } from "node:fs";
+import { sleep, withChrome } from "./cdp.mjs";
+
+const BASE = process.argv[2] ?? "http://localhost:4173";
+const OUT = process.env.SHOTS_DIR || ".shots/fallback";
+mkdirSync(OUT, { recursive: true });
+
+const READY = `!!document.querySelector('.stage-canvas[data-ready="true"]')`;
+const cases = [
+  { name: "no-webgl-forced-tier2", args: ["--disable-3d-apis"], tier: "0" },
+  {
+    // The check in tier.ts passes, then the real renderer fails: the error boundary has to catch it.
+    name: "renderer-fails",
+    before: `let n = 0; const real = HTMLCanvasElement.prototype.getContext;
+      HTMLCanvasElement.prototype.getContext = function (type, ...a) {
+        return /webgl/.test(type) && n++ > 0 ? null : real.call(this, type, ...a); };`,
+    tier: "0",
+  },
+  {
+    name: "context-lost",
+    ready: true,
+    act: `document.querySelector('.stage-canvas canvas').getContext('webgl2').getExtension('WEBGL_lose_context').loseContext()`,
+    tier: "0",
+  },
+  // Control: nothing goes wrong, so the city must stay.
+  { name: "healthy", ready: true, tier: "2" },
+];
+
+async function check(page, c) {
+  const { identifier } = c.before ? await page.send("Page.addScriptToEvaluateOnNewDocument", { source: c.before }) : {};
+  await page.send("Page.navigate", { url: `${BASE}/?tier=2` });
+  if (c.ready && !(await page.waitFor(READY, 25_000))) return { ok: false, why: "city never became ready" };
+  if (c.act) await page.evaluate(c.act);
+  await page.waitFor(`document.documentElement.dataset.tier === "${c.tier}"`, 10_000);
+  await sleep(1500);
+  if (identifier) await page.send("Page.removeScriptToEvaluateOnNewDocument", { identifier });
+  const s = await page.evaluate(`({
+    tier: document.documentElement.dataset.tier ?? null,
+    sections: ["about", "experience", "work", "contact"].filter((id) => document.getElementById(id)?.innerText.trim()).length,
+    canvas: !!document.querySelector(".stage-canvas canvas"),
+    still: getComputedStyle(document.querySelector(".stage-backdrop") ?? document.body).backgroundImage.includes("/stills/"),
+    page: document.body.innerText.slice(0, 90).replace(/\\s+/g, " "),
+  })`);
+  const { data } = await page.send("Page.captureScreenshot", { format: "png" });
+  writeFileSync(`${OUT}/${c.name}.png`, Buffer.from(data, "base64"));
+  const fallback = c.tier === "0";
+  return { ok: s.tier === c.tier && s.sections === 4 && s.canvas === !fallback && s.still === fallback, ...s };
+}
+
+// The 3D cases share one browser and take turns: several at once starve a laptop and
+// time out. Only the case with no WebGL is light enough to run beside them.
+const only = (process.env.CASES ?? "").split(",").filter(Boolean);
+const picked = cases.filter((c) => !only.length || only.includes(c.name));
+await Promise.all([picked.filter((c) => c.args), picked.filter((c) => !c.args)].filter((g) => g.length).map((group) =>
+  withChrome({ args: group[0].args }, async (page) => {
+    for (const c of group) {
+      const { ok, ...rest } = await check(page, c).catch((e) => ({ ok: false, why: e.message }));
+      console.log(ok ? "PASS" : "FAIL", c.name, JSON.stringify(rest));
+      if (!ok) process.exitCode = 1;
+    }
+  }),
+));
