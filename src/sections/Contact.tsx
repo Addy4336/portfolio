@@ -27,20 +27,16 @@ export function Contact({ name, availability, location, joining, email, resume, 
       <section id="contact" data-cam="contact" aria-labelledby="contact-title" className="relative flex min-h-[110svh] items-end px-4 pb-16 pt-24 sm:px-8 md:items-center">
         <div className="mx-auto w-full max-w-7xl">
           <div className="max-w-xl">
-            <p className="font-mono text-xs uppercase tracking-[0.18em] text-signal">Radio tower · contact</p>
-            <h2 id="contact-title" className="mt-3 font-display text-5xl font-semibold tracking-tight sm:text-7xl">
+            <h2 id="contact-title" className="font-display text-5xl font-semibold tracking-tight sm:text-7xl">
               Send a signal.
             </h2>
             <p className="mt-5 max-w-md text-lg leading-relaxed text-paper-dim">
               Building something with voice or agents, hiring for it, or curious how something in
               this city works? Say hello.
             </p>
-            <p className="mt-4 flex items-center gap-2 font-mono text-xs text-paper-dim">
-              <span className="size-1.5 rounded-full bg-signal" aria-hidden />
-              {availability}
-            </p>
-            <p className="mt-2 font-mono text-xs text-paper-dim">{location}</p>
-            <p className="mt-2 font-mono text-xs text-paper-dim">{joining}</p>
+            <p className="mt-5 text-paper">{availability}</p>
+            <p className="mt-1 text-paper-dim">{location}</p>
+            <p className="mt-1 text-paper-dim">{joining}</p>
 
             <div className="mt-8 flex flex-wrap gap-2">
               {email ? (
@@ -101,7 +97,7 @@ export function Contact({ name, availability, location, joining, email, resume, 
           <button
             type="button"
             onClick={() => scrollToTarget(0)}
-            className="inline-flex items-center gap-2 font-mono text-xs uppercase tracking-[0.16em] text-paper hover:text-signal"
+            className="inline-flex items-center gap-2 text-sm text-paper hover:text-signal"
           >
             Back to top <ArrowUp size={14} aria-hidden />
           </button>

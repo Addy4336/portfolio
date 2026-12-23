@@ -11,8 +11,7 @@ export function OffClock({ items }: { items: readonly Item[] }) {
       <div className="sticky top-0 flex min-h-svh items-end px-4 pb-8 pt-24 sm:px-8 md:items-center md:pb-0">
         <div className="mx-auto w-full max-w-7xl">
           <div className="rounded-2xl border border-line bg-void/90 p-5 sm:p-7 md:w-[min(30rem,42vw)]">
-            <p className="font-mono text-xs uppercase tracking-[0.18em] text-violet">Off the clock</p>
-            <h2 id="offclock-title" className="mt-3 font-display text-3xl font-semibold tracking-tight">
+            <h2 id="offclock-title" className="font-display text-3xl font-semibold tracking-tight">
               Outside the city.
             </h2>
             <ul className="mt-5 space-y-3">

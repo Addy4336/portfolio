@@ -9,6 +9,7 @@ type Props = {
   trackRef: React.RefObject<HTMLElement | null>;
 };
 
+const TYPING_MS = 800; // how long the dot keeps pulsing after the last new word
 const INTERIM = 4; // how many of the newest words stay "interim" before settling
 
 const clock = (seconds: number) =>
@@ -41,6 +42,7 @@ export function LiveTranscript({ paragraphs, trackRef }: Props) {
     el.dataset.armed = "true";
     let head = 0; // number of words "spoken" so far
     let frame = 0;
+    let typing: ReturnType<typeof setTimeout> | undefined;
 
     const stateFor = (i: number, h: number) =>
       i >= h ? "" : i === h - 1 ? "c" : i >= h - INTERIM ? "i" : "f";
@@ -59,7 +61,12 @@ export function LiveTranscript({ paragraphs, trackRef }: Props) {
         const s = stateFor(i, next);
         if (spans[i].dataset.s !== s) spans[i].dataset.s = s;
       }
-      if (next > head) speak(Math.min(1, (next - head) * 0.35));
+      if (next > head) {
+        speak(Math.min(1, (next - head) * 0.35));
+        el.dataset.typing = "";
+        clearTimeout(typing);
+        typing = setTimeout(() => delete el.dataset.typing, TYPING_MS);
+      }
       head = next;
       // On small screens the body is a short caption window: keep the newest
       // word in view, like live captions do.
@@ -84,19 +91,21 @@ export function LiveTranscript({ paragraphs, trackRef }: Props) {
       window.removeEventListener("scroll", onScroll);
       window.removeEventListener("resize", onScroll);
       cancelAnimationFrame(frame);
+      clearTimeout(typing);
+      delete el.dataset.typing;
       delete el.dataset.armed;
       spans.forEach((s) => delete s.dataset.s);
     };
   }, [trackRef, total]);
 
   return (
-    <div ref={root} className="transcript rounded-2xl border border-line bg-void/90 p-5 sm:p-6">
-      <div className="mb-4 flex items-center justify-between font-mono text-[11px] uppercase tracking-[0.16em] text-paper-dim">
+    <div ref={root} className="transcript group rounded-2xl border border-line bg-void/90 p-5 sm:p-6">
+      <div className="mb-4 flex items-center justify-between text-[13px] text-paper-dim">
         <span className="flex items-center gap-2">
-          <span className="size-1.5 animate-pulse rounded-full bg-signal" aria-hidden />
-          live transcript
+          <span className="size-1.5 rounded-full bg-signal group-data-typing:animate-pulse" aria-hidden />
+          Live transcript
         </span>
-        <span aria-hidden>
+        <span className="font-mono" aria-hidden>
           adi@hq · <span ref={timer}>00:00</span>
         </span>
       </div>

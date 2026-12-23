@@ -1,6 +1,7 @@
 import { ArrowUpRight, CodeXml, Globe } from "lucide-react";
 import Link from "next/link";
 import { MoreToggle } from "@/components/MoreToggle";
+import { StackLine } from "@/components/StackLine";
 import { DISTRICT_NAMES, WORKSHOP_PLOTS, type CityProject, type DistrictId } from "@/lib/districts";
 import { statusLabel, type Project } from "@/lib/project-schema";
 
@@ -16,22 +17,16 @@ const TEXT_SIDE: Record<DistrictId, "left" | "right"> = {
 
 const DISTRICT_ORDER: DistrictId[] = ["studio", "estate", "lab"];
 
-function StatusChip({ project }: { project: Project }) {
-  const tone =
-    project.status === "live"
-      ? "bg-signal text-void"
-      : project.status === "building"
-        ? "bg-violet/25 text-paper"
-        : "bg-paper/10 text-paper";
+function Status({ project }: { project: Project }) {
   return (
-    <span className={`rounded-full px-2.5 py-0.5 font-mono text-[11px] uppercase tracking-[0.12em] ${tone}`}>
-      {project.status === "live" && <span aria-hidden>● </span>}
+    <span className="inline-flex items-center gap-2 text-paper">
+      {project.status === "live" && <span className="size-1.5 rounded-full bg-signal" aria-hidden />}
       {statusLabel[project.status]}
     </span>
   );
 }
 
-function ProjectPanel({ project, index, district }: { project: Project; index: number; district: DistrictId }) {
+function ProjectPanel({ project, district }: { project: Project; district: DistrictId }) {
   const code = project.links.github && (
     <a
       href={project.links.github}
@@ -58,9 +53,10 @@ function ProjectPanel({ project, index, district }: { project: Project; index: n
           className="mb-5 w-full rounded-xl border border-line object-cover object-top max-md:hidden md:order-first md:h-32 [@media(max-height:820px)]:md:hidden"
         />
       )}
-      <div className="flex flex-wrap items-center gap-2 md:mt-4">
-        <StatusChip project={project} />
-        <span className="font-mono text-xs text-paper-dim">{project.year}</span>
+      <div className="flex flex-wrap items-center gap-x-4 text-sm text-paper-dim">
+        <Status project={project} />
+        <span>{project.year}</span>
+        <span>{DISTRICT_NAMES[district]}</span>
       </div>
       <h3 className="mt-3 font-display text-3xl font-semibold tracking-tight sm:text-4xl">{project.title}</h3>
       <p className="mt-2 text-lg leading-snug text-paper">{project.tagline}</p>
@@ -85,29 +81,17 @@ function ProjectPanel({ project, index, district }: { project: Project; index: n
         {code && <span className="contents max-md:hidden">{code}</span>}
       </div>
       <MoreToggle about={project.title} />
-      <p className="hidden pt-2 peer-open:block md:order-first md:block md:pt-0 font-mono text-[11px] uppercase tracking-[0.16em] text-paper-dim">
-        District 0{index + 1} · {DISTRICT_NAMES[district]}
-      </p>
       <div className="hidden peer-open:block md:block">
         <p className="mt-3 text-[15px] leading-relaxed text-paper-dim sm:text-base">{project.summary}</p>
         <p className="mt-3 text-sm text-paper-dim">
           <span className="text-paper">Role</span> · {project.role}
         </p>
-        <ul className="mt-4 flex flex-wrap gap-1.5" aria-label="Stack">
-          {project.stack.map((s) => (
-            <li key={s} className="rounded-full border border-line px-2.5 py-0.5 font-mono text-[11px] text-paper-dim">
-              {s}
-            </li>
-          ))}
-        </ul>
+        <StackLine stack={project.stack} className="mt-3 text-sm leading-relaxed text-paper-dim" />
         {project.progressNote ? (
-          <p className="mt-5 flex items-center gap-2 font-mono text-xs text-paper">
-            <span className="size-1.5 rounded-full bg-signal" aria-hidden />
-            {project.progressNote}
-          </p>
+          <p className="mt-3 text-sm text-paper">{project.progressNote}</p>
         ) : project.progress < 1 && (
           <div className="mt-5">
-            <div className="flex justify-between font-mono text-[11px] uppercase tracking-[0.12em] text-paper-dim">
+            <div className="flex justify-between text-[13px] text-paper-dim">
               <span>Construction</span>
               <span>{Math.round(project.progress * 100)}%</span>
             </div>
@@ -148,8 +132,7 @@ export function Work({ projects, city }: Props) {
     <div id="work">
       <div className="px-4 pb-8 pt-24 sm:px-8">
         <div className="mx-auto max-w-7xl rounded-2xl bg-void/88 p-5 md:bg-transparent md:p-0">
-          <p className="font-mono text-xs uppercase tracking-[0.18em] text-signal">Districts · work</p>
-          <h2 className="mt-3 max-w-2xl font-display text-3xl font-semibold tracking-tight sm:text-5xl">
+          <h2 className="max-w-2xl font-display text-3xl font-semibold tracking-tight sm:text-5xl">
             Every project gets its own corner of the city.
           </h2>
           <p className="mt-4 max-w-xl leading-relaxed text-paper-dim">
@@ -159,19 +142,16 @@ export function Work({ projects, city }: Props) {
         </div>
       </div>
 
-      {flagships.map(({ p, d }, i) => (
+      {flagships.map(({ p, d }) => (
         <DistrictSection key={p.slug} id={d}>
-          <ProjectPanel project={p} index={i} district={d} />
+          <ProjectPanel project={p} district={d} />
         </DistrictSection>
       ))}
 
       {side.length > 0 && (
       <DistrictSection id="workshop">
         <div className="rounded-2xl border border-line bg-void/90 p-5 sm:p-7">
-          <p className="font-mono text-[11px] uppercase tracking-[0.16em] text-paper-dim">
-            District 0{flagships.length + 1} · {DISTRICT_NAMES.workshop}
-          </p>
-          <h3 className="mt-3 font-display text-3xl font-semibold tracking-tight">Side projects</h3>
+          <h3 className="font-display text-3xl font-semibold tracking-tight">Side projects</h3>
           <ul className="mt-5 space-y-2">
             {side.map((p) => (
               <li key={p.slug}>
@@ -183,13 +163,13 @@ export function Work({ projects, city }: Props) {
                     <span className="font-display">{p.title}</span>
                     <span className="mt-0.5 block text-sm text-paper-dim">{p.tagline}</span>
                   </span>
-                  <span className="font-mono text-[11px] uppercase text-paper-dim">{statusLabel[p.status]}</span>
+                  <span className="text-[13px] text-paper-dim">{statusLabel[p.status]}</span>
                 </Link>
               </li>
             ))}
           </ul>
-          <p className="mt-5 font-mono text-xs text-paper-dim">
-            <span className="text-signal">●</span> {free} plot{free === 1 ? "" : "s"} free
+          <p className="mt-5 text-sm text-paper-dim">
+            {free} plot{free === 1 ? "" : "s"} free
           </p>
         </div>
       </DistrictSection>

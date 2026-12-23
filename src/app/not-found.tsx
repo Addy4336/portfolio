@@ -9,8 +9,7 @@ export default function NotFound() {
     <main className="hero-vignette relative flex min-h-svh items-center px-4 sm:px-8" data-cam="hero">
       <div className="mx-auto w-full max-w-7xl">
         <div className="max-w-xl">
-          <p className="font-mono text-xs uppercase tracking-[0.18em] text-signal">Error 404 · lost agent</p>
-          <h1 className="mt-4 font-display text-5xl font-semibold tracking-tight sm:text-7xl">
+          <h1 className="font-display text-5xl font-semibold tracking-tight sm:text-7xl">
             This street isn&apos;t on the map.
           </h1>
           <p className="mt-5 max-w-md text-lg leading-relaxed text-paper-dim">

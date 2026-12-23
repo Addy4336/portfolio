@@ -7,8 +7,7 @@ export function Experience({ jobs, schools }: { jobs: readonly Job[]; schools: r
     <section id="experience" aria-labelledby="experience-title" className="relative px-4 py-24 sm:px-8">
       <div className="mx-auto max-w-7xl">
         <div className="max-w-3xl rounded-2xl border border-line bg-void/92 p-5 sm:p-8">
-          <p className="font-mono text-xs uppercase tracking-[0.18em] text-signal">Field log · experience</p>
-          <h2 id="experience-title" className="mt-3 font-display text-3xl font-semibold tracking-tight sm:text-4xl">
+          <h2 id="experience-title" className="font-display text-3xl font-semibold tracking-tight sm:text-4xl">
             Where I&apos;ve shipped agents.
           </h2>
 
@@ -18,11 +17,11 @@ export function Experience({ jobs, schools }: { jobs: readonly Job[]; schools: r
                 <h3 className="font-display text-xl font-semibold">
                   {job.org} <span className="font-sans text-base font-normal text-paper-dim">· {job.role}</span>
                 </h3>
-                <p className="font-mono text-xs text-paper-dim">
+                <p className="text-sm text-paper-dim">
                   {job.place} · {job.dates}
                 </p>
               </div>
-              <ul className="mt-3 list-disc space-y-2 pl-5 leading-relaxed text-paper-dim marker:text-signal">
+              <ul className="mt-3 list-disc space-y-2 pl-5 leading-relaxed text-paper-dim marker:text-paper-dim">
                 {job.bullets.map((b) => (
                   <li key={b}>{b}</li>
                 ))}
@@ -30,7 +29,7 @@ export function Experience({ jobs, schools }: { jobs: readonly Job[]; schools: r
             </article>
           ))}
 
-          <h3 className="mt-9 font-mono text-xs uppercase tracking-[0.18em] text-paper-dim">Education</h3>
+          <h3 className="mt-10 font-display text-2xl font-semibold tracking-tight">Education</h3>
           {schools.map((s) => (
             <div key={s.org} className="mt-3 flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
               <p>
@@ -39,7 +38,7 @@ export function Experience({ jobs, schools }: { jobs: readonly Job[]; schools: r
                   {s.degree} · {s.note}
                 </span>
               </p>
-              <p className="font-mono text-xs text-paper-dim">
+              <p className="text-sm text-paper-dim">
                 {s.place} · {s.dates}
               </p>
             </div>

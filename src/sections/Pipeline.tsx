@@ -89,8 +89,7 @@ export function Pipeline({ stages, toolbox }: Props) {
         <div className="sticky top-0 flex min-h-svh items-end px-4 pb-8 pt-24 sm:px-8 md:items-center md:pb-0 [@media(max-height:820px)]:md:pt-20">
           <div className="mx-auto w-full max-w-7xl">
             <div className="md:w-[min(31rem,44vw)]">
-              <p className="font-mono text-xs uppercase tracking-[0.18em] text-signal">Transit · how I build</p>
-              <h2 id="pipeline-title" className="mt-3 font-display text-3xl font-semibold tracking-tight sm:text-4xl">
+              <h2 id="pipeline-title" className="font-display text-3xl font-semibold tracking-tight sm:text-4xl">
                 Every request takes the same trip.
               </h2>
               <p className="mt-4 hidden max-w-md leading-relaxed text-paper-dim md:block [@media(max-height:820px)]:md:hidden">
@@ -115,17 +114,15 @@ export function Pipeline({ stages, toolbox }: Props) {
                       >
                         <span className="flex items-baseline justify-between gap-4">
                           <span className={`font-display text-base ${on ? "text-paper" : "text-paper-dim"}`}>
-                            <span className="mr-3 font-mono text-xs text-signal">0{i + 1}</span>
+                            <span className={`mr-3 font-sans text-sm ${on ? "text-signal" : ""}`}>{i + 1}</span>
                             {stage.title}
                           </span>
-                          <span className="font-mono text-[11px] uppercase tracking-[0.14em] text-paper-dim">
-                            {stage.station}
-                          </span>
+                          <span className="text-[13px] text-paper-dim">{stage.station}</span>
                         </span>
                         {on && (
-                          <span className="mt-2 block text-sm leading-relaxed text-paper-dim">{stage.body}</span>
+                          <span className="mt-2 block text-[15px] leading-relaxed text-paper-dim">{stage.body}</span>
                         )}
-                        {on && <StackChips stack={stage.stack} />}
+                        {on && <StackText stack={stage.stack} />}
                       </button>
                     </li>
                   );
@@ -138,7 +135,7 @@ export function Pipeline({ stages, toolbox }: Props) {
                   {stages.map((stage, i) => (
                     <div key={stage.id}>
                       <div className={`h-1 rounded-full ${i <= active ? "bg-signal" : "bg-paper/15"}`} />
-                      <p className={`mt-1.5 font-mono text-[10px] uppercase tracking-[0.12em] ${i === active ? "text-paper" : "text-paper-dim"}`}>
+                      <p className={`mt-1.5 text-[13px] ${i === active ? "text-paper" : "text-paper-dim"}`}>
                         {stage.title}
                       </p>
                     </div>
@@ -146,11 +143,11 @@ export function Pipeline({ stages, toolbox }: Props) {
                 </div>
                 <div className="mt-3 rounded-xl border border-line bg-void/90 px-4 py-3">
                   <p className="font-display text-base">
-                    <span className="mr-2 font-mono text-xs text-signal">0{Math.max(0, active) + 1}</span>
-                    {current.title} <span className="font-mono text-[11px] text-paper-dim">· {current.station}</span>
+                    <span className="mr-2 font-sans text-sm text-signal">{Math.max(0, active) + 1}</span>
+                    {current.title} <span className="font-sans text-[13px] text-paper-dim">· {current.station}</span>
                   </p>
-                  <p className="mt-1.5 text-[13px] leading-relaxed text-paper-dim">{current.body}</p>
-                  <StackChips stack={current.stack} />
+                  <p className="mt-1.5 text-[15px] leading-relaxed text-paper-dim">{current.body}</p>
+                  <StackText stack={current.stack} />
                 </div>
               </div>
 
@@ -162,28 +159,22 @@ export function Pipeline({ stages, toolbox }: Props) {
 
       <section aria-label="Toolbox" className="relative px-4 pb-24 pt-4 sm:px-8">
         <div className="mx-auto max-w-7xl">
-          <p className="font-mono text-xs uppercase tracking-[0.18em] text-paper-dim">Also in the toolbox</p>
-          <ul className="mt-3 flex max-w-3xl flex-wrap gap-2">
-            {toolbox.map((tool) => (
-              <li key={tool} className="rounded-full border border-line bg-void/70 px-3 py-1 text-sm text-paper-dim">
-                {tool}
-              </li>
-            ))}
-          </ul>
+          {/* a floor for the text: the city moves behind it */}
+          <div className="max-w-3xl rounded-2xl bg-void/88 p-5">
+            <p className="text-paper">Also in the toolbox</p>
+            <p className="mt-1.5 leading-relaxed text-paper-dim">{toolbox.join(", ")}</p>
+          </div>
         </div>
       </section>
     </>
   );
 }
 
-function StackChips({ stack }: { stack: readonly string[] }) {
+function StackText({ stack }: { stack: readonly string[] }) {
   return (
-    <span className="mt-3 flex flex-wrap gap-1.5">
-      {stack.map((s) => (
-        <span key={s} className="rounded-full bg-signal/10 px-2.5 py-0.5 font-mono text-[11px] text-signal">
-          {s}
-        </span>
-      ))}
+    <span className="mt-2 block text-sm text-paper-dim">
+      <span className="sr-only">Stack: </span>
+      {stack.join(", ")}
     </span>
   );
 }
@@ -191,13 +182,13 @@ function StackChips({ stack }: { stack: readonly string[] }) {
 /** The example request's log: one line per stage, revealed as the trip progresses. */
 function RequestLog({ stages, active, onPlay }: { stages: readonly Stage[]; active: number; onPlay: () => void }) {
   return (
-    <div className="mt-4 rounded-xl border border-line bg-void/90 px-4 py-3 font-mono text-[11px] leading-relaxed sm:text-xs">
+    <div className="mt-4 rounded-xl border border-line bg-void/90 px-4 py-3 font-mono text-[13px] leading-relaxed">
       <div className="mb-1.5 flex items-center justify-between gap-3">
-        <p className="uppercase tracking-[0.14em] text-paper-dim">example request</p>
+        <p className="font-sans text-paper-dim">Example request</p>
         <button
           type="button"
           onClick={onPlay}
-          className="inline-flex items-center gap-1.5 rounded-full border border-line px-3 py-1 font-sans text-xs text-paper transition-colors hover:border-signal hover:text-signal"
+          className="inline-flex items-center gap-1.5 rounded-full border border-line px-3 py-1 font-sans text-[13px] text-paper transition-colors hover:border-signal hover:text-signal"
         >
           <Play size={12} aria-hidden className="fill-current" />
           Play the trip
@@ -207,11 +198,11 @@ function RequestLog({ stages, active, onPlay }: { stages: readonly Stage[]; acti
         {stages.map((stage, i) => (
           <li
             key={stage.id}
-            className={`truncate transition-opacity duration-300 ${
+            className={`transition-opacity duration-300 md:truncate ${
               i < active ? "text-paper-dim" : i === active ? "text-paper" : "opacity-0"
             } ${i === active ? "" : "max-md:hidden"}`}
           >
-            <span className="text-signal">›</span> {stage.log}
+            <span className={i === active ? "text-signal" : ""}>›</span> {stage.log}
           </li>
         ))}
       </ol>

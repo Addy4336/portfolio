@@ -3,6 +3,7 @@ import { ArrowLeft, ArrowRight, BookOpen, CodeXml, Globe } from "lucide-react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { DemoVideo } from "@/components/DemoVideo";
+import { StackLine } from "@/components/StackLine";
 import { assignDistricts, DISTRICT_NAMES } from "@/lib/districts";
 import { getProject, getProjects } from "@/lib/projects";
 import { statusLabel } from "@/lib/project-schema";
@@ -53,27 +54,21 @@ export default async function WorkPage({ params }: { params: Promise<Params> }) 
           <div className="max-w-2xl">
             <Link
               href={`/#district-${district}`}
-              className="inline-flex items-center gap-2 font-mono text-xs uppercase tracking-[0.16em] text-signal hover:underline"
+              className="inline-flex items-center gap-2 text-sm text-paper hover:underline"
             >
               <ArrowLeft size={14} aria-hidden /> Back to the city
             </Link>
             <h1 className="mt-6 font-display text-5xl font-semibold tracking-tight sm:text-7xl">{project.title}</h1>
             <p className="mt-4 max-w-xl text-xl leading-snug text-paper sm:text-2xl">{project.tagline}</p>
-            <dl className="mt-8 grid max-w-xl grid-cols-2 gap-x-6 gap-y-3 border-t border-line pt-5 text-sm">
+            <dl className="mt-8 grid max-w-xl grid-cols-2 gap-x-6 gap-y-3 border-t border-line pt-5 text-[15px]">
               {facts.map(([label, value]) => (
                 <div key={label}>
-                  <dt className="font-mono text-[11px] uppercase tracking-[0.14em] text-paper-dim">{label}</dt>
+                  <dt className="text-[13px] text-paper-dim">{label}</dt>
                   <dd className="mt-0.5 text-paper">{value}</dd>
                 </div>
               ))}
             </dl>
-            <ul className="mt-5 flex max-w-xl flex-wrap gap-1.5" aria-label="Stack">
-              {project.stack.map((s) => (
-                <li key={s} className="rounded-full border border-line bg-void/70 px-2.5 py-0.5 font-mono text-[11px] text-paper-dim">
-                  {s}
-                </li>
-              ))}
-            </ul>
+            <StackLine stack={project.stack} className="mt-5 max-w-xl text-[15px] leading-relaxed text-paper-dim" />
             {(project.links.live || project.links.github || project.links.demo || project.links.docs) && (
               <div className="mt-6 flex flex-wrap gap-2">
                 {project.links.live && (
@@ -122,7 +117,7 @@ export default async function WorkPage({ params }: { params: Promise<Params> }) 
             className="group mx-auto mt-6 flex max-w-3xl items-center justify-between gap-4 rounded-3xl border border-line bg-void/85 px-5 py-6 transition-colors hover:border-signal/60 sm:px-12"
           >
             <span>
-              <span className="font-mono text-[11px] uppercase tracking-[0.16em] text-paper-dim">Next district</span>
+              <span className="text-sm text-paper-dim">Next district</span>
               <span className="mt-1 block font-display text-2xl">{next.title}</span>
               <span className="mt-1 block text-sm text-paper-dim">{next.tagline}</span>
             </span>

@@ -16,17 +16,16 @@ export function Hero({ projects }: { projects: Project[] }) {
     >
       <div className="mx-auto w-full max-w-7xl">
         <div className="max-w-2xl">
-          <p className="mb-5 font-mono text-xs uppercase tracking-[0.18em] text-signal">
-            {site.role} · {site.focus.join(" + ")}
-          </p>
           <h1
             id="hero-title"
             className="font-display text-[clamp(3.5rem,13vw,8.5rem)] font-semibold leading-[0.85] tracking-[-0.04em]"
           >
-            {site.name}
-            <span className="text-signal">.</span>
+            {site.name}.
           </h1>
-          <p className="mt-5 max-w-xl text-xl leading-snug text-paper sm:mt-6 sm:text-3xl">{site.headline}</p>
+          <p className="mt-5 text-base text-paper-dim sm:mt-7 sm:text-lg">
+            {site.role} working on {site.focus.join(" and ")}
+          </p>
+          <p className="mt-2 max-w-xl text-xl leading-snug text-paper sm:mt-3 sm:text-3xl">{site.headline}</p>
           <p className="mt-4 hidden max-w-md text-base leading-relaxed text-paper-dim sm:block">
             {site.intro}
           </p>
@@ -62,9 +61,9 @@ export function Hero({ projects }: { projects: Project[] }) {
           </div>
         </div>
       </div>
-      <p className="fly-cue pointer-events-none absolute bottom-6 left-1/2 hidden -translate-x-1/2 items-center gap-3 font-mono text-[11px] uppercase tracking-[0.2em] text-paper-dim md:flex">
+      <p className="fly-cue pointer-events-none absolute bottom-6 left-1/2 hidden -translate-x-1/2 items-center gap-3 text-sm text-paper-dim md:flex">
         <span className="scroll-cue" aria-hidden />
-        scroll to fly in
+        Scroll to fly in
       </p>
     </section>
   );

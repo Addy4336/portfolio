@@ -53,8 +53,7 @@ export function About({ story, readouts }: Props) {
             >
               Wave at Adi
             </button>
-            <p className="font-mono text-xs uppercase tracking-[0.18em] text-signal">HQ · about</p>
-            <h2 id="about-title" className="mt-3 font-display text-3xl font-semibold tracking-tight sm:text-4xl">
+            <h2 id="about-title" className="font-display text-3xl font-semibold tracking-tight sm:text-4xl">
               Hello from HQ.
             </h2>
             <div className="mt-5">
@@ -69,10 +68,8 @@ export function About({ story, readouts }: Props) {
                     readouts.length % 2 && i === readouts.length - 1 ? "col-span-2" : ""
                   }`}
                 >
-                  <dt className="font-mono text-[10px] uppercase tracking-[0.14em] text-paper-dim sm:text-[11px]">
-                    {r.label}
-                  </dt>
-                  <dd className="mt-0.5 text-[13px] text-paper sm:mt-1 sm:text-sm">{r.value}</dd>
+                  <dt className="text-[13px] text-paper-dim">{r.label}</dt>
+                  <dd className="mt-0.5 text-sm text-paper sm:text-[15px]">{r.value}</dd>
                 </div>
               ))}
             </dl>

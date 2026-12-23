@@ -12,7 +12,7 @@ import "./globals.css";
 
 const display = Unbounded({ variable: "--font-unbounded", subsets: ["latin"] });
 const sans = Geist({ variable: "--font-geist-sans", subsets: ["latin"] });
-// Only used for small labels, so it stays off the critical path: not
+// Only used for logs, timers and code, so it stays off the critical path: not
 // preloaded, and `optional` means a late arrival never swaps in mid-page
 // (that reflowed the labels and caused layout shift). It's still fetched and
 // cached, so later page views use it.
