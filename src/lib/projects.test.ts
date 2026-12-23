@@ -53,6 +53,12 @@ describe("content/projects", () => {
     expect(new Set(projects.map((p) => p.slug)).size).toBe(projects.length);
   });
 
+  it("every flagship project has a proof point for /quick/", () => {
+    const flagships = getProjects().filter((p) => p.category === "flagship");
+    expect(flagships.length).toBeGreaterThan(0);
+    expect(flagships.filter((p) => !p.proof).map((p) => p.slug)).toEqual([]);
+  });
+
   it("is sorted by order", () => {
     const orders = getProjects().map((p) => p.order);
     expect(orders).toEqual([...orders].sort((a, b) => a - b));

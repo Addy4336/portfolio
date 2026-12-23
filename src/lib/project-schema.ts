@@ -15,6 +15,8 @@ export const projectSchema = z.object({
   progress: z.number().min(0).max(1),
   /** Optional one-line status shown instead of the construction bar, e.g. "Assistant live, results pending". */
   progressNote: z.string().min(1).optional(),
+  /** One checkable fact, shown on the 30-second page. Every flagship project has one. */
+  proof: z.string().min(1).optional(),
   /** Flagship projects get their own district; side projects get a kiosk. */
   category: z.enum(["flagship", "side"]),
   /** Which building archetype to use. `auto` picks one from the category. */
