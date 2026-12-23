@@ -307,3 +307,13 @@ html[data-city-hover] body,
 html[data-city-hover] section {
   cursor: pointer;
 }
+
+/* ---- /quick/ on paper: the same tokens, as dark ink on white ---- */
+@media print {
+  :root:has(.quick-page) {
+    --void: #fff;
+    --paper: #111;
+    --paper-dim: #444;
+    color-scheme: light;
+  }
+}
