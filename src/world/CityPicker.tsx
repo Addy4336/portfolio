@@ -273,6 +273,8 @@ export function CityPicker({ projects }: { projects: CityProject[] }) {
       window.removeEventListener("click", onClick);
       hoverState.target = null;
       delete document.documentElement.dataset.cityHover;
+      // the label lives in the page, so it would outlast a city that died mid-hover
+      if (label.current) label.current.style.opacity = "0";
     };
   }, []);
 

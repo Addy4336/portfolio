@@ -37,23 +37,27 @@ type SceneProps = {
 
 /** Reports the GPU taking the context away. Stops listening before R3F's own unmount releases it. */
 function ContextGuard({ onLost }: { onLost: () => void }) {
-  const canvas = useThree((s) => s.gl.domElement);
+  const gl = useThree((s) => s.gl);
   useEffect(() => {
+    if (gl.getContext().isContextLost()) return onLost(); // gone before we could listen
+    const canvas = gl.domElement;
     canvas.addEventListener("webglcontextlost", onLost);
     return () => canvas.removeEventListener("webglcontextlost", onLost);
-  }, [canvas, onLost]);
+  }, [gl, onLost]);
   return null;
 }
 
 /** Starts the boot clock on the first frame and tells the page the city is up. */
 function BootClock({ agents, onReady }: { agents: number; onReady: () => void }) {
   const started = useRef(false);
+  const raf = useRef(0);
+  useEffect(() => () => cancelAnimationFrame(raf.current), []);
   useFrame(({ clock }) => {
     const t = clock.elapsedTime;
     if (!started.current) {
       started.current = true;
       boot.startedAt = t + 0.25; // let the canvas fade in before the pulse starts
-      requestAnimationFrame(() => {
+      raf.current = requestAnimationFrame(() => {
         onReady();
         window.dispatchEvent(
           new CustomEvent<CityReadyDetail>(CITY_READY_EVENT, { detail: { agents } }),

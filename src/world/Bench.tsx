@@ -42,19 +42,33 @@ export function Bench() {
       const composer = composerRef.current;
       if (effects && !composer) throw new Error("This tier has no effects to measure. Try ?tier=2&bench.");
       const draw = effects ? () => composer!.render(1 / 60) : () => gl.render(scene, camera);
-      draw(); // warm up
-      ctx.readPixels(0, 0, 1, 1, ctx.RGBA, ctx.UNSIGNED_BYTE, pixel);
-      const start = performance.now();
-      for (let i = 0; i < frames; i++) {
-        draw();
+      // The composer turns autoClear off for good and its React wrapper turns it on around each
+      // frame. Without it, leftover depth hides most of the scene and the bench reads too cheap.
+      const { autoClear } = gl;
+      const { autoReset } = gl.info;
+      gl.autoClear = true;
+      let ms = 0;
+      let drawCalls = 0;
+      let triangles = 0;
+      try {
+        draw(); // warm up
         ctx.readPixels(0, 0, 1, 1, ctx.RGBA, ctx.UNSIGNED_BYTE, pixel);
+        const start = performance.now();
+        for (let i = 0; i < frames; i++) {
+          draw();
+          ctx.readPixels(0, 0, 1, 1, ctx.RGBA, ctx.UNSIGNED_BYTE, pixel);
+        }
+        ms = (performance.now() - start) / frames;
+        // One more frame, counted whole: by default three resets its counters on every pass.
+        gl.info.autoReset = false;
+        gl.info.reset();
+        draw();
+        drawCalls = gl.info.render.calls;
+        triangles = gl.info.render.triangles;
+      } finally {
+        gl.autoClear = autoClear;
+        gl.info.autoReset = autoReset;
       }
-      const ms = (performance.now() - start) / frames;
-      // One more frame, counted whole: by default three resets its counters on every pass.
-      gl.info.autoReset = false;
-      gl.info.reset();
-      draw();
-      gl.info.autoReset = true;
       // Visible meshes per named part ≈ draw calls per part.
       const parts: Record<string, number> = {};
       scene.traverseVisible((o) => {
@@ -67,8 +81,8 @@ export function Bench() {
       return {
         msPerFrame: Math.round(ms * 100) / 100,
         fpsEquivalent: Math.round(1000 / ms),
-        drawCalls: gl.info.render.calls,
-        triangles: gl.info.render.triangles,
+        drawCalls,
+        triangles,
         parts,
       };
     };
@@ -79,10 +93,11 @@ export function Bench() {
         let first = 0;
         let last = 0;
         const step = (now: number) => {
+          if (document.hidden) return reject(new Error("The tab was hidden while measuring."));
           if (last) gaps.push(now - last);
           else first = now;
           last = now;
-          if (now - first < seconds * 1000) return requestAnimationFrame(step);
+          if (!gaps.length || now - first < seconds * 1000) return requestAnimationFrame(step);
           resolve(frameStats(gaps));
         };
         requestAnimationFrame(step);

@@ -19,11 +19,12 @@ export async function withChrome({ headless = true, width = 1440, height = 900, 
     ],
     { stdio: ["ignore", "ignore", "pipe"] },
   );
-  const exited = new Promise((r) => chrome.once("exit", r));
+  const exited = new Promise((r) => chrome.once("exit", r).once("error", r));
   try {
     const port = await new Promise((resolve, reject) => {
+      chrome.once("error", reject);
       let log = "";
-      const timer = setTimeout(() => reject(new Error("Chrome did not start in 15 s")), 15_000);
+      const timer = setTimeout(() => reject(new Error(`Chrome did not start in 40 s: ${log.slice(-600)}`)), 40_000);
       chrome.stderr.on("data", (d) => {
         log += d;
         const m = log.match(/DevTools listening on ws:\/\/[^:]+:(\d+)/);

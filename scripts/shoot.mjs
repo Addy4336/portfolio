@@ -120,6 +120,15 @@ ALL.push({ name: "fit-menu-experience-375", group: "fit", path: "/?tier=1", devi
   ["document.querySelector('#mobile-menu a[href=\"/#experience\"]').click()", 2500],
 ] });
 ALL.push({ name: "fit-static-1440", group: "fit", path: "/?tier=0", device: desktop, scroll: null, wait: 4000 });
+// Every section at the two sizes in docs/baseline.md (SHOTS=base SHOTS_DIR=.shots/baseline), on tier 1: what an ordinary laptop gets.
+for (const [view, scroll] of [
+  ["hero", null], ["about", ["about", 0.9]], ["experience", ["experience", 0]], ["transit", ["pipeline", 0.15]], ["work", ["work", 0.02]],
+  ["studio", ["cam:district-studio", 0.3]], ["estate", ["cam:district-estate", 0.3]], ["lab", ["cam:district-lab", 0.3]],
+  ["offclock", ["off-the-clock", 0.3]], ["contact", ["contact", 0.05]],
+]) {
+  ALL.push({ name: `base-${view}-1440x900`, group: "base", path: "/?tier=1", device: desktop, scroll, wait: 5000 });
+  ALL.push({ name: `base-${view}-390x844`, group: "base", path: "/?tier=1", device: phone, scroll, wait: 5000 });
+}
 const list = shots.length ? ALL.filter((s) => shots.includes(s.name) || shots.includes(s.group)) : ALL;
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));

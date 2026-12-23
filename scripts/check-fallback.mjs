@@ -21,7 +21,18 @@ const cases = [
   {
     name: "context-lost",
     ready: true,
-    act: `document.querySelector('.stage-canvas canvas').getContext('webgl2').getExtension('WEBGL_lose_context').loseContext()`,
+    // The hover label lives in the page, so it has to go too.
+    act: `document.getElementById("city-hover").style.opacity = "1"; document.querySelector('.stage-canvas canvas').getContext('webgl2').getExtension('WEBGL_lose_context').loseContext()`,
+    tier: "0",
+  },
+  {
+    // Lost before the city could start listening for it.
+    name: "context-lost-early",
+    before: `let n = 0; const real = HTMLCanvasElement.prototype.getContext;
+      HTMLCanvasElement.prototype.getContext = function (type, ...a) {
+        const ctx = real.call(this, type, ...a);
+        if (type === "webgl2" && n++ === 1) setTimeout(() => ctx.getExtension("WEBGL_lose_context").loseContext(), 0);
+        return ctx; };`,
     tier: "0",
   },
   // Control: nothing goes wrong, so the city must stay.
@@ -41,19 +52,21 @@ async function check(page, c) {
     sections: ["about", "experience", "work", "contact"].filter((id) => document.getElementById(id)?.innerText.trim()).length,
     canvas: !!document.querySelector(".stage-canvas canvas"),
     still: getComputedStyle(document.querySelector(".stage-backdrop") ?? document.body).backgroundImage.includes("/stills/"),
+    status: document.querySelector("#main dl dd, dl dd")?.innerText ?? null,
+    label: document.getElementById("city-hover")?.style.opacity || "0",
     page: document.body.innerText.slice(0, 90).replace(/\\s+/g, " "),
   })`);
   const { data } = await page.send("Page.captureScreenshot", { format: "png" });
   writeFileSync(`${OUT}/${c.name}.png`, Buffer.from(data, "base64"));
   const fallback = c.tier === "0";
-  return { ok: s.tier === c.tier && s.sections === 4 && s.canvas === !fallback && s.still === fallback, ...s };
+  return { ok: s.tier === c.tier && s.sections === 4 && s.canvas === !fallback && s.still === fallback && (s.status === "static view") === fallback && s.label === "0", ...s };
 }
 
 // The 3D cases share one browser and take turns: several at once starve a laptop and
 // time out. Only the case with no WebGL is light enough to run beside them.
 const only = (process.env.CASES ?? "").split(",").filter(Boolean);
 const picked = cases.filter((c) => !only.length || only.includes(c.name));
-await Promise.all([picked.filter((c) => c.args), picked.filter((c) => !c.args)].filter((g) => g.length).map((group) =>
+const runs = await Promise.allSettled([picked.filter((c) => c.args), picked.filter((c) => !c.args)].filter((g) => g.length).map((group) =>
   withChrome({ args: group[0].args }, async (page) => {
     for (const c of group) {
       const { ok, ...rest } = await check(page, c).catch((e) => ({ ok: false, why: e.message }));
@@ -62,3 +75,5 @@ await Promise.all([picked.filter((c) => c.args), picked.filter((c) => !c.args)].
     }
   }),
 ));
+// Settled, not all: if one browser fails to start, the other must still be closed.
+for (const r of runs) if (r.status === "rejected") { console.log("FAIL", r.reason.message); process.exitCode = 1; }

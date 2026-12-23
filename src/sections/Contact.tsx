@@ -103,7 +103,7 @@ export function Contact({ name, availability, location, joining, email, resume, 
       <footer className="relative border-t border-line bg-void/85 px-4 py-8 sm:px-8">
         <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-4 text-sm text-paper-dim">
           <p>
-            © {new Date().getFullYear()} {name}. The whole city is drawn in code with three.js and React
+            © {name}. The whole city is drawn in code with three.js and React
             Three Fiber: not a single 3D model was downloaded.
           </p>
           <button
