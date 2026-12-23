@@ -26,12 +26,12 @@ const cases = [
     tier: "0",
   },
   {
-    // Lost before the city could start listening for it.
+    // Lost while the renderer is still starting.
     name: "context-lost-early",
     before: `let n = 0; const real = HTMLCanvasElement.prototype.getContext;
       HTMLCanvasElement.prototype.getContext = function (type, ...a) {
         const ctx = real.call(this, type, ...a);
-        if (type === "webgl2" && n++ === 1) setTimeout(() => ctx.getExtension("WEBGL_lose_context").loseContext(), 0);
+        if (type === "webgl2" && n++ === 1) queueMicrotask(() => ctx.getExtension("WEBGL_lose_context").loseContext());
         return ctx; };`,
     tier: "0",
   },

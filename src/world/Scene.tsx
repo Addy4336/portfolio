@@ -39,7 +39,6 @@ type SceneProps = {
 function ContextGuard({ onLost }: { onLost: () => void }) {
   const gl = useThree((s) => s.gl);
   useEffect(() => {
-    if (gl.getContext().isContextLost()) return onLost(); // gone before we could listen
     const canvas = gl.domElement;
     canvas.addEventListener("webglcontextlost", onLost);
     return () => canvas.removeEventListener("webglcontextlost", onLost);
