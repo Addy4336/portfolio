@@ -20,6 +20,9 @@ const eslintConfig = defineConfig([
     "out/**",
     "build/**",
     "next-env.d.ts",
+    // Not ours to lint: copied third-party skills, and git-ignored scratch files.
+    ".claude/**",
+    ".shots/**",
   ]),
 ]);
 
