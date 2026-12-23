@@ -8,7 +8,7 @@ const BASE = process.argv[2] ?? "http://localhost:4173";
 const SIZES = [[390, 844, 1], [1258, 581, 2], [1440, 900, 2]].filter(([w]) => !process.env.WIDTH || w === +process.env.WIDTH);
 const VIEWS = [
   // 0.4 as well: on a short laptop the links and status start below the fold.
-  ...[0, 0.4].map((f) => ({ name: "hero", at: ["body", f], texts: { h1: "#hero-title", role: "#hero-title + p", headline: "#hero-title + p + p", intro: "#hero-title + p + p + p", links: "[data-cam=hero] a", status: "#hero-title ~ div:last-child" } })),
+  ...[0, 0.4].map((f) => ({ name: "hero", at: ["body", f], texts: { h1: "#hero-title", role: "#hero-title + p", headline: "#hero-title + p + p", intro: "#hero-title + p + p + p", links: "[data-cam=hero] a", status: "[data-cam=hero] dl" } })),
   ...[0.1, 0.5, 0.9].map((f) => ({ name: "about", at: ["#about", f], texts: { heading: "#about-title" } })),
   { name: "transit", at: ["#pipeline", 0.15], texts: { heading: "#pipeline-title", intro: "#pipeline-title + p", steps: "#pipeline .sticky p" } },
   // The Work intro scrolls past while the camera is still flying in, so catch it low, middle and high.
@@ -110,8 +110,8 @@ await withChrome({ args: ["--hide-scrollbars"] }, async ({ send, evaluate, waitF
   }
 });
 
-// A selector that stops matching must not look like a pass. Transit's intro is hidden on phones and short screens, Hero's on phones.
-const HIDDEN = new Set(["390x844 hero intro", "390x844 transit intro", "1258x581 transit intro"]);
+// A selector that stops matching must not look like a pass. Transit's and Hero's intros are hidden on phones and short screens.
+const HIDDEN = new Set(["390x844 hero intro", "390x844 transit intro", "1258x581 transit intro", "1258x581 hero intro"]);
 for (const [w, h] of SIZES) for (const { name, texts } of VIEWS) for (const label of Object.keys(texts)) {
   const key = `${w}x${h} ${name} ${label}`;
   if (!worst.has(key) && !HIDDEN.has(key)) worst.set(key, { margin: 0, contrast: 0, need: 0, word: "(not on screen)" });

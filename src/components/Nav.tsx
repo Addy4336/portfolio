@@ -30,9 +30,9 @@ export function Nav() {
         aria-label="Main"
         className="relative mx-auto flex max-w-7xl items-center justify-between gap-4 px-4 py-3 sm:px-8"
       >
-        <Link href="/" className="group flex items-center gap-2.5 whitespace-nowrap" aria-label={`${site.name}, home`}>
-          <span className="size-2 rounded-full bg-signal" />
-          <span className="font-display text-base font-semibold lowercase tracking-tight sm:text-lg">
+        <Link href="/" className="group flex min-w-0 items-center gap-2.5 whitespace-nowrap" aria-label={`${site.name}, home`}>
+          <span className="size-2 shrink-0 rounded-full bg-signal" />
+          <span className="truncate font-display text-base font-semibold lowercase tracking-tight sm:text-lg">
             {site.name}
           </span>
         </Link>
@@ -52,7 +52,7 @@ export function Nav() {
           ))}
         </ul>
 
-        <div className="flex items-center gap-2">
+        <div className="flex shrink-0 items-center gap-2">
           <SoundToggle />
           <Link
             href="/#contact"

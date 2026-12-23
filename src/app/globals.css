@@ -38,6 +38,8 @@ body {
   color: var(--paper);
   font-family: var(--font-sans), system-ui, sans-serif;
   -webkit-font-smoothing: antialiased;
+  /* At 200% text a long word would widen a phone's page and push the fixed menu off screen. */
+  overflow-wrap: break-word;
 }
 
 ::selection {

@@ -20,3 +20,11 @@ export const CITY_STANDBY_EVENT = "city:standby";
 /** Fired on window once the device tier is known (0 means no 3D will load). */
 export const CITY_TIER_EVENT = "city:tier";
 export type CityTierDetail = { tier: number };
+
+let last: Event | undefined;
+/** The latest of these events, for a listener that arrives after it was fired. */
+export const lastCityEvent = () => last;
+export function tellPage(event: Event) {
+  last = event;
+  window.dispatchEvent(event);
+}

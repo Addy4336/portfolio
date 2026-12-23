@@ -6,11 +6,12 @@ import {
   CITY_READY_EVENT,
   CITY_STANDBY_EVENT,
   CITY_TIER_EVENT,
+  lastCityEvent,
   type CityReadyDetail,
   type CityTierDetail,
 } from "@/world/boot";
 
-type Props = { districts: number; live: number; availability: string };
+type Props = { districts: number; live: number };
 
 const pad = (n: number) => String(n).padStart(3, "0");
 
@@ -18,7 +19,7 @@ const pad = (n: number) => String(n).padStart(3, "0");
  * The hero's HUD. Counts agents up while the city boots, so the number and
  * the 3D boot sequence finish together.
  */
-export function CityStatus({ districts, live, availability }: Props) {
+export function CityStatus({ districts, live }: Props) {
   const [agents, setAgents] = useState<string>("connecting…");
 
   useEffect(() => {
@@ -45,6 +46,11 @@ export function CityStatus({ districts, live, availability }: Props) {
     window.addEventListener(CITY_STANDBY_EVENT, onStandby);
     window.addEventListener(CITY_TIER_EVENT, onTier);
     window.addEventListener(CITY_READY_EVENT, onReady);
+    // Coming home from a case study: the city spoke up before this was on the page.
+    const missed = lastCityEvent();
+    if (missed?.type === CITY_READY_EVENT) onReady(missed);
+    else if (missed?.type === CITY_TIER_EVENT) onTier(missed);
+    else if (missed) onStandby(missed);
     return () => {
       cancelAnimationFrame(raf);
       window.removeEventListener(CITY_STANDBY_EVENT, onStandby);
@@ -60,16 +66,13 @@ export function CityStatus({ districts, live, availability }: Props) {
   ];
 
   return (
-    <div>
-      <dl className="flex font-mono text-[13px] flex-wrap gap-x-6 gap-y-2 border-t border-line pt-4">
-        {rows.map(([label, value]) => (
-          <div key={label} className="flex items-baseline gap-2">
-            <dt className="text-paper-dim">{label}</dt>
-            <dd className="tabular-nums text-paper">{value}</dd>
-          </div>
-        ))}
-      </dl>
-      <p className="mt-3 text-[15px] text-paper">{availability}</p>
-    </div>
+    <dl className="flex flex-wrap gap-x-6 gap-y-2 border-t border-line pt-4 font-mono text-[13px]">
+      {rows.map(([label, value]) => (
+        <div key={label} className="flex items-baseline gap-2">
+          <dt className="text-paper-dim">{label}</dt>
+          <dd className="tabular-nums text-paper">{value}</dd>
+        </div>
+      ))}
+    </dl>
   );
 }

@@ -15,7 +15,7 @@ One entry per phase: what changed, why, and what was kept on purpose. The rules 
 
 | Screen | Removed |
 |---|---|
-| Hero | The spaced capital label, the lime full stop, the availability dot |
+| Hero | The spaced capital label, the lime full stop, the availability dot (availability and location now sit under the role) |
 | About | The label, and the building that blacked out the left of the frame |
 | Experience | The label |
 | Transit | The label, "01" style numbers (now 1 to 4), pills around the stack |
@@ -23,6 +23,20 @@ One entry per phase: what changed, why, and what was kept on purpose. The rules 
 | Contact | The label, the availability dot |
 | Header | The pinging dot, one of the two lime buttons |
 | Everywhere | Monospace outside the transcript clock, the example log and the city status |
+
+### Look changes to approve
+
+These go a little past "clean out the template look", so Adi should see them:
+
+- The toolbox list has a soft dark backing. Its pills used to provide the contrast.
+- The label that follows the cursor lost its lime border and glow.
+- The violet and lime glow behind the still city is gone.
+- "Get in touch" in the header is outlined, so each screen has one lime action.
+
+### Left for later
+
+Phones held sideways get the desktop layout: the hero buttons start below the fold and project cards are taller than the
+screen. Everything can be reached by scrolling. Fix it with the cards in phase 2C.
 
 ### Scanner (`avoid-ai-design`, check only)
 
@@ -52,3 +66,9 @@ One entry per phase: what changed, why, and what was kept on purpose. The rules 
 
 The hero, the districts and About: no, the city carries them. **Experience is the closest to a template:** a plain card with
 bullet points. It is due in phase 2C with the other cards.
+
+### Acceptance review
+
+A fresh reviewer checked the phase against its goals: ready after fixes. Fixed: availability and location now sit under the
+role in the hero, everything important fits on a 1258x581 screen, the phone menu stays reachable with text at 200%, and the
+hero's city status no longer sticks on "connecting" after coming back from a case study.

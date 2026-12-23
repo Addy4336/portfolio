@@ -4,7 +4,7 @@ import { usePathname } from "next/navigation";
 import { lazy, Suspense, useCallback, useEffect, useState, type ReactNode } from "react";
 import type { CityProject } from "@/lib/districts";
 import { detectTier, type Tier, type TierResult } from "@/lib/tier";
-import { CITY_STANDBY_EVENT, CITY_TIER_EVENT, type CityTierDetail } from "./boot";
+import { CITY_STANDBY_EVENT, CITY_TIER_EVENT, tellPage, type CityTierDetail } from "./boot";
 import { CityBoundary } from "./CityBoundary";
 
 // The whole 3D stack (three, R3F, drei, postprocessing) lives behind this one
@@ -63,7 +63,7 @@ function afterFirstPaint(cb: () => void) {
 /** Tells the page (CSS and the hero status) which tier it's on. */
 function announceTier(tier: Tier) {
   document.documentElement.dataset.tier = String(tier);
-  window.dispatchEvent(new CustomEvent<CityTierDetail>(CITY_TIER_EVENT, { detail: { tier } }));
+  tellPage(new CustomEvent<CityTierDetail>(CITY_TIER_EVENT, { detail: { tier } }));
 }
 
 /**
@@ -118,7 +118,7 @@ function CityStage({ projects, children }: Props) {
     const intents = ["touchstart", "pointerdown", "wheel", "scroll", "keydown"] as const;
     const onIntent = () => {
       intents.forEach((type) => window.removeEventListener(type, onIntent));
-      window.dispatchEvent(new CustomEvent(CITY_STANDBY_EVENT, { detail: { waking: true } }));
+      tellPage(new CustomEvent(CITY_STANDBY_EVENT, { detail: { waking: true } }));
       start();
     };
     afterFirstPaint(() => {
@@ -126,7 +126,7 @@ function CityStage({ projects, children }: Props) {
       if (!touchFirst || forced) start();
       else {
         intents.forEach((type) => window.addEventListener(type, onIntent, { passive: true }));
-        window.dispatchEvent(new Event(CITY_STANDBY_EVENT));
+        tellPage(new Event(CITY_STANDBY_EVENT));
       }
     });
     return () => {

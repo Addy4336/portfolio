@@ -18,18 +18,21 @@ export function Hero({ projects }: { projects: Project[] }) {
         <div className="max-w-2xl">
           <h1
             id="hero-title"
-            className="font-display text-[clamp(3.5rem,min(13vw,17svh),8.5rem)] font-semibold leading-[0.85] tracking-[-0.04em]"
+            className="font-display text-[clamp(min(3.5rem,15.5vw),min(13vw,17svh),8.5rem)] font-semibold leading-[0.85] tracking-[-0.04em]"
           >
             {site.name}.
           </h1>
           <p className="mt-5 text-base text-balance text-paper-dim sm:mt-7 sm:text-lg">
             {site.role} working on {site.focus.join(" and ")}
+            <span className="block text-paper">
+              {site.availability}. {site.location}.
+            </span>
           </p>
           <p className="mt-2 max-w-xl text-xl leading-snug text-balance text-paper sm:mt-3 sm:text-3xl">{site.headline}</p>
-          <p className="mt-4 hidden max-w-md text-base leading-relaxed text-pretty text-paper-dim sm:block">
+          <p className="mt-4 hidden max-w-md text-base leading-relaxed text-pretty text-paper-dim sm:block [@media(max-height:700px)]:hidden">
             {site.intro}
           </p>
-          <div className="mt-7 flex gap-2 sm:mt-8 sm:gap-3">
+          <div className="mt-7 flex flex-wrap gap-2 sm:mt-8 sm:gap-3">
             <a
               href="#district-studio"
               className="group inline-flex min-h-11 items-center gap-2 rounded-full bg-signal px-4 py-2.5 font-medium text-void transition-transform hover:-translate-y-0.5 sm:px-5 sm:py-3"
@@ -57,7 +60,7 @@ export function Hero({ projects }: { projects: Project[] }) {
             In a hurry? The 30-second version
           </Link>
           <div className="mt-4 max-w-md sm:mt-6">
-            <CityStatus districts={districts} live={live} availability={site.availability} />
+            <CityStatus districts={districts} live={live} />
           </div>
         </div>
       </div>

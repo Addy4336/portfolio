@@ -32,8 +32,8 @@ export function SendSignal({ email, linkClass }: { email: string; linkClass: str
         {copied ? <Check size={16} aria-hidden /> : <Copy size={16} aria-hidden />}
         {copied ? "Copied. Signal sent" : "Copy email"}
       </button>
-      <a href={`mailto:${email}`} onClick={sendFlare} className={linkClass}>
-        <Mail size={15} aria-hidden /> {email}
+      <a href={`mailto:${email}`} onClick={sendFlare} className={`${linkClass} max-w-full`}>
+        <Mail size={15} aria-hidden className="shrink-0" /> <span className="min-w-0 break-words">{email}</span>
       </a>
       <span aria-live="polite" className="sr-only">
         {copied ? "Email address copied to the clipboard" : ""}

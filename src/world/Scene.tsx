@@ -5,7 +5,7 @@ import { PerformanceMonitor } from "@react-three/drei";
 import { lazy, startTransition, Suspense, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { QUALITY, type Tier } from "@/lib/tier";
 import { Bench } from "./Bench";
-import { boot, BOOT_SECONDS, CITY_READY_EVENT, type CityReadyDetail } from "./boot";
+import { boot, BOOT_SECONDS, CITY_READY_EVENT, tellPage, type CityReadyDetail } from "./boot";
 import { CameraRig } from "./CameraRig";
 import { CityPicker } from "./CityPicker";
 import { Agents } from "./city/Agents";
@@ -58,9 +58,7 @@ function BootClock({ agents, onReady }: { agents: number; onReady: () => void })
       boot.startedAt = t + 0.25; // let the canvas fade in before the pulse starts
       raf.current = requestAnimationFrame(() => {
         onReady();
-        window.dispatchEvent(
-          new CustomEvent<CityReadyDetail>(CITY_READY_EVENT, { detail: { agents } }),
-        );
+        tellPage(new CustomEvent<CityReadyDetail>(CITY_READY_EVENT, { detail: { agents } }));
       });
     }
     boot.value = Math.min(1, Math.max(0, (t - boot.startedAt) / BOOT_SECONDS));
