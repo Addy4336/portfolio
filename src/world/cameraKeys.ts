@@ -19,7 +19,7 @@ export type CameraShot = { desktop: CameraKey; mobile: CameraKey };
  * A shot from just outside a corner district, looking back in towards HQ.
  * `textSide` is where the page text sits, so the district is framed opposite.
  */
-function districtShot(cx: number, cz: number, lift: number, textSide: "left" | "right"): CameraShot {
+function districtShot(cx: number, cz: number, lift: number, textSide: "left" | "right", phoneY = 0.27): CameraShot {
   const len = Math.hypot(cx, cz);
   const ox = cx / len;
   const oz = cz / len;
@@ -35,7 +35,7 @@ function districtShot(cx: number, cz: number, lift: number, textSide: "left" | "
       position: [cx + ox * 7, 5.2 + lift, cz + oz * 7],
       target: [cx - ox * 0.3, 0.9 + lift * 0.5, cz - oz * 0.3],
       fov: 44,
-      frame: [0, 0.27],
+      frame: [0, phoneY],
     },
   };
 }
@@ -48,16 +48,16 @@ export const CAMERA_KEYS = {
   // Low angle on Adi standing on the HQ plaza, the tower rising behind.
   about: {
     desktop: { position: [2.35, 0.95, 3.35], target: [0.3, 0.75, 1.0], fov: 40, frame: [0.21, 0] },
-    mobile: { position: [2.75, 1.15, 4.4], target: [0.32, 0.5, 1.15], fov: 44, frame: [0, 0.31] },
+    mobile: { position: [2.35, 1, 3.35], target: [0.3, 0.5, 1.1], fov: 44, frame: [0, 0.24] },
   },
   // High over the island so the whole transit loop and its four stations show.
   pipeline: {
     desktop: { position: [6.4, 13, 9.6], target: [0.2, 0, 0.5], fov: 38, frame: [-0.21, 0.03] },
     mobile: { position: [12.5, 27, 17.5], target: [0, 0, 0.6], fov: 40, frame: [0, 0.29] },
   },
-  "district-studio": districtShot(4, -4, 0.1, "left"),
-  "district-estate": districtShot(-4, -4, 0.1, "right"),
-  "district-lab": districtShot(4, 4, 0.5, "left"),
+  "district-studio": districtShot(4, -4, 0.1, "left", 0.19),
+  "district-estate": districtShot(-4, -4, 0.1, "right", 0.19),
+  "district-lab": districtShot(4, 4, 0.5, "left", 0.19),
   "district-workshop": districtShot(-4, 4, 0, "right"),
   // The little park island west of the city (OffClock.tsx), text on the left.
   offclock: {

@@ -43,7 +43,7 @@ export function About({ story, readouts }: Props) {
       aria-labelledby="about-title"
       className="relative md:min-h-[240svh]"
     >
-      <div className="flex px-4 pb-12 pt-24 sm:px-8 md:sticky md:top-0 md:min-h-svh md:items-center md:pb-0">
+      <div className="flex px-4 pb-12 pt-[50svh] sm:px-8 md:sticky md:pt-24 md:top-0 md:min-h-svh md:items-center md:pb-0">
         <div className="mx-auto w-full max-w-7xl">
           <div className="md:ml-auto md:w-[min(34rem,46vw)]">
             <button
