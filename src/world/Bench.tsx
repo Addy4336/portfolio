@@ -92,15 +92,25 @@ export function Bench() {
         const gaps: number[] = [];
         let first = 0;
         let last = 0;
+        let raf = 0;
+        // Hidden tabs get no frames, so the frame loop can't notice this itself.
+        const onHide = () => {
+          cancelAnimationFrame(raf);
+          reject(new Error("The tab was hidden while measuring."));
+        };
+        document.addEventListener("visibilitychange", onHide, { once: true });
         const step = (now: number) => {
-          if (document.hidden) return reject(new Error("The tab was hidden while measuring."));
           if (last) gaps.push(now - last);
           else first = now;
           last = now;
-          if (!gaps.length || now - first < seconds * 1000) return requestAnimationFrame(step);
+          if (!gaps.length || now - first < seconds * 1000) {
+            raf = requestAnimationFrame(step);
+            return;
+          }
+          document.removeEventListener("visibilitychange", onHide);
           resolve(frameStats(gaps));
         };
-        requestAnimationFrame(step);
+        raf = requestAnimationFrame(step);
       });
     return () => {
       delete window.__cityBench;
