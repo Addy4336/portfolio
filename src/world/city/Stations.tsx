@@ -180,6 +180,7 @@ function Hands({ mats }: { mats: Mats }) {
         <boxGeometry args={[0.07, 1.7, 0.07]} />
       </mesh>
       <group ref={arm} position={[-0.55, 1.68, -0.25]} userData={{ dynamic: true }}>
+        <StaticBatch>
         <mesh position-x={0.42} material={mats.pale}>
           <boxGeometry args={[0.95, 0.05, 0.05]} />
         </mesh>
@@ -189,6 +190,7 @@ function Hands({ mats }: { mats: Mats }) {
         <mesh position={[0.82, -0.52, 0]} material={mats.lime}>
           <boxGeometry args={[0.08, 0.06, 0.08]} />
         </mesh>
+        </StaticBatch>
       </group>
     </group>
   );
@@ -214,6 +216,7 @@ function Voice({ mats }: { mats: Mats }) {
     const a = activation.voice;
     const group = rings.current;
     if (!group) return;
+    group.visible = a > 0.01;
     group.children.forEach((child, i) => {
       const phase = (clock.elapsedTime * 0.9 + i / 3) % 1;
       child.position.z = -0.3 - phase * 1.6;

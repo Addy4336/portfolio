@@ -1,9 +1,8 @@
 "use client";
 
-import { useFrame } from "@react-three/fiber";
-import { useEffect, useMemo, useRef } from "react";
-import { CanvasTexture, Mesh, MeshBasicMaterial, SRGBColorSpace, Vector3 } from "three";
+import { useCallback } from "react";
 import { palette } from "../palette";
+import { SignBoard } from "../signs/SignAtlas";
 
 type SignProps = {
   lines: [string, string?];
@@ -15,95 +14,81 @@ type SignProps = {
   accent?: string;
 };
 
+const SIZE = [512, 160] as const;
+const PLATE = [512, 192] as const;
+
+function panel(ctx: CanvasRenderingContext2D, [w, h]: readonly [number, number], accent: string, line: number) {
+  ctx.fillStyle = "rgba(7, 8, 12, 0.88)";
+  ctx.strokeStyle = accent;
+  ctx.lineWidth = line;
+  ctx.beginPath();
+  ctx.roundRect(line, line, w - line * 2, h - line * 2, 26);
+  ctx.fill();
+  ctx.stroke();
+}
+
+/** Sets the largest `weight` Unbounded that fits `text` in `width`, and returns its size. */
+function fit(ctx: CanvasRenderingContext2D, text: string, width: number, max: number) {
+  let size = max;
+  do ctx.font = `600 ${size}px Unbounded, system-ui, sans-serif`;
+  while (ctx.measureText(text).width > width && (size -= 2) > 26);
+  return size;
+}
+
 /**
- * A small lit sign drawn onto a canvas texture with the site's own fonts:
- * a mono label line and a display-font title. No font files or text
- * geometry to download.
+ * A small lit sign with the site's own fonts: a mono label line and a
+ * display-font title. No font files or text geometry to download.
  */
-export function Sign({ lines, width = 1.4, position = [0, 0, 0], billboard = true, rotationY = 0, accent = palette.signal }: SignProps) {
-  const mesh = useRef<Mesh>(null);
-  const W = 512;
-  const H = 160;
-
-  const { texture, material } = useMemo(() => {
-    const canvas = document.createElement("canvas");
-    canvas.width = W;
-    canvas.height = H;
-    const texture = new CanvasTexture(canvas);
-    texture.colorSpace = SRGBColorSpace;
-    texture.anisotropy = 4;
-    const material = new MeshBasicMaterial({ map: texture, transparent: true, toneMapped: false, depthWrite: false });
-    return { texture, material };
-  }, []);
-
-  useEffect(() => {
-    let cancelled = false;
-    const draw = () => {
-      if (cancelled) return;
-      const ctx = (texture.image as HTMLCanvasElement).getContext("2d")!;
-      ctx.clearRect(0, 0, W, H);
-      // panel
-      ctx.fillStyle = "rgba(7, 8, 12, 0.88)";
-      ctx.strokeStyle = accent;
-      ctx.lineWidth = 4;
-      ctx.beginPath();
-      ctx.roundRect(4, 4, W - 8, H - 8, 26);
-      ctx.fill();
-      ctx.stroke();
-      ctx.textBaseline = "middle";
-      if (!lines[1]) {
+export function Sign({ lines, width = 1.4, position, billboard = true, rotationY = 0, accent = palette.signal, kind }: SignProps & { kind?: "name" }) {
+  const [label, title] = lines;
+  const draw = useCallback(
+    (ctx: CanvasRenderingContext2D) => {
+      const [W, H] = SIZE;
+      panel(ctx, SIZE, accent, 4);
+      ctx.fillStyle = accent;
+      if (!title) {
         // A one-line sign (e.g. ON AIR): big, centred.
-        ctx.fillStyle = accent;
         ctx.textAlign = "center";
         ctx.font = '600 64px "Geist Mono", ui-monospace, monospace';
-        ctx.fillText(lines[0].toUpperCase(), W / 2, H / 2 + 2);
-        ctx.textAlign = "start";
-        texture.needsUpdate = true;
+        ctx.fillText(label.toUpperCase(), W / 2, H / 2 + 2);
         return;
       }
-      // label line
-      ctx.fillStyle = accent;
       ctx.font = '500 26px "Geist Mono", ui-monospace, monospace';
-      ctx.fillText(lines[0].toUpperCase(), 34, 48);
-      // title line
-      {
-        ctx.fillStyle = palette.paper;
-        let size = 54;
-        ctx.font = `600 ${size}px Unbounded, system-ui, sans-serif`;
-        while (ctx.measureText(lines[1]).width > W - 68 && size > 26) {
-          size -= 2;
-          ctx.font = `600 ${size}px Unbounded, system-ui, sans-serif`;
-        }
-        ctx.fillText(lines[1], 34, 106);
-      }
-      texture.needsUpdate = true;
-    };
-    draw();
-    // Redraw once the web fonts are in (the first draw may use fallbacks).
-    Promise.all([document.fonts.load("600 54px Unbounded"), document.fonts.load('500 26px "Geist Mono"')])
-      .then(draw)
-      .catch(() => {});
-    return () => {
-      cancelled = true;
-    };
-  }, [texture, lines, accent]);
-
-  useEffect(() => () => {
-    texture.dispose();
-    material.dispose();
-  }, [texture, material]);
-
-  // Billboard around the vertical axis only, so signs stay upright.
-  const world = useMemo(() => new Vector3(), []);
-  useFrame(({ camera }) => {
-    if (!billboard || !mesh.current) return;
-    mesh.current.getWorldPosition(world);
-    mesh.current.lookAt(camera.position.x, world.y, camera.position.z);
-  });
-
+      ctx.fillText(label.toUpperCase(), 34, 48);
+      ctx.fillStyle = palette.paper;
+      fit(ctx, title, W - 68, 54);
+      ctx.fillText(title, 34, 106);
+    },
+    [label, title, accent],
+  );
   return (
-    <mesh ref={mesh} position={position} rotation-y={billboard ? 0 : rotationY} material={material}>
-      <planeGeometry args={[width, (width * H) / W]} />
-    </mesh>
+    <SignBoard size={SIZE} width={width} letters={title ? 54 : 64} kind={kind} position={position} billboard={billboard} rotationY={rotationY} draw={draw} />
+  );
+}
+
+/**
+ * A district's own sign, plus the plate that replaces it in whole-city shots:
+ * just the district's name, on two lines, big enough to read from there.
+ */
+export function NameSign({ district, plateAt, ...sign }: SignProps & { district: string; plateAt: [number, number, number] }) {
+  const { accent = palette.signal } = sign;
+  const draw = useCallback(
+    (ctx: CanvasRenderingContext2D) => {
+      const [first, second] = district.split(" ");
+      panel(ctx, PLATE, accent, 7);
+      ctx.fillStyle = palette.paper;
+      // both words at the size the longer one needs
+      const size = Math.min(fit(ctx, first, PLATE[0] - 80, 70), fit(ctx, second, PLATE[0] - 80, 70));
+      ctx.font = `600 ${size}px Unbounded, system-ui, sans-serif`;
+      ctx.fillText(first, 40, 62);
+      ctx.fillText(second, 40, 134);
+    },
+    [district, accent],
+  );
+  return (
+    <>
+      <Sign {...sign} kind="name" />
+      <SignBoard size={PLATE} width={1} letters={70} kind="plate" position={plateAt} draw={draw} />
+    </>
   );
 }

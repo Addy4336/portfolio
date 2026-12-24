@@ -1,18 +1,14 @@
 "use client";
 
 import { useFrame, useThree } from "@react-three/fiber";
-import { useEffect, useMemo, useRef } from "react";
+import { useCallback, useEffect, useMemo, useRef } from "react";
 import {
   BoxGeometry,
   BufferGeometry,
-  CanvasTexture,
   DoubleSide,
   Group,
-  Mesh,
   MeshBasicMaterial,
   MeshLambertMaterial,
-  SRGBColorSpace,
-  Vector3,
 } from "three";
 import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
 import { chirp } from "@/lib/ambience";
@@ -20,7 +16,8 @@ import type { CityProject } from "@/lib/districts";
 import { booking, BOOKING_EVENT, pressBooking, tickBooking, villa, VILLA_TOGGLE_EVENT } from "@/lib/estate-state";
 import { palette } from "../palette";
 import { LivePortal } from "./LivePortal";
-import { Sign } from "./Sign";
+import { SignBoard, type Board } from "../signs/SignAtlas";
+import { NameSign } from "./Sign";
 import { VideoScreen } from "./VideoScreen";
 
 /** Materials shared with the other districts (so static batching can merge them). */
@@ -48,6 +45,8 @@ export const VILLA_LOCAL: [number, number, number] = [CX + 0.05, 0.5, CZ];
 export function bookingLocal(portrait: boolean): [number, number, number] {
   return portrait ? [-0.55, 1.12, -1.0] : [-1.0, 1.02, -0.95];
 }
+/** Where the Estate's name plate hangs: to the side, clear of the HQ tower that stands in front of it. */
+export const ESTATE_PLATE: [number, number, number] = [-1.9, 2.6, 0];
 export const ESTATE_PORTAL_LOCAL: [number, number, number] = [1.05, 0.04, -1.15];
 
 /** The billboard loop is cropped to the tour's 3D view: 560 × 418. */
@@ -299,7 +298,7 @@ export function EstateLive({ project, shared }: { project: CityProject; shared: 
       <BookingCard position={bookingLocal(portrait)} width={portrait ? 0.85 : 0.95} />
       {project.live && <LivePortal position={ESTATE_PORTAL_LOCAL} />}
 
-      <Sign lines={["Estate Quarter", project.title]} position={[-0.1, 2.25, 0.2]} accent={project.accent} />
+      <NameSign district="Estate Quarter" plateAt={ESTATE_PLATE} lines={["Estate Quarter", project.title]} position={[-0.1, 2.25, 0.2]} accent={project.accent} />
       <mesh position-y={0.02} material={shared.slab}>
         <boxGeometry args={[2.9, 0.04, 2.9]} />
       </mesh>
@@ -309,6 +308,7 @@ export function EstateLive({ project, shared }: { project: CityProject; shared: 
 
 const CARD_W = 512;
 const CARD_H = 320;
+const CARD = [CARD_W, CARD_H] as const;
 
 /**
  * A floating listing card with a Reserve button. The first press books the
@@ -316,26 +316,13 @@ const CARD_H = 320;
  * booking function rejects overlapping dates. Then the demo resets.
  */
 function BookingCard({ position, width = 0.95 }: { position: [number, number, number]; width?: number }) {
-  const mesh = useRef<Mesh>(null);
+  const card = useRef<Group>(null);
+  const board = useRef<Board>(null);
   const seen = useRef(-1);
 
-  const { texture, material } = useMemo(() => {
-    const canvas = document.createElement("canvas");
-    canvas.width = CARD_W;
-    canvas.height = CARD_H;
-    const texture = new CanvasTexture(canvas);
-    texture.colorSpace = SRGBColorSpace;
-    texture.anisotropy = 4;
-    const material = new MeshBasicMaterial({ map: texture, transparent: true, toneMapped: false, depthWrite: false });
-    return { texture, material };
-  }, []);
-
-  const draw = useMemo(
-    () => () => {
-      const ctx = (texture.image as HTMLCanvasElement).getContext("2d")!;
+  const draw = useCallback((ctx: CanvasRenderingContext2D) => {
       const s = booking.state;
       const accent = s === "booked" ? palette.signal : s === "conflict" ? "#ff8a7a" : palette.paper;
-      ctx.clearRect(0, 0, CARD_W, CARD_H);
       ctx.fillStyle = "rgba(7, 8, 12, 0.93)";
       ctx.strokeStyle = s === "available" ? "rgba(237, 234, 226, 0.55)" : accent;
       ctx.lineWidth = 4;
@@ -343,7 +330,6 @@ function BookingCard({ position, width = 0.95 }: { position: [number, number, nu
       ctx.roundRect(4, 4, CARD_W - 8, CARD_H - 8, 26);
       ctx.fill();
       ctx.stroke();
-      ctx.textBaseline = "middle";
 
       const label = s === "available" ? "DEMO LISTING · NEXSTATE" : s === "booked" ? "BOOKED ✓" : "REFUSED";
       ctx.fillStyle = s === "available" ? "rgba(237, 234, 226, 0.7)" : accent;
@@ -382,40 +368,24 @@ function BookingCard({ position, width = 0.95 }: { position: [number, number, nu
         ctx.fillStyle = s === "booked" ? palette.signal : "rgba(237, 234, 226, 0.6)";
       }
       ctx.fillText(button, 58, 257);
-      texture.needsUpdate = true;
-    },
-    [texture],
-  );
+  }, []);
 
-  const world = useMemo(() => new Vector3(), []);
-  useFrame(({ clock, camera }) => {
-    const m = mesh.current;
-    if (!m) return;
+  useFrame(({ clock }) => {
+    const m = card.current;
+    if (!m || !board.current) return;
     if (booking.version !== seen.current) {
       seen.current = booking.version;
-      draw();
+      board.current.dirty = true;
     }
-    m.getWorldPosition(world);
-    m.lookAt(camera.position.x, world.y, camera.position.z);
     m.position.y = position[1] + Math.sin(clock.elapsedTime * 1.3) * 0.015;
     // a little nudge when the booking is refused
     const since = performance.now() / 1000 - booking.since;
     m.position.x = position[0] + (booking.state === "conflict" && since < 0.5 ? Math.sin(since * 60) * 0.012 : 0);
   });
 
-  useEffect(() => {
-    Promise.all([document.fonts.load("600 40px Unbounded"), document.fonts.load("500 26px Geist")])
-      .then(() => (seen.current = -1))
-      .catch(() => {});
-    return () => {
-      texture.dispose();
-      material.dispose();
-    };
-  }, [texture, material]);
-
   return (
-    <mesh ref={mesh} position={position} material={material} userData={{ dynamic: true }}>
-      <planeGeometry args={[width, (width * CARD_H) / CARD_W]} />
-    </mesh>
+    <group ref={card} position={position} userData={{ dynamic: true }}>
+      <SignBoard handle={board} size={CARD} width={width} letters={40} draw={draw} pickId="estate-booking" />
+    </group>
   );
 }

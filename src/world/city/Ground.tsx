@@ -5,6 +5,7 @@ import { useMemo } from "react";
 import { AdditiveBlending, Color, MeshBasicMaterial, ShaderMaterial } from "three";
 import { boot } from "../boot";
 import { palette } from "../palette";
+import { StaticBatch } from "../StaticBatch";
 import { ISLAND_HALF, STREETS } from "./layout";
 
 const streetList = STREETS.map((s) => s.toFixed(1)).join(", ");
@@ -131,6 +132,7 @@ export function Ground() {
       <mesh rotation-x={-Math.PI / 2} material={ground}>
         <planeGeometry args={[size, size]} />
       </mesh>
+      <StaticBatch>
       {/* the island slab */}
       <mesh position-y={-0.36}>
         <boxGeometry args={[size, 0.7, size]} />
@@ -148,6 +150,7 @@ export function Ground() {
           <meshBasicMaterial color={palette.signal} toneMapped={false} />
         </mesh>
       ))}
+      </StaticBatch>
       <mesh rotation-x={-Math.PI / 2} position-y={-2.2} material={underglow}>
         <planeGeometry args={[34, 34]} />
       </mesh>

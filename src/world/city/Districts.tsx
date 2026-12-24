@@ -18,10 +18,10 @@ import { palette } from "../palette";
 import { blockCentre } from "./layout";
 import { StaticBatch } from "../StaticBatch";
 import { Scaffold } from "./Scaffold";
-import { Sign } from "./Sign";
+import { NameSign, Sign } from "./Sign";
 import { studio } from "@/lib/studio-state";
-import { EstateLive } from "./EstateLive";
-import { LabLive } from "./LabLive";
+import { ESTATE_PLATE, EstateLive } from "./EstateLive";
+import { LAB_PLATE, LabLive } from "./LabLive";
 import { LivePortal } from "./LivePortal";
 import { StudioBubble, StudioSet } from "./StudioExtras";
 import { VideoScreen } from "./VideoScreen";
@@ -138,7 +138,9 @@ function Studio({ project, mats }: { project?: CityProject; mats: Mats }) {
       <mesh position={[-1.05, 0.3, 0.95]} material={mats.body}>
         <boxGeometry args={[0.55, 0.6, 0.6]} />
       </mesh>
-      <Sign
+      <NameSign
+        district={DISTRICT_NAMES.studio}
+        plateAt={[0, 2.9, 0]}
         lines={[DISTRICT_NAMES.studio, project?.title ?? "Plot available"]}
         position={[0, 2.25, 0]}
         accent={project?.accent}
@@ -223,7 +225,9 @@ function Estate({ project, mats }: { project?: CityProject; mats: Mats }) {
           </mesh>
         </group>
       )}
-      <Sign
+      <NameSign
+        district={DISTRICT_NAMES.estate}
+        plateAt={ESTATE_PLATE}
         lines={[
           progress < 1 ? `${DISTRICT_NAMES.estate} · ${pct(progress)}` : DISTRICT_NAMES.estate,
           project?.title ?? "Plot available",
@@ -285,7 +289,9 @@ function Lab({ project, mats }: { project?: CityProject; mats: Mats }) {
           </mesh>
         </>
       )}
-      <Sign
+      <NameSign
+        district={DISTRICT_NAMES.lab}
+        plateAt={LAB_PLATE}
         lines={[
           progress < 1 ? `${DISTRICT_NAMES.lab} · ${pct(progress)}` : DISTRICT_NAMES.lab,
           project?.title ?? "Plot available",
@@ -394,7 +400,9 @@ function Workshop({ projects, mats }: { projects: CityProject[]; mats: Mats }) {
         );
       })}
       <FreePlots plots={plots.slice(kiosks.length)} mats={mats} />
-      <Sign
+      <NameSign
+        district={DISTRICT_NAMES.workshop}
+        plateAt={[0, 1.9, 0.9]}
         lines={[
           DISTRICT_NAMES.workshop,
           kiosks.length ? `${kiosks.length} side project${kiosks.length > 1 ? "s" : ""}` : "Plots free",

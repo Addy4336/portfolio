@@ -1,7 +1,7 @@
 "use client";
 
 import { useFrame } from "@react-three/fiber";
-import { useEffect, useLayoutEffect, useMemo, useRef } from "react";
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef } from "react";
 import {
   AdditiveBlending,
   CanvasTexture,
@@ -28,6 +28,7 @@ import {
 import { palette } from "../palette";
 import { Character } from "./Character";
 import { districtToWorld } from "./layout";
+import { SignBoard, type Board } from "../signs/SignAtlas";
 
 /** Where Alex stands in the Studio's own frame (local −z faces out of the city). */
 export const ALEX_LOCAL: [number, number, number] = [0.42, 0.5, -0.8];
@@ -306,32 +307,22 @@ export function StudioSet() {
 
 const BUBBLE_W = 512;
 const BUBBLE_H = 300;
+const BUBBLE = [BUBBLE_W, BUBBLE_H] as const;
 
 /**
  * A speech bubble beside the Studio showing what the interview is saying
  * right now: Alex's question or follow-up, or the candidate typing.
  */
 export function StudioBubble({ position, width = 1.25 }: { position: [number, number, number]; width?: number }) {
-  const mesh = useRef<Mesh>(null);
+  const bubble = useRef<Group>(null);
+  const board = useRef<Board>(null);
   const seen = useRef({ version: -1, dots: -2 });
 
-  const { texture, material } = useMemo(() => {
-    const canvas = document.createElement("canvas");
-    canvas.width = BUBBLE_W;
-    canvas.height = BUBBLE_H;
-    const texture = new CanvasTexture(canvas);
-    texture.colorSpace = SRGBColorSpace;
-    const material = new MeshBasicMaterial({ map: texture, transparent: true, toneMapped: false, depthWrite: false });
-    return { texture, material };
-  }, []);
-
-  const draw = useMemo(
-    () => (dots: number) => {
-      const ctx = (texture.image as HTMLCanvasElement).getContext("2d")!;
+  const draw = useCallback((ctx: CanvasRenderingContext2D) => {
+      const { dots } = seen.current;
       const p = PROMPTS[studio.index];
       const alexSpeaks = studio.phase === "question" || studio.phase === "followup";
       const text = studio.phase === "question" ? p.question : studio.phase === "followup" ? p.followUp : "";
-      ctx.clearRect(0, 0, BUBBLE_W, BUBBLE_H);
       const top = 6;
       const bodyH = BUBBLE_H - 44;
       ctx.fillStyle = "rgba(7, 8, 12, 0.93)";
@@ -387,15 +378,11 @@ export function StudioBubble({ position, width = 1.25 }: { position: [number, nu
       ctx.fillText("CLICK ALEX FOR ANOTHER", BUBBLE_W - 30, BUBBLE_H - 6 - 28 + 4);
       ctx.textAlign = "start";
       ctx.globalAlpha = 1;
-      texture.needsUpdate = true;
-    },
-    [texture],
-  );
+  }, []);
 
-  const world = useMemo(() => new Vector3(), []);
-  useFrame(({ clock, camera }) => {
-    const m = mesh.current;
-    if (!m) return;
+  useFrame(({ clock }) => {
+    const m = bubble.current;
+    if (!m || !board.current) return;
     const t = clock.elapsedTime;
     const typing = studio.phase === "answer" || studio.phase === "answer2";
     const dots = typing ? Math.floor((t - studio.phaseStart) * 3) % 4 : -1;
@@ -403,32 +390,16 @@ export function StudioBubble({ position, width = 1.25 }: { position: [number, nu
     if (studio.version !== s.version || dots !== s.dots) {
       s.version = studio.version;
       s.dots = dots;
-      draw(dots);
+      board.current.dirty = true;
     }
-    // billboard around the vertical axis, with a gentle float
-    m.getWorldPosition(world);
-    m.lookAt(camera.position.x, world.y, camera.position.z);
+    // a gentle float
     m.position.y = position[1] + Math.sin(t * 1.4) * 0.015;
   });
 
-  useEffect(() => {
-    // redraw once the web fonts are in
-    const redraw = () => {
-      seen.current.version = -1;
-    };
-    Promise.all([document.fonts.load("500 33px Geist"), document.fonts.load('500 25px "Geist Mono"')])
-      .then(redraw)
-      .catch(() => {});
-    return () => {
-      texture.dispose();
-      material.dispose();
-    };
-  }, [texture, material]);
-
   return (
-    <mesh ref={mesh} position={position} material={material} userData={{ dynamic: true }}>
-      <planeGeometry args={[width, (width * BUBBLE_H) / BUBBLE_W]} />
-    </mesh>
+    <group ref={bubble} position={position} userData={{ dynamic: true }}>
+      <SignBoard handle={board} size={BUBBLE} width={width} letters={24} draw={draw} />
+    </group>
   );
 }
 

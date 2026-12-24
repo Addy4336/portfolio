@@ -1,8 +1,8 @@
 "use client";
 
 import { useFrame } from "@react-three/fiber";
-import { useMemo, useRef } from "react";
-import { Group, MeshBasicMaterial, MeshLambertMaterial } from "three";
+import { useLayoutEffect, useMemo, useRef } from "react";
+import { Color, Group, InstancedMesh, Matrix4, MeshBasicMaterial, MeshLambertMaterial } from "three";
 import { boot } from "../boot";
 import { palette } from "../palette";
 import { StaticBatch } from "../StaticBatch";
@@ -25,7 +25,8 @@ type Item = { title: string; note: string };
  */
 export function OffClock({ items }: { items: readonly Item[] }) {
   const root = useRef<Group>(null);
-  const fairy = useRef<Group>(null);
+  const fairy = useRef<InstancedMesh>(null);
+  const spot = useMemo(() => new Matrix4(), []);
   const mats = useMemo(
     () => ({
       slab: new MeshLambertMaterial({ color: "#0a0d16" }),
@@ -36,6 +37,7 @@ export function OffClock({ items }: { items: readonly Item[] }) {
       metal: new MeshLambertMaterial({ color: "#2b3247" }),
       warm: new MeshBasicMaterial({ color: "#f0d9a0", toneMapped: false }),
       lime: new MeshBasicMaterial({ color: palette.signal, toneMapped: false }),
+      fairy: new MeshBasicMaterial({ color: "#ffffff", toneMapped: false }),
       violet: new MeshBasicMaterial({ color: palette.violet, toneMapped: false }),
     }),
     [],
@@ -51,11 +53,19 @@ export function OffClock({ items }: { items: readonly Item[] }) {
     [],
   );
 
+  useLayoutEffect(() => {
+    lights.forEach((_, i) => fairy.current?.setColorAt(i, new Color(i % 3 ? "#f0d9a0" : palette.signal)));
+  }, [lights]);
+
   useFrame(({ clock }) => {
     if (root.current) root.current.scale.setScalar(Math.max(0.001, Math.min(1, (boot.value - 0.6) / 0.4)));
-    fairy.current?.children.forEach((l, i) => {
-      l.visible = Math.sin(clock.elapsedTime * 2 + i * 2.3) > -0.3;
+    const f = fairy.current;
+    if (!f) return;
+    lights.forEach(([x, y, z], i) => {
+      const s = Math.sin(clock.elapsedTime * 2 + i * 2.3) > -0.3 ? 1 : 0.0001;
+      f.setMatrixAt(i, spot.makeScale(s, s, s).setPosition(x, y, z));
     });
+    f.instanceMatrix.needsUpdate = true;
   });
 
   const [cx, cy, cz] = OFFCLOCK_CENTRE;
@@ -114,13 +124,9 @@ export function OffClock({ items }: { items: readonly Item[] }) {
           <mesh position={[0.18, 1.05, 0.05]} material={mats.leaves}>
             <sphereGeometry args={[0.24, 14, 10]} />
           </mesh>
-          <group ref={fairy} userData={{ dynamic: true }}>
-            {lights.map((p, i) => (
-              <mesh key={i} position={p} material={i % 3 ? mats.warm : mats.lime}>
-                <sphereGeometry args={[0.02, 6, 4]} />
-              </mesh>
-            ))}
-          </group>
+          <instancedMesh ref={fairy} args={[undefined, mats.fairy, lights.length]} frustumCulled={false}>
+            <sphereGeometry args={[0.02, 6, 4]} />
+          </instancedMesh>
         </group>
 
         {/* lamp post */}

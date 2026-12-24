@@ -18,6 +18,7 @@ import { pointerState } from "@/lib/pointer-state";
 import { voiceState, WAVE_EVENT } from "@/lib/voice-state";
 import { boot } from "../boot";
 import { palette } from "../palette";
+import { StaticBatch } from "../StaticBatch";
 
 /** Where Adi stands: on the HQ plaza, in front of the tower, turned towards the About camera. */
 export const ADI_POSITION: [number, number, number] = [0.35, 0.06, 1.2];
@@ -235,6 +236,8 @@ export function Character({
 
   return (
     <group ref={root} position={position} rotation-y={facing} userData={{ dynamic: true }}>
+      {/* each part that moves on its own is one batch, so the figure is a handful of draw calls */}
+      <StaticBatch>
       {/* "you are here" pulse on the plaza */}
       {!sitting && (
         <mesh ref={marker} rotation-x={-Math.PI / 2} position-y={0.004} material={mats.ring}>
@@ -261,23 +264,28 @@ export function Character({
         [leftArm, leftFore, 0.1, 0.12],
         [rightArm, rightFore, -0.1, -0.12],
       ] as const).map(([arm, fore, x, rest]) => (
-        <group key={x} ref={arm} position={[x, 0.33, 0]} rotation-z={rest}>
+        <group key={x} ref={arm} position={[x, 0.33, 0]} rotation-z={rest} userData={{ dynamic: interactive }}>
+          <StaticBatch>
           <mesh position-y={-0.05} material={mats.hoodie}>
             <capsuleGeometry args={[0.026, 0.06, 3, 8]} />
           </mesh>
-          <group ref={fore} position-y={-0.1}>
+          <group ref={fore} position-y={-0.1} userData={{ dynamic: interactive }}>
+            <StaticBatch>
             <mesh position-y={-0.045} material={mats.hoodie}>
               <capsuleGeometry args={[0.024, 0.05, 3, 8]} />
             </mesh>
             <mesh position-y={-0.1} material={mats.skin}>
               <sphereGeometry args={[0.027, 10, 8]} />
             </mesh>
+            </StaticBatch>
           </group>
+          </StaticBatch>
         </group>
       ))}
 
       {/* head, with headphones and mic */}
-      <group ref={head} position-y={0.385}>
+      <group ref={head} position-y={0.385} userData={{ dynamic: true }}>
+        <StaticBatch>
         <mesh position-y={0.1} material={mats.skin}>
           <sphereGeometry args={[0.1, 24, 18]} />
         </mesh>
@@ -286,15 +294,17 @@ export function Character({
           <mesh position-z={0.06} scale={[0.78, 0.56, 0.45]} material={mats.face}>
             <sphereGeometry args={[0.1, 20, 14]} />
           </mesh>
-          <group ref={eyes} position={[0, 0.006, 0.104]}>
+          <group ref={eyes} position={[0, 0.006, 0.104]} userData={{ dynamic: true }}>
+            <StaticBatch>
             {[-0.03, 0.03].map((x) => (
               <mesh key={x} position-x={x} material={mats.lime}>
                 <capsuleGeometry args={[0.009, 0.016, 2, 6]} />
               </mesh>
             ))}
+            </StaticBatch>
           </group>
           {/* happy ^ ^ eyes, shown instead of the round ones while waving */}
-          <group ref={happyEyes} position={[0, 0.002, 0.104]} visible={false}>
+          <group ref={happyEyes} position={[0, 0.002, 0.104]} visible={false} userData={{ dynamic: true }}>
             {[-0.03, 0.03].map((x) => (
               <mesh key={x} position-x={x} material={mats.lime}>
                 <torusGeometry args={[0.017, 0.006, 6, 12, Math.PI]} />
@@ -311,11 +321,13 @@ export function Character({
             </mesh>
           ))}
           <mesh geometry={boom} material={mats.boom} />
-          <mesh ref={micTip} position={[0.045, -0.078, 0.098]} material={mats.mic}>
+          <mesh ref={micTip} position={[0.045, -0.078, 0.098]} material={mats.mic} userData={{ dynamic: interactive }}>
             <sphereGeometry args={[0.015, 12, 10]} />
           </mesh>
         </group>
+        </StaticBatch>
       </group>
+      </StaticBatch>
     </group>
   );
 }

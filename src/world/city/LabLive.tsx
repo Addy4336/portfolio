@@ -1,16 +1,13 @@
 "use client";
 
 import { useFrame, useThree } from "@react-three/fiber";
-import { useEffect, useMemo, useRef } from "react";
+import { useCallback, useEffect, useMemo, useRef } from "react";
 import {
   AdditiveBlending,
-  CanvasTexture,
   Group,
   Mesh,
   MeshBasicMaterial,
   MeshLambertMaterial,
-  SRGBColorSpace,
-  Vector3,
 } from "three";
 import { chirp } from "@/lib/ambience";
 import type { CityProject } from "@/lib/districts";
@@ -27,7 +24,8 @@ import {
 import { palette } from "../palette";
 import { LivePortal } from "./LivePortal";
 import { Scaffold } from "./Scaffold";
-import { Sign } from "./Sign";
+import { SignBoard, type Board } from "../signs/SignAtlas";
+import { NameSign, Sign } from "./Sign";
 
 /** Materials shared with the other districts (so static batching can merge them). */
 type SharedMats = { slab: MeshLambertMaterial; body: MeshLambertMaterial; dark: MeshLambertMaterial; lime: MeshBasicMaterial };
@@ -44,6 +42,8 @@ export const LAB_RAIL_LOCAL = RAIL;
 export function labCardLocal(portrait: boolean): [number, number, number] {
   return portrait ? [-0.3, 2.02, -0.1] : [-1.05, 1.32, -0.55];
 }
+/** Where the Lab's name plate hangs. */
+export const LAB_PLATE: [number, number, number] = [0, 2.6, 0.3];
 export function labPortalLocal(portrait: boolean): [number, number, number] {
   return [portrait ? 1.05 : -1.05, 0.04, -0.45];
 }
@@ -56,26 +56,14 @@ const SWEEP_SECONDS = 14;
 /** Canvas x (0…1 across the board) for a decimal year. */
 const toU = (year: number) => 0.06 + ((year - TIMELINE_START) / (TIMELINE_END - TIMELINE_START)) * 0.88;
 
-function useCanvas(w: number, h: number) {
-  return useMemo(() => {
-    const canvas = document.createElement("canvas");
-    canvas.width = w;
-    canvas.height = h;
-    const texture = new CanvasTexture(canvas);
-    texture.colorSpace = SRGBColorSpace;
-    texture.anisotropy = 4;
-    return { canvas, texture, ctx: canvas.getContext("2d")! };
-  }, [w, h]);
-}
-
 const DOC_W = 512;
 const DOC_H = 330;
+const DOC = [DOC_W, DOC_H] as const;
 
 /** One version of the rule, as a lit document standing on the archive. */
 function drawDoc(ctx: CanvasRenderingContext2D, version: "v1" | "v2", active: boolean) {
   const v = RULE[version];
   const lime = version === "v2";
-  ctx.clearRect(0, 0, DOC_W, DOC_H);
   ctx.fillStyle = active ? "rgba(237, 234, 226, 0.97)" : "rgba(150, 152, 170, 0.9)";
   ctx.beginPath();
   ctx.roundRect(6, 6, DOC_W - 12, DOC_H - 12, 22);
@@ -83,7 +71,6 @@ function drawDoc(ctx: CanvasRenderingContext2D, version: "v1" | "v2", active: bo
   ctx.lineWidth = 8;
   ctx.strokeStyle = active ? (lime ? palette.signal : palette.violet) : "rgba(60, 64, 90, 0.9)";
   ctx.stroke();
-  ctx.textBaseline = "middle";
   ctx.fillStyle = "#1a1d2b";
   ctx.font = '600 26px "Geist Mono", ui-monospace, monospace';
   ctx.fillText(`${RULE.scheme.toUpperCase()} · ${v.label.toUpperCase()}`, 34, 48);
@@ -110,12 +97,12 @@ function drawDoc(ctx: CanvasRenderingContext2D, version: "v1" | "v2", active: bo
 
 const RAIL_PX_W = 1024;
 const RAIL_PX_H = 196;
+const RAIL_PX = [RAIL_PX_W, RAIL_PX_H] as const;
 
 /** The timeline: years, the two version spans and the day the rule changed. */
 function drawRail(ctx: CanvasRenderingContext2D) {
   const W = RAIL_PX_W;
   const H = RAIL_PX_H;
-  ctx.clearRect(0, 0, W, H);
   ctx.fillStyle = "rgba(7, 8, 12, 0.9)";
   ctx.beginPath();
   ctx.roundRect(4, 4, W - 8, H - 8, 26);
@@ -132,7 +119,6 @@ function drawRail(ctx: CanvasRenderingContext2D) {
   ctx.fillRect(x1, y - 12, x2 - x1 - 3, 24);
   ctx.fillStyle = palette.signal;
   ctx.fillRect(x2 + 3, y - 12, x3 - x2 - 3, 24);
-  ctx.textBaseline = "middle";
   ctx.font = '600 22px "Geist Mono", ui-monospace, monospace';
   ctx.fillStyle = "#c8bcff";
   ctx.fillText(`v1 · ${RULE.v1.value}`, x1 + 6, y - 34);
@@ -158,13 +144,16 @@ function drawRail(ctx: CanvasRenderingContext2D) {
 
 const CARD_W = 512;
 const CARD_H = 340;
+const CARD = [CARD_W, CARD_H] as const;
+const TAG = [256, 96] as const;
+/** The date on the card sweeps on every frame, but drawing it is slow: this often is enough to read it. */
+const CARD_REDRAW_SECONDS = 0.125;
 
 /** The answer for the chosen date, like PolicyDrift's own answer panel. */
 function drawCard(ctx: CanvasRenderingContext2D, asOf: number) {
   const version = versionOn(asOf);
   const v = RULE[version];
   const changed = version === "v2";
-  ctx.clearRect(0, 0, CARD_W, CARD_H);
   ctx.fillStyle = "rgba(7, 8, 12, 0.94)";
   ctx.strokeStyle = changed ? palette.signal : palette.violet;
   ctx.lineWidth = 4;
@@ -172,7 +161,6 @@ function drawCard(ctx: CanvasRenderingContext2D, asOf: number) {
   ctx.roundRect(4, 4, CARD_W - 8, CARD_H - 8, 26);
   ctx.fill();
   ctx.stroke();
-  ctx.textBaseline = "middle";
   ctx.fillStyle = changed ? palette.signal : "#c8bcff";
   ctx.font = '600 23px "Geist Mono", ui-monospace, monospace';
   ctx.fillText(`AS OF ${formatDate(asOf).toUpperCase()}`, 30, 40);
@@ -204,14 +192,8 @@ const TAGS = [
 ];
 
 function LanguageTag({ text, font }: { text: string; font: string }) {
-  const { texture, ctx } = useCanvas(256, 96);
-  const material = useMemo(
-    () => new MeshBasicMaterial({ map: texture, transparent: true, toneMapped: false, depthWrite: false }),
-    [texture],
-  );
-  useEffect(() => {
-    const draw = () => {
-      ctx.clearRect(0, 0, 256, 96);
+  const draw = useCallback(
+    (ctx: CanvasRenderingContext2D) => {
       ctx.fillStyle = "rgba(7, 8, 12, 0.9)";
       ctx.strokeStyle = palette.signal;
       ctx.lineWidth = 4;
@@ -222,23 +204,16 @@ function LanguageTag({ text, font }: { text: string; font: string }) {
       ctx.fillStyle = palette.paper;
       ctx.font = font;
       ctx.textAlign = "center";
-      ctx.textBaseline = "middle";
       ctx.fillText(text, 128, 52);
-      texture.needsUpdate = true;
-    };
-    draw();
-    document.fonts.ready.then(draw).catch(() => {});
-    return () => {
-      texture.dispose();
-      material.dispose();
-    };
-  }, [ctx, texture, material, text, font]);
-  return (
-    <mesh material={material}>
-      <planeGeometry args={[0.36, 0.135]} />
-    </mesh>
+    },
+    [text, font],
   );
+  return <SignBoard size={TAG} width={0.36} letters={40} draw={draw} />;
 }
+
+const drawV1 = (ctx: CanvasRenderingContext2D) => drawDoc(ctx, "v1", versionOn(lab.asOf) === "v1");
+const drawV2 = (ctx: CanvasRenderingContext2D) => drawDoc(ctx, "v2", versionOn(lab.asOf) === "v2");
+const drawAnswer = (ctx: CanvasRenderingContext2D) => drawCard(ctx, lab.asOf);
 
 /**
  * PolicyDrift: a rule archive holding two real versions of one rule, a
@@ -266,28 +241,16 @@ export function LabLive({ project, shared }: { project: CityProject; shared: Sha
     [],
   );
 
-  const v1 = useCanvas(DOC_W, DOC_H);
-  const v2 = useCanvas(DOC_W, DOC_H);
-  const rail = useCanvas(RAIL_PX_W, RAIL_PX_H);
-  const card = useCanvas(CARD_W, CARD_H);
-  const docMats = useMemo(
-    () => ({
-      v1: new MeshBasicMaterial({ map: v1.texture, transparent: true, toneMapped: false }),
-      v2: new MeshBasicMaterial({ map: v2.texture, transparent: true, toneMapped: false }),
-      rail: new MeshBasicMaterial({ map: rail.texture, transparent: true, toneMapped: false, depthWrite: false }),
-      card: new MeshBasicMaterial({ map: card.texture, transparent: true, toneMapped: false, depthWrite: false }),
-    }),
-    [v1.texture, v2.texture, rail.texture, card.texture],
-  );
-
   const doc1 = useRef<Group>(null);
   const doc2 = useRef<Group>(null);
   const knob = useRef<Group>(null);
-  const cardMesh = useRef<Mesh>(null);
+  const card = useRef<Group>(null);
+  const board1 = useRef<Board>(null);
+  const board2 = useRef<Board>(null);
+  const answer = useRef<Board>(null);
   const tags = useRef<Group>(null);
   const status = useRef<Mesh>(null);
-  const seen = useRef({ version: "", day: "", fonts: 0 });
-  const world = useMemo(() => new Vector3(), []);
+  const seen = useRef({ version: "", day: "", drawnAt: 0 });
 
   useEffect(() => {
     const onAsk = () => {
@@ -296,22 +259,10 @@ export function LabLive({ project, shared }: { project: CityProject; shared: Sha
       chirp();
     };
     window.addEventListener(LAB_ASOF_EVENT, onAsk);
-    const redraw = () => {
-      seen.current.version = "";
-      seen.current.day = "";
-      drawRail(rail.ctx);
-      rail.texture.needsUpdate = true;
-    };
-    redraw();
-    document.fonts.ready.then(redraw).catch(() => {});
-    return () => {
-      window.removeEventListener(LAB_ASOF_EVENT, onAsk);
-      for (const c of [v1, v2, rail, card]) c.texture.dispose();
-      Object.values(docMats).forEach((m) => m.dispose());
-    };
-  }, [v1, v2, rail, card, docMats]);
+    return () => window.removeEventListener(LAB_ASOF_EVENT, onAsk);
+  }, []);
 
-  useFrame(({ clock, camera }, delta) => {
+  useFrame(({ clock }, delta) => {
     const t = clock.elapsedTime;
     // the date: a visitor's choice glides there and holds; otherwise a slow sweep
     if (lab.target !== null) {
@@ -334,16 +285,14 @@ export function LabLive({ project, shared }: { project: CityProject; shared: Sha
     const s = seen.current;
     if (version !== s.version) {
       s.version = version;
-      drawDoc(v1.ctx, "v1", version === "v1");
-      drawDoc(v2.ctx, "v2", version === "v2");
-      v1.texture.needsUpdate = true;
-      v2.texture.needsUpdate = true;
+      if (board1.current) board1.current.dirty = true;
+      if (board2.current) board2.current.dirty = true;
     }
     const day = formatDate(lab.asOf);
-    if (day !== s.day) {
+    if (day !== s.day && answer.current?.shown && t - s.drawnAt > CARD_REDRAW_SECONDS) {
       s.day = day;
-      drawCard(card.ctx, lab.asOf);
-      card.texture.needsUpdate = true;
+      s.drawnAt = t;
+      answer.current.dirty = true;
     }
 
     // the version in force rises and leans forward; the other settles back
@@ -362,13 +311,8 @@ export function LabLive({ project, shared }: { project: CityProject; shared: Sha
     // the date marker rides the timeline
     if (knob.current) knob.current.position.x = (0.5 - toU(lab.asOf)) * RAIL_W;
 
-    // the card faces the camera and floats
-    const c = cardMesh.current;
-    if (c) {
-      c.getWorldPosition(world);
-      c.lookAt(camera.position.x, world.y, camera.position.z);
-      c.position.y = labCardLocal(portrait)[1] + Math.sin(t * 1.3) * 0.015;
-    }
+    // the card floats
+    if (card.current) card.current.position.y = labCardLocal(portrait)[1] + Math.sin(t * 1.3) * 0.015;
 
     // questions in three languages orbit the archive
     const g = tags.current;
@@ -376,8 +320,6 @@ export function LabLive({ project, shared }: { project: CityProject; shared: Sha
       g.children.forEach((tag, i) => {
         const a = t * 0.35 + (i / g.children.length) * Math.PI * 2;
         tag.position.set(Math.cos(a) * 0.95, 1.6 + Math.sin(t * 1.1 + i) * 0.04, 0.45 + Math.sin(a) * 0.55);
-        tag.getWorldPosition(world);
-        tag.lookAt(camera.position.x, world.y, camera.position.z);
       });
     }
 
@@ -406,21 +348,15 @@ export function LabLive({ project, shared }: { project: CityProject; shared: Sha
 
       {/* the two versions of the rule, v1 behind and higher, v2 in front */}
       <group ref={doc1} position={[0.12, 0.98, 0.72]} rotation-x={0.12} userData={{ dynamic: true }}>
-        <mesh rotation-y={Math.PI} material={docMats.v1}>
-          <planeGeometry args={[0.95, (0.95 * DOC_H) / DOC_W]} />
-        </mesh>
+        <SignBoard handle={board1} size={DOC} width={0.95} letters={64} billboard={false} rotationY={Math.PI} draw={drawV1} />
       </group>
       <group ref={doc2} position={[-0.12, 0.8, 0.36]} rotation-x={0.12} userData={{ dynamic: true }}>
-        <mesh rotation-y={Math.PI} material={docMats.v2}>
-          <planeGeometry args={[0.95, (0.95 * DOC_H) / DOC_W]} />
-        </mesh>
+        <SignBoard handle={board2} size={DOC} width={0.95} letters={64} billboard={false} rotationY={Math.PI} draw={drawV2} />
       </group>
 
       {/* the timeline, tilted up towards the camera, with the "as of" marker */}
       <group position={RAIL} rotation-x={RAIL_TILT}>
-        <mesh rotation-y={Math.PI} material={docMats.rail}>
-          <planeGeometry args={[RAIL_W, RAIL_H]} />
-        </mesh>
+        <SignBoard size={RAIL_PX} width={RAIL_W} letters={48} billboard={false} rotationY={Math.PI} draw={drawRail} />
         <group ref={knob} position={[0, (0.5 - 92 / RAIL_PX_H) * RAIL_H, -0.02]} userData={{ dynamic: true }}>
           <mesh material={shared.lime}>
             <sphereGeometry args={[0.04, 14, 10]} />
@@ -431,9 +367,9 @@ export function LabLive({ project, shared }: { project: CityProject; shared: Sha
         </group>
       </group>
 
-      <mesh ref={cardMesh} position={cardPos} material={docMats.card} userData={{ dynamic: true }}>
-        <planeGeometry args={[portrait ? 0.85 : 0.95, ((portrait ? 0.85 : 0.95) * CARD_H) / CARD_W]} />
-      </mesh>
+      <group ref={card} position={cardPos} userData={{ dynamic: true }}>
+        <SignBoard handle={answer} size={CARD} width={portrait ? 0.85 : 0.95} letters={60} draw={drawAnswer} pickId="lab-card" />
+      </group>
 
       <group ref={tags} userData={{ dynamic: true }}>
         {TAGS.map((tag) => (
@@ -452,7 +388,9 @@ export function LabLive({ project, shared }: { project: CityProject; shared: Sha
 
       {project.live && <LivePortal position={labPortalLocal(portrait)} />}
 
-      <Sign
+      <NameSign
+        district="Research Lab"
+        plateAt={LAB_PLATE}
         lines={[project.progressNote ? "Research Lab · results pending" : `Research Lab · ${Math.round(project.progress * 100)}% built`, project.title]}
         position={[0, 2.45, 0.3]}
         accent={project.accent}

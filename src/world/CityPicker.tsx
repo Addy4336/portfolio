@@ -19,6 +19,7 @@ import { LAB_RAIL_LOCAL, labCardLocal, labPortalLocal } from "./city/LabLive";
 import { blockCentre, districtToWorld } from "./city/layout";
 import { ALEX_LOCAL, studioToWorld } from "./city/StudioExtras";
 import { palette } from "./palette";
+import { hiddenCards } from "./signs/SignAtlas";
 
 /** `small` targets sit inside a bigger one (the portal in the Studio, Adi on the plaza) and win whenever the ray touches them. */
 type Target = CityTarget & { box: Box3; half: number; action?: "wave" | "ask" | "villa" | "book" | "asof"; href?: string; small?: true; ringY?: number; noRing?: true };
@@ -234,6 +235,7 @@ export function CityPicker({ projects }: { projects: CityProject[] }) {
     let best: Target | null = null;
     let bestDist = Infinity;
     for (const t of targets) {
+      if (hiddenCards.has(t.id)) continue;
       if (!ray.ray.intersectBox(t.box, tmp.hit)) continue;
       const d = tmp.hit.distanceToSquared(ray.ray.origin);
       if (best?.small && !t.small) continue;

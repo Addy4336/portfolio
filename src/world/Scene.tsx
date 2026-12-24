@@ -23,6 +23,7 @@ import { Packet } from "./city/Packet";
 import { Stations } from "./city/Stations";
 import { palette } from "./palette";
 import { Precompile } from "./Precompile";
+import { SignAtlas } from "./signs/SignAtlas";
 
 // Post-processing is only downloaded on tiers that use it.
 const Effects = lazy(() => import("./Effects"));
@@ -154,8 +155,10 @@ export default function Scene({ tier, isMobile, projects, onReady, onContextLost
       <hemisphereLight args={["#8d97c9", palette.ground, 0.55]} />
       <directionalLight position={[-6, 12, 5]} intensity={1.1} color="#c3cbff" />
       <pointLight position={[0, 1.2, 0]} intensity={6} distance={9} color={palette.violet} />
-      <City agents={agents} projects={projects} onStaged={onStaged} />
-      <CameraRig isMobile={isMobile} />
+      <SignAtlas>
+        <City agents={agents} projects={projects} onStaged={onStaged} />
+        <CameraRig isMobile={isMobile} />
+      </SignAtlas>
       <CityPicker projects={projects} />
       {staged && <Precompile onDone={onCompiled} />}
       <BootClock agents={agents} onReady={onReady} />
