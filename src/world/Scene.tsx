@@ -4,15 +4,22 @@ import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import { PerformanceMonitor } from "@react-three/drei";
 import { lazy, startTransition, Suspense, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { QUALITY, type Tier } from "@/lib/tier";
+import { fx } from "@/lib/fx";
+import { createSafetyNet } from "@/lib/safety-net";
+import { wakeAll } from "@/lib/wake-state";
+import "./vignette";
 import { Bench } from "./Bench";
-import { boot, BOOT_SECONDS, CITY_READY_EVENT, tellPage, type CityReadyDetail } from "./boot";
+import { ARRIVAL, boot, BOOT_SECONDS, CITY_READY_EVENT, tellPage, type CityReadyDetail } from "./boot";
 import { CameraRig } from "./CameraRig";
 import { CityPicker } from "./CityPicker";
 import { Agents } from "./city/Agents";
+import { Air } from "./city/Air";
+import { Arrival } from "./city/Arrival";
 import { Buildings } from "./city/Buildings";
 import { Character } from "./city/Character";
 import { Districts } from "./city/Districts";
 import { Flare } from "./city/Flare";
+import { Glow } from "./city/Glow";
 import { OffClock } from "./city/OffClock";
 import { site } from "@content/site";
 import type { CityProject } from "@/lib/districts";
@@ -48,21 +55,54 @@ function ContextGuard({ onLost }: { onLost: () => void }) {
 }
 
 /** Starts the boot clock on the first frame and tells the page the city is up. */
-function BootClock({ agents, onReady }: { agents: number; onReady: () => void }) {
+function BootClock({ agents, still, onReady }: { agents: number; still: boolean; onReady: () => void }) {
   const started = useRef(false);
   const raf = useRef(0);
-  useEffect(() => () => cancelAnimationFrame(raf.current), []);
-  useFrame(({ clock }) => {
+  useEffect(() => {
+    // a city that comes back (from /quick/) boots again
+    Object.assign(boot, { startedAt: -1, value: 0, fall: 0, skip: false });
+    const onScroll = () => {
+      if (started.current) boot.skip = true;
+    };
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => {
+      window.removeEventListener("scroll", onScroll);
+      cancelAnimationFrame(raf.current);
+    };
+  }, []);
+  useFrame(({ clock }, delta) => {
     const t = clock.elapsedTime;
     if (!started.current) {
       started.current = true;
-      boot.startedAt = t + 0.25; // let the canvas fade in before the pulse starts
+      // The signal only falls for someone looking at the hero; otherwise the city just boots.
+      const arrives = fx.arrival && !still && window.scrollY < window.innerHeight / 2;
+      boot.startedAt = t + (arrives ? ARRIVAL.wait + ARRIVAL.fall : 0.25); // let the canvas fade in first
+      if (still) {
+        boot.value = 1; // reduced motion: the city is already up, and awake
+        wakeAll();
+      } else if (!arrives) boot.fall = 1;
       raf.current = requestAnimationFrame(() => {
         onReady();
         tellPage(new CustomEvent<CityReadyDetail>(CITY_READY_EVENT, { detail: { agents } }));
       });
     }
+    if (boot.value >= 1) return;
+    if (boot.skip) {
+      boot.fall = 1;
+      boot.value = Math.min(1, boot.value + delta * 6);
+      return;
+    }
+    if (boot.fall < 1) boot.fall = Math.min(1, Math.max(0, 1 - (boot.startedAt - t) / ARRIVAL.fall));
     boot.value = Math.min(1, Math.max(0, (t - boot.startedAt) / BOOT_SECONDS));
+  });
+  return null;
+}
+
+/** Gives up bloom when the lowest resolution isn't enough (see safety-net.ts). */
+function SafetyNet({ atLowest, onTrip }: { atLowest: boolean; onTrip: () => void }) {
+  const net = useMemo(() => createSafetyNet(), []);
+  useFrame((_, delta) => {
+    if (net(delta, atLowest && boot.value >= 1)) onTrip();
   });
   return null;
 }
@@ -70,10 +110,14 @@ function BootClock({ agents, onReady }: { agents: number; onReady: () => void })
 function City({
   agents,
   projects,
+  bloom,
+  still,
   onStaged,
 }: {
   agents: number;
   projects: CityProject[];
+  bloom: boolean;
+  still: boolean;
   onStaged: () => void;
 }) {
   // Generic filler everywhere except HQ and the four project districts.
@@ -112,7 +156,8 @@ function City({
       {stage >= 3 && (
         <>
           <group name="offclock"><OffClock items={site.offClock} /></group>
-          <group name="flare"><Flare /></group>
+          <group name="flare"><Flare /><Arrival /></group>
+          <group name="looks"><Glow projects={projects} bloom={bloom} still={still} /><Air /></group>
         </>
       )}
     </group>
@@ -129,6 +174,9 @@ export default function Scene({ tier, isMobile, projects, onReady, onContextLost
   // compiled in the background.
   const [staged, setStaged] = useState(false);
   const onStaged = useCallback(() => setStaged(true), []);
+  const [bloom, setBloom] = useState(quality.bloom);
+  // Only reached with a forced ?tier=: otherwise reduced motion gets the still picture.
+  const [still] = useState(() => window.matchMedia("(prefers-reduced-motion: reduce)").matches);
   const [compiled, setCompiled] = useState(false);
   const onCompiled = useCallback(() => setCompiled(true), []);
   const agents = isMobile ? Math.round(quality.agents * 0.6) : quality.agents;
@@ -138,7 +186,7 @@ export default function Scene({ tier, isMobile, projects, onReady, onContextLost
       flat
       dpr={dpr}
       frameloop={compiled ? "always" : "never"}
-      gl={{ antialias: quality.antialias, powerPreference: "high-performance" }}
+      gl={{ antialias: quality.antialias || (tier === 1 && fx.edges), powerPreference: "high-performance" }}
       camera={{ position: [14, 11, 15], fov: 30, near: 0.1, far: 120 }}
       onCreated={({ gl }) => {
         // Checking each shader for errors forces a synchronous wait on the
@@ -156,15 +204,16 @@ export default function Scene({ tier, isMobile, projects, onReady, onContextLost
       <directionalLight position={[-6, 12, 5]} intensity={1.1} color="#c3cbff" />
       <pointLight position={[0, 1.2, 0]} intensity={6} distance={9} color={palette.violet} />
       <SignAtlas>
-        <City agents={agents} projects={projects} onStaged={onStaged} />
+        <City agents={agents} projects={projects} bloom={bloom} still={still} onStaged={onStaged} />
         <CameraRig isMobile={isMobile} />
       </SignAtlas>
       <CityPicker projects={projects} />
       {staged && <Precompile onDone={onCompiled} />}
-      <BootClock agents={agents} onReady={onReady} />
+      <BootClock agents={agents} still={still} onReady={onReady} />
       <ContextGuard onLost={onContextLost} />
       <Bench />
-      {quality.bloom && (
+      {bloom && <SafetyNet atLowest={dpr <= quality.dpr[0]} onTrip={() => setBloom(false)} />}
+      {bloom && (
         <Suspense fallback={null}>
           <Effects />
         </Suspense>

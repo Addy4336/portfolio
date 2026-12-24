@@ -3,6 +3,7 @@
 import { useFrame } from "@react-three/fiber";
 import { useMemo } from "react";
 import { AdditiveBlending, Color, MeshBasicMaterial, ShaderMaterial } from "three";
+import { fx } from "@/lib/fx";
 import { boot } from "../boot";
 import { palette } from "../palette";
 import { StaticBatch } from "../StaticBatch";
@@ -16,6 +17,7 @@ function useGroundMaterial() {
     () => ({
       uBoot: { value: 0 },
       uTime: { value: 0 },
+      uGlow: { value: 1 },
       uBlock: { value: new Color("#0d111c") },
       uStreet: { value: new Color("#161b2b") },
       uSignal: { value: new Color(palette.signal) },
@@ -40,6 +42,7 @@ function useGroundMaterial() {
           /* glsl */ `#include <common>
           uniform float uBoot;
           uniform float uTime;
+          uniform float uGlow;
           uniform vec3 uBlock;
           uniform vec3 uStreet;
           uniform vec3 uSignal;
@@ -72,6 +75,10 @@ function useGroundMaterial() {
           float grid = max(lineAA(g.x, 0.008), lineAA(g.y, 0.008)) * (1.0 - street);
           col += uViolet * grid * 0.08;
           col += uSignal * lane * 0.22 * smoothstep(0.4, 1.0, uBoot);
+          // the lit rim and HQ's violet bands, falling on the ground around them
+          float toRim = ${ISLAND_HALF.toFixed(1)} - max(abs(p.x), abs(p.y));
+          vec3 light = uSignal * exp(-toRim * 2.4) * 0.09 + uViolet * exp(-dot(p, p) * 0.16) * 0.22;
+          col += light * uGlow * uBoot;
           // boot pulse: a lime ring sweeping out from the HQ
           float dist = length(p);
           float ring = exp(-pow((dist - uBoot * 12.0) * 2.2, 2.0));
@@ -88,6 +95,7 @@ function useGroundMaterial() {
   useFrame(({ clock }) => {
     uniforms.uBoot.value = boot.value;
     uniforms.uTime.value = clock.elapsedTime;
+    uniforms.uGlow.value = Number(fx.glow);
   });
 
   return material;

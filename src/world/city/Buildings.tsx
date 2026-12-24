@@ -10,6 +10,8 @@ import {
   MeshLambertMaterial,
   Object3D,
 } from "three";
+import { fx } from "@/lib/fx";
+import { BLOCK_IDS, wakeState } from "@/lib/wake-state";
 import { boot } from "../boot";
 import { palette } from "../palette";
 import type { Building } from "./layout";
@@ -24,7 +26,10 @@ const vertexHead = /* glsl */ `
   #include <common>
   attribute float aSeed;
   attribute float aDelay;
+  attribute float aBlock;
   uniform float uBoot;
+  uniform float uWake[9];
+  varying float vWake;
   varying vec3 vLocal;
   varying vec3 vScale;
   varying vec3 vObjNormal;
@@ -38,6 +43,7 @@ const vertexBody = /* glsl */ `
   vScale = vec3(length(instanceMatrix[0].xyz), length(instanceMatrix[1].xyz), length(instanceMatrix[2].xyz));
   vObjNormal = normal;
   vSeed = aSeed;
+  vWake = uWake[int(aBlock)];
   // Buildings grow outwards from the centre and are all up by uBoot = 0.85;
   // rooftop units (aDelay >= 2) pop on afterwards so they never float.
   float g = aDelay >= 2.0
@@ -57,11 +63,17 @@ const fragmentHead = /* glsl */ `
   uniform vec3 uViolet;
   uniform vec3 uSignal;
   uniform float uWindows;
+  uniform float uSmooth;
+  uniform float uHalo;
+  varying float vWake;
   varying vec3 vLocal;
   varying vec3 vScale;
   varying vec3 vObjNormal;
   varying float vSeed;
   varying float vGrow;
+
+  // how bright the windows of a block that is still asleep are
+  const float DORMANT = 0.15;
 
   float hash13(vec3 p) {
     p = fract(p * 0.1031);
@@ -91,10 +103,17 @@ const emissiveBody = /* glsl */ `
     vec2 uv = vec2(faceU * width / 0.2, vLocal.y * vScale.y / 0.24);
     vec2 cell = floor(uv);
     vec2 f = fract(uv);
-    float inWindow = step(0.28, f.x) * step(f.x, 0.72) * step(0.32, f.y) * step(f.y, 0.78);
+    // Soft edges one pixel wide; the tiny minimum keeps them hard when the effect is off.
+    vec2 aa = max(fwidth(uv) * 0.75 * uSmooth, 0.0001);
+    vec2 fromCentre = abs(f - vec2(0.5, 0.55));
+    vec2 pane = smoothstep(aa, -aa, fromCentre - vec2(0.22, 0.23));
+    float inWindow = pane.x * pane.y;
+    // Light spilling onto the wall around the window, gone before the next one starts.
+    float spill = max(0.0, 1.0 - length(max(fromCentre - vec2(0.2), 0.0)) / 0.3);
+    float halo = spill * spill * (1.0 - inWindow) * 0.34 * uHalo;
     // No windows on the ground floor or in the strip under the roof.
     float floors = floor(vScale.y / 0.24);
-    inWindow *= step(1.0, cell.y) * step(cell.y, floors - 1.0);
+    float hasWindow = step(1.0, cell.y) * step(cell.y, floors - 1.0);
     float face = vObjNormal.x * 3.0 + vObjNormal.z * 7.0;
     float h = hash13(vec3(cell, vSeed * 97.0 + face));
     // A few windows switch on and off over time, so the city feels inhabited.
@@ -104,7 +123,7 @@ const emissiveBody = /* glsl */ `
     // Each room has its own brightness, and light pools towards the ceiling.
     float brightness = 0.45 + 0.55 * fract(h * 7.31);
     float pool = mix(0.6, 1.0, smoothstep(0.32, 0.78, f.y));
-    totalEmissiveRadiance += windowColor * inWindow * lit * brightness * pool * vGrow * uWindows;
+    totalEmissiveRadiance += windowColor * (inWindow * pool + halo) * hasWindow * lit * brightness * vGrow * uWindows * mix(DORMANT, 1.0, vWake);
   }
 `;
 
@@ -122,6 +141,10 @@ export function Buildings({ buildings }: { buildings: Building[] }) {
       "aDelay",
       new InstancedBufferAttribute(new Float32Array(buildings.map((b) => b.delay)), 1),
     );
+    g.setAttribute(
+      "aBlock",
+      new InstancedBufferAttribute(new Float32Array(buildings.map((b) => BLOCK_IDS.indexOf(b.block))), 1),
+    );
     return g;
   }, [buildings]);
 
@@ -133,6 +156,9 @@ export function Buildings({ buildings }: { buildings: Building[] }) {
       uViolet: { value: new Color(palette.violet) },
       uSignal: { value: new Color(palette.signal) },
       uWindows: { value: 1 },
+      uSmooth: { value: 1 },
+      uHalo: { value: 1 },
+      uWake: { value: BLOCK_IDS.map(() => 1) },
     }),
     [],
   );
@@ -176,6 +202,9 @@ export function Buildings({ buildings }: { buildings: Building[] }) {
   useFrame(({ clock }) => {
     uniforms.uBoot.value = boot.value;
     uniforms.uTime.value = clock.elapsedTime;
+    uniforms.uSmooth.value = Number(fx.windows);
+    uniforms.uHalo.value = Number(fx.halo);
+    BLOCK_IDS.forEach((id, i) => (uniforms.uWake.value[i] = fx.wake ? wakeState[id] : 1));
   });
 
   return (

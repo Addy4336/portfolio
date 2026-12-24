@@ -25,6 +25,8 @@ import { createShelves, plateWidth, readable, wideShot, type Spot } from "./layo
 
 const SIZE = 2048;
 const MAX = 48;
+/** The page's fixed header and a little air, in pixels. */
+const HEADER = 76;
 /** Drawing text is slow, so a busy frame paints only this many signs and leaves the rest for the next one. */
 const PAINTS_PER_FRAME = 2;
 /** The scene's fog (Scene.tsx), applied to signs as a fade. */
@@ -240,9 +242,12 @@ export function SignAtlas({ children }: { children: ReactNode }) {
         w = (plate / ppu) * depth;
         // a district half off the edge keeps its whole name on screen
         const edge = 1 - (plate / 2 + 12) / (vw / 2);
-        if (Math.abs(x) > edge && Math.abs(x) < edge + 0.35) {
-          const inside = Math.sign(x) * edge;
+        // and one that would sit under the header drops below it
+        const top = 1 - (HEADER + (plate * aspect) / 2) / (vh / 2);
+        if ((Math.abs(x) > edge && Math.abs(x) < edge + 0.6) || y > top) {
+          const inside = Math.min(edge, Math.max(-edge, x));
           view.x += ((inside - x) * depth) / p[0];
+          view.y += (Math.min(0, top - y) * depth) / p[5];
           x = inside;
           tmp.pos.copy(view).applyMatrix4(camera.matrixWorld);
         }

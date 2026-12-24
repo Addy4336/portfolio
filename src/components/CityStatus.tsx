@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import {
-  BOOT_SECONDS,
+  boot,
   CITY_READY_EVENT,
   CITY_STANDBY_EVENT,
   CITY_TIER_EVENT,
@@ -35,9 +35,8 @@ export function CityStatus({ districts, live }: Props) {
     };
     const onReady = (e: Event) => {
       const total = (e as CustomEvent<CityReadyDetail>).detail.agents;
-      const start = performance.now() + 250;
-      const step = (now: number) => {
-        const p = Math.min(1, Math.max(0, (now - start) / (BOOT_SECONDS * 1000)));
+      const step = () => {
+        const p = boot.value;
         setAgents(p < 1 ? `booting ${pad(Math.round(p * total))}` : `${pad(total)} online`);
         if (p < 1) raf = requestAnimationFrame(step);
       };

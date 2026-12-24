@@ -3,11 +3,12 @@
 import { useFrame, useThree } from "@react-three/fiber";
 import { useEffect, useMemo, useRef } from "react";
 import { PerspectiveCamera, Vector3 } from "three";
+import { reach, tickWake } from "@/lib/wake-state";
 import { listenToPointer, pointerState } from "@/lib/pointer-state";
 import { CAMERA_KEYS, type CameraKey, type CameraShot } from "./cameraKeys";
 
 /** `hold`: fraction of the section during which its shot stays put before gliding on. */
-type Section = { shot: CameraShot; top: number; height: number; hold: number };
+type Section = { key: string; shot: CameraShot; top: number; height: number; hold: number };
 
 const smoothstep = (a: number, b: number, x: number) => {
   const t = Math.min(1, Math.max(0, (x - a) / (b - a)));
@@ -24,7 +25,7 @@ function measureSections(): Section[] {
       const shot = CAMERA_KEYS[el.dataset.cam as keyof typeof CAMERA_KEYS];
       const rect = el.getBoundingClientRect();
       const hold = Number(el.dataset.camHold ?? 0.45);
-      return shot ? { shot, top: rect.top + window.scrollY, height: rect.height, hold } : null;
+      return shot ? { key: el.dataset.cam!, shot, top: rect.top + window.scrollY, height: rect.height, hold } : null;
     })
     .filter((s): s is Section => s !== null)
     .sort((a, b) => a.top - b.top);
@@ -72,6 +73,7 @@ export function CameraRig({ isMobile }: { isMobile: boolean }) {
       let i = list.findIndex((s, k) => mid < s.top + s.height || k === list.length - 1);
       if (i < 0) i = list.length - 1;
       const s = list[i];
+      reach(s.key);
       from = pick(s.shot);
       const next = list[i + 1];
       if (next) {
@@ -82,6 +84,8 @@ export function CameraRig({ isMobile }: { isMobile: boolean }) {
         to = from;
       }
     }
+
+    tickWake(delta);
 
     tmp.pos.fromArray(from.position).lerp(tmp.a.fromArray(to.position), blend);
     tmp.target.fromArray(from.target).lerp(tmp.b.fromArray(to.target), blend);

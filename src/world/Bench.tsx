@@ -3,6 +3,7 @@
 import { useThree } from "@react-three/fiber";
 import type { EffectComposer } from "postprocessing";
 import { createRef, useEffect } from "react";
+import { fx, type Fx } from "@/lib/fx";
 import { frameStats, type FrameStats } from "@/lib/frame-stats";
 
 /** Filled by Effects.tsx on tiers that have post-processing. */
@@ -17,6 +18,7 @@ declare global {
       triangles: number;
       parts: Record<string, number>;
     };
+    __cityFx?: Fx;
     __cityFps?: (seconds?: number) => Promise<FrameStats>;
   }
 }
@@ -86,6 +88,7 @@ export function Bench() {
         parts,
       };
     };
+    window.__cityFx = fx;
     window.__cityFps = (seconds = 3) =>
       new Promise((resolve, reject) => {
         if (document.hidden) return reject(new Error("The tab is hidden, so the browser isn't drawing real frames."));
@@ -115,6 +118,7 @@ export function Bench() {
     return () => {
       delete window.__cityBench;
       delete window.__cityFps;
+      delete window.__cityFx;
     };
   }, [gl, scene, camera]);
 
