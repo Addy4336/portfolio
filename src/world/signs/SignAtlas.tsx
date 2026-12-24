@@ -1,7 +1,7 @@
 "use client";
 
 import { useFrame, useThree } from "@react-three/fiber";
-import { createContext, useContext, useEffect, useMemo, useRef, type ReactNode, type RefObject } from "react";
+import { createContext, useCallback, useContext, useEffect, useMemo, useRef, type ReactNode, type RefObject } from "react";
 import {
   CanvasTexture,
   DataTexture,
@@ -138,6 +138,9 @@ function useAtlasMesh() {
   }, []);
 }
 
+/** False until every sign has been drawn once. Precompile waits for it, so the drawing isn't seen as a stutter. */
+export const signs = { painted: false };
+
 const up = new Vector3(0, 1, 0);
 
 /**
@@ -149,7 +152,10 @@ export function SignAtlas({ children }: { children: ReactNode }) {
   const atlas = useMemo<Atlas>(() => ({ boards: new Set(), shelves: createShelves(SIZE, SIZE) }), []);
   const { texture, mesh, rect, fade, scratch, ctx } = useAtlasMesh();
   const viewport = useThree((s) => s.size);
+  const gl = useThree((s) => s.gl);
   const fonts = useRef(false);
+  /** The frame loop has started. */
+  const running = useRef(false);
   const tmp = useMemo(
     () => ({ pos: new Vector3(), view: new Vector3(), scale: new Vector3(), size: new Vector3(), turn: new Quaternion(), matrix: new Matrix4(), at: new Vector2() }),
     [],
@@ -194,7 +200,7 @@ export function SignAtlas({ children }: { children: ReactNode }) {
     [texture, scratch, mesh],
   );
 
-  const paint = (gl: WebGLRenderer) => {
+  const paint = useCallback((gl: WebGLRenderer) => {
     let left = PAINTS_PER_FRAME;
     const due: Board[] = [];
     for (const b of atlas.boards) if (b.dirty && left-- > 0) due.push(b);
@@ -212,9 +218,23 @@ export function SignAtlas({ children }: { children: ReactNode }) {
       b.painted = true;
     });
     texture.generateMipmaps = true;
-  };
+  }, [atlas, ctx, scratch, texture, tmp]);
+
+  // Before the frame loop starts, signs are drawn as they mount.
+  useEffect(() => {
+    signs.painted = false;
+    let raf = 0;
+    const step = () => {
+      if (fonts.current) paint(gl);
+      signs.painted = fonts.current && ![...atlas.boards].some((b) => b.dirty);
+      if (!running.current) raf = requestAnimationFrame(step);
+    };
+    raf = requestAnimationFrame(step);
+    return () => cancelAnimationFrame(raf);
+  }, [atlas, gl, paint]);
 
   useFrame(({ gl, camera: cam }) => {
+    running.current = true;
     if (fonts.current) paint(gl);
     const camera = cam as PerspectiveCamera;
     const { width: vw, height: vh } = viewport;

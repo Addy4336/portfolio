@@ -4,8 +4,8 @@
  * read by every boot-aware material in useFrame.
  */
 export const BOOT_SECONDS = 1.3;
-/** The arrival before it: a moment for the canvas to fade in, then the signal falls. All of it is over in under 2 seconds. */
-export const ARRIVAL = { wait: 0.15, fall: 0.5 };
+/** The signal's fall before it. Together they stay under 2 seconds. */
+export const FALL_SECONDS = 0.55;
 
 export const boot = {
   startedAt: -1,

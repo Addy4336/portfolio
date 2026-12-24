@@ -2,6 +2,10 @@
 
 import { useThree } from "@react-three/fiber";
 import { useEffect } from "react";
+import { signs } from "./signs/SignAtlas";
+
+/** Slow fonts don't hold the city back for longer than this. */
+const SIGNS_WAIT_MS = 800;
 
 /**
  * Compiles every shader in the scene before the first frame is drawn.
@@ -20,7 +24,13 @@ export function Precompile({ onDone }: { onDone: () => void }) {
         // Fall back to compiling on first render.
       })
       .then(() => {
-        if (!cancelled) onDone();
+        const giveUp = performance.now() + SIGNS_WAIT_MS;
+        const check = () => {
+          if (cancelled) return;
+          if (signs.painted || performance.now() > giveUp) onDone();
+          else requestAnimationFrame(check);
+        };
+        check();
       });
     return () => {
       cancelled = true;

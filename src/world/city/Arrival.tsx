@@ -2,11 +2,11 @@
 
 import { useFrame } from "@react-three/fiber";
 import { useMemo, useRef } from "react";
-import { AdditiveBlending, Color, Mesh, ShaderMaterial } from "three";
+import { AdditiveBlending, Color, Mesh, PlaneGeometry, ShaderMaterial } from "three";
 import { boot } from "../boot";
 import { palette } from "../palette";
 
-const FROM = 15;
+const FROM = 8;
 const LENGTH = 6;
 
 /**
@@ -16,6 +16,7 @@ const LENGTH = 6;
  */
 export function Arrival() {
   const mesh = useRef<Mesh>(null);
+  const geometry = useMemo(() => new PlaneGeometry(0.9, LENGTH).translate(0, LENGTH / 2, 0), []);
   const material = useMemo(
     () =>
       new ShaderMaterial({
@@ -56,11 +57,9 @@ export function Arrival() {
     const { fall } = boot;
     m.visible = fall > 0 && fall < 1;
     m.position.y = FROM * (1 - fall * fall) - 0.45;
-    material.uniforms.uFade.value = Math.min(1, fall * 5);
+    material.uniforms.uFade.value = Math.min(1, fall * 4);
   });
   return (
-    <mesh ref={mesh} material={material} visible={false} frustumCulled={false} renderOrder={3}>
-      <planeGeometry args={[0.9, LENGTH]} onUpdate={(g) => g.translate(0, LENGTH / 2, 0)} />
-    </mesh>
+    <mesh ref={mesh} geometry={geometry} material={material} visible={false} frustumCulled={false} renderOrder={3} />
   );
 }

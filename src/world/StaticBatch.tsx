@@ -1,8 +1,9 @@
 "use client";
 
 import { useFrame } from "@react-three/fiber";
-import { useRef } from "react";
+import { useMemo, useRef } from "react";
 import {
+  BoxGeometry,
   BufferAttribute,
   BufferGeometry,
   Group,
@@ -30,6 +31,27 @@ function signature(m: Material): string | null {
     }`;
   }
   return null;
+}
+
+/**
+ * The batched versions of the city's two plain materials, never drawn. They are here so their
+ * shaders are compiled with the rest, not in the middle of the first seconds.
+ */
+export function BatchShaders() {
+  const parts = useMemo(() => {
+    const geometry = new BoxGeometry();
+    paint(geometry, new Color());
+    return [new MeshBasicMaterial({ vertexColors: true, toneMapped: false }), new MeshLambertMaterial({ vertexColors: true })].map(
+      (material) => new Mesh(geometry, material),
+    );
+  }, []);
+  return (
+    <group visible={false}>
+      {parts.map((mesh) => (
+        <primitive key={mesh.uuid} object={mesh} />
+      ))}
+    </group>
+  );
 }
 
 function paint(g: BufferGeometry, { r, g: green, b }: Color) {

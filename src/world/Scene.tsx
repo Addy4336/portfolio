@@ -9,7 +9,7 @@ import { createSafetyNet } from "@/lib/safety-net";
 import { wakeAll } from "@/lib/wake-state";
 import "./vignette";
 import { Bench } from "./Bench";
-import { ARRIVAL, boot, BOOT_SECONDS, CITY_READY_EVENT, tellPage, type CityReadyDetail } from "./boot";
+import { boot, BOOT_SECONDS, FALL_SECONDS, CITY_READY_EVENT, tellPage, type CityReadyDetail } from "./boot";
 import { CameraRig } from "./CameraRig";
 import { CityPicker } from "./CityPicker";
 import { Agents } from "./city/Agents";
@@ -31,6 +31,7 @@ import { Stations } from "./city/Stations";
 import { palette } from "./palette";
 import { Precompile } from "./Precompile";
 import { SignAtlas } from "./signs/SignAtlas";
+import { BatchShaders } from "./StaticBatch";
 
 // Post-processing is only downloaded on tiers that use it.
 const Effects = lazy(() => import("./Effects"));
@@ -70,29 +71,40 @@ function BootClock({ agents, still, onReady }: { agents: number; still: boolean;
       cancelAnimationFrame(raf.current);
     };
   }, []);
+  const calm = useRef({ since: 0, frames: 0 });
   useFrame(({ clock }, delta) => {
     const t = clock.elapsedTime;
     if (!started.current) {
       started.current = true;
-      // The signal only falls for someone looking at the hero; otherwise the city just boots.
-      const arrives = fx.arrival && !still && window.scrollY < window.innerHeight / 2;
-      boot.startedAt = t + (arrives ? ARRIVAL.wait + ARRIVAL.fall : 0.25); // let the canvas fade in first
+      calm.current.since = t;
       if (still) {
         boot.value = 1; // reduced motion: the city is already up, and awake
         wakeAll();
-      } else if (!arrives) boot.fall = 1;
+      }
       raf.current = requestAnimationFrame(() => {
         onReady();
         tellPage(new CustomEvent<CityReadyDetail>(CITY_READY_EVENT, { detail: { agents } }));
       });
     }
     if (boot.value >= 1) return;
+    if (boot.startedAt < 0 && !boot.skip) {
+      // The first frames stutter while the graphics driver warms up, just as the canvas fades in.
+      // Start on a steady picture, or after 0.9 seconds at the latest.
+      const c = calm.current;
+      c.frames = delta < 0.04 ? c.frames + 1 : 0;
+      const shown = t - c.since;
+      if (shown < 0.9 && (shown < 0.3 || c.frames < 5)) return;
+      // The signal only falls for someone looking at the hero; otherwise the city just boots.
+      const arrives = fx.arrival && window.scrollY < window.innerHeight / 2;
+      boot.startedAt = t + (arrives ? FALL_SECONDS : 0);
+      if (!arrives) boot.fall = 1;
+    }
     if (boot.skip) {
       boot.fall = 1;
       boot.value = Math.min(1, boot.value + delta * 6);
       return;
     }
-    if (boot.fall < 1) boot.fall = Math.min(1, Math.max(0, 1 - (boot.startedAt - t) / ARRIVAL.fall));
+    if (boot.fall < 1) boot.fall = Math.min(1, Math.max(0, 1 - (boot.startedAt - t) / FALL_SECONDS));
     boot.value = Math.min(1, Math.max(0, (t - boot.startedAt) / BOOT_SECONDS));
   });
   return null;
@@ -208,6 +220,7 @@ export default function Scene({ tier, isMobile, projects, onReady, onContextLost
         <CameraRig isMobile={isMobile} />
       </SignAtlas>
       <CityPicker projects={projects} />
+      <BatchShaders />
       {staged && <Precompile onDone={onCompiled} />}
       <BootClock agents={agents} still={still} onReady={onReady} />
       <ContextGuard onLost={onContextLost} />
