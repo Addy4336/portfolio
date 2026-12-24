@@ -5,7 +5,7 @@ import { useMemo } from "react";
 import { AdditiveBlending, Color, CylinderGeometry, InstancedBufferAttribute, InstancedBufferGeometry, PlaneGeometry, ShaderMaterial } from "three";
 import { boot } from "../boot";
 import { palette } from "../palette";
-import { FxMesh } from "./Glow";
+import { FxMesh, SOFT_LIGHT } from "./Glow";
 import { districtToWorld } from "./layout";
 import { OFFCLOCK_CENTRE } from "./OffClock";
 
@@ -41,6 +41,7 @@ function Haze() {
           gl_Position = projectionMatrix * view;
         }`,
       fragmentShader: /* glsl */ `
+        ${SOFT_LIGHT}
         uniform vec3 uColor;
         uniform float uUp;
         varying vec2 vAt;
@@ -48,7 +49,7 @@ function Haze() {
         void main() {
           // no edge anywhere: it fades to the sides, upwards, and into the street
           float a = smoothstep(0.0, 0.3, vAt.y) * (1.0 - smoothstep(0.3, 1.0, vAt.y)) * smoothstep(1.0, 0.35, abs(vAt.x));
-          gl_FragColor = vec4(uColor, a * 0.3 * vFade * uUp);
+          gl_FragColor = vec4(uColor, softLight(a * 0.3 * vFade * uUp));
           #include <colorspace_fragment>
         }`,
     });
@@ -106,6 +107,7 @@ function Cones() {
           gl_Position = projectionMatrix * viewMatrix * vec4(world, 1.0);
         }`,
       fragmentShader: /* glsl */ `
+        ${SOFT_LIGHT}
         uniform float uUp;
         varying float vDown;
         varying vec3 vN;
@@ -117,7 +119,7 @@ function Cones() {
           float a = pow(1.0 - vDown, 1.6) * smoothstep(0.0, 0.06, vDown) * side * side;
           gl_FragColor = vec4(vColor, 1.0);
           #include <colorspace_fragment>
-          gl_FragColor.rgb *= a * 0.2 * uUp;
+          gl_FragColor.rgb *= softLight(a * 0.2 * uUp);
         }`,
     });
     return { geometry, material };

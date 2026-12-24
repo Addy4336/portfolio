@@ -76,13 +76,23 @@ function cityLights(projects: CityProject[], portrait: boolean): Light[] {
   ];
 }
 
+/**
+ * Soft light is shaped for the eye, on the screen's own scale. With bloom the scene is drawn into a
+ * linear buffer first and converted later, which would swell every glow into a disc, so there the
+ * same shape is bent the other way. The probe tells which of the two is being drawn into.
+ */
+export const SOFT_LIGHT = /* glsl */ `
+  float softLight(float a) {
+    return linearToOutputTexel(vec4(0.2)).r > 0.3 ? a : pow(a, 2.2);
+  }`;
+
 /** What a light in a block that is still asleep keeps of its strength. */
 const ASLEEP = 0.45;
 
 /**
  * Glow around every light source: one set of soft, camera-facing quads added
  * on top of the scene. One draw call, and no post-processing. Tiers with real
- * bloom get it at a third, so the two don't add up to a haze.
+ * bloom get less of it, so the two don't add up to a haze.
  */
 export function Glow({ projects, bloom, still }: { projects: CityProject[]; bloom: boolean; still: boolean }) {
   const portrait = useThree((s) => s.size.width / s.size.height < 0.9);
@@ -121,6 +131,7 @@ export function Glow({ projects, bloom, still }: { projects: CityProject[]; bloo
           gl_Position = projectionMatrix * view;
         }`,
       fragmentShader: /* glsl */ `
+        ${SOFT_LIGHT}
         varying vec2 vAt;
         varying vec3 vColor;
         varying float vStrength;
@@ -129,14 +140,14 @@ export function Glow({ projects, bloom, still }: { projects: CityProject[]; bloo
           gl_FragColor = vec4(vColor, 1.0);
           #include <colorspace_fragment>
           // after the conversion, which would lift the faint outer part into a visible disc
-          gl_FragColor.rgb *= vStrength * a * a * a;
+          gl_FragColor.rgb *= softLight(vStrength * a * a * a);
         }`,
     });
     return { lights, geometry, material, strength };
   }, [projects, portrait]);
 
   useFrame(({ clock, camera, size }) => {
-    const up = Math.max(0, (boot.value - 0.7) / 0.3) * (bloom ? 0.35 : 1);
+    const up = Math.max(0, (boot.value - 0.7) / 0.3) * (bloom ? 0.7 : 1);
     const wide = wideShot((camera as PerspectiveCamera).position.length(), size.width / size.height < 0.9);
     lights.forEach((l, i) => {
       let s = l.strength * up;

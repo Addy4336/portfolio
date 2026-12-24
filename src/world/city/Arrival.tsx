@@ -5,6 +5,7 @@ import { useMemo, useRef } from "react";
 import { AdditiveBlending, Color, Mesh, PlaneGeometry, ShaderMaterial } from "three";
 import { boot } from "../boot";
 import { palette } from "../palette";
+import { SOFT_LIGHT } from "./Glow";
 
 const FROM = 8;
 const LENGTH = 6;
@@ -35,6 +36,7 @@ export function Arrival() {
             gl_Position = projectionMatrix * viewMatrix * vec4(world, 1.0);
           }`,
         fragmentShader: /* glsl */ `
+          ${SOFT_LIGHT}
           uniform vec3 uColor;
           uniform float uFade;
           varying vec2 vUv;
@@ -46,7 +48,7 @@ export function Arrival() {
             float head = pow(max(0.0, 1.0 - dot(h, h) / 0.2), 3.0) * 1.6;
             gl_FragColor = vec4(uColor, 1.0);
             #include <colorspace_fragment>
-            gl_FragColor.rgb *= (tail + head) * uFade;
+            gl_FragColor.rgb *= softLight((tail + head) * uFade);
           }`,
       }),
     [],

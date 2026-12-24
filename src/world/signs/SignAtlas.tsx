@@ -27,6 +27,8 @@ const SIZE = 2048;
 const MAX = 48;
 /** The page's fixed header and a little air, in pixels. */
 const HEADER = 76;
+/** Name plates are drawn at this share of their distance. */
+const PLATE_NEARER = 0.5;
 /** Drawing text is slow, so a busy frame paints only this many signs and leaves the rest for the next one. */
 const PAINTS_PER_FRAME = 2;
 /** The scene's fog (Scene.tsx), applied to signs as a fade. */
@@ -259,6 +261,8 @@ export function SignAtlas({ children }: { children: ReactNode }) {
       let opacity: number;
       if (b.kind === "plate") {
         opacity = wide;
+        // on a phone the page's text starts below this line: no names behind it
+        if (vw / vh < 0.9) opacity *= Math.min(1, Math.max(0, (y - 0.34) / 0.04));
         w = (plate / ppu) * depth;
         // a district half off the edge keeps its whole name on screen
         const edge = 1 - (plate / 2 + 12) / (vw / 2);
@@ -269,8 +273,10 @@ export function SignAtlas({ children }: { children: ReactNode }) {
           view.x += ((inside - x) * depth) / p[0];
           view.y += (Math.min(0, top - y) * depth) / p[5];
           x = inside;
-          tmp.pos.copy(view).applyMatrix4(camera.matrixWorld);
         }
+        // same place and size on screen, but in front of every building
+        w *= PLATE_NEARER;
+        tmp.pos.copy(view.multiplyScalar(PLATE_NEARER)).applyMatrix4(camera.matrixWorld);
         tmp.turn.copy(camera.quaternion);
       } else {
         opacity = readable((b.letters * w * ppu) / depth / b.spot.w);

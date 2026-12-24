@@ -88,10 +88,10 @@ const ALL = [
   { name: "flare-desktop", path: "/?tier=2", device: desktop, scroll: ["contact", 0.05], wait: 6000, eval: "window.dispatchEvent(new Event('city:flare'))", after: 1300 },
   { name: "contact-phone", path: "/?tier=1", device: phone, scroll: ["contact", 0.05], wait: 6000 },
   // Renders of the city alone (page HTML hidden), saved into public/ for the site to use:
-  // the share image and the tier-0 stills. Re-run after the city changes: SHOTS=og,still-desktop,still-phone
+  // the share image and the tier-0 stills (fx=wake turns the sleeping blocks off: stills show the whole city awake). Re-run after the city changes: SHOTS=og,still-desktop,still-phone
   { name: "og", path: "/?tier=2", device: og, scroll: null, wait: 7000, still: { file: "public/og.jpg", format: "jpeg", quality: 88, keepHtml: true } },
-  { name: "still-desktop", path: "/?tier=2", device: desktop, scroll: null, wait: 7000, still: { file: "public/stills/city-desktop.webp", format: "webp", quality: 80 } },
-  { name: "still-phone", path: "/?tier=2", device: phone, scroll: null, wait: 7000, still: { file: "public/stills/city-phone.webp", format: "webp", quality: 78 } },
+  { name: "still-desktop", path: "/?tier=2&fx=wake", device: desktop, scroll: null, wait: 7000, still: { file: "public/stills/city-desktop.webp", format: "webp", quality: 80 } },
+  { name: "still-phone", path: "/?tier=2&fx=wake", device: phone, scroll: null, wait: 7000, still: { file: "public/stills/city-phone.webp", format: "webp", quality: 78 } },
   // Performance: renders 120 frames back to back via the ?bench hook and prints the result.
   { name: "bench-t1", path: "/?tier=1&bench", device: desktop, scroll: null, wait: 6000, bench: true },
   { name: "bench-t2", path: "/?tier=2&bench", device: desktop, scroll: null, wait: 6000, bench: true },
