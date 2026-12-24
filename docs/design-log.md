@@ -44,7 +44,7 @@ screen. Everything can be reached by scrolling. Fix it with the cards in phase 2
 
 | Still flagged | Why it stays |
 |---|---|
-| Geist as the body font | Adi decides from the trial screenshots |
+| Geist as the body font | Adi chose to keep it after a trial of two others (25 December 2026) |
 | Blurred header and phone menu | Text scrolls under both, and the header's blur has no measurable cost |
 | `ArrowRight` and `Check` icons | Both do a job: "next project" and "copied" |
 | Pulsing dot in the transcript | Pulses only while words are being typed |
