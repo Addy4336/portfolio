@@ -168,7 +168,7 @@ Differences under about 0.5 ms are noise, which is why some are negative.
 | Waking blocks (`wake`) | -0.15 | +0.11 | -0.02 | yes |
 | All of the above | +0.57 | +0.82 | +0.61 | |
 | Vignette (`vignette`), separate page loads | +0.24 | +0.49 | +0.56 | yes |
-| Smooth edges, 4x MSAA | +1.27 | **+2.95** | +1.29 | **no on tier 1, over 2 ms in the studio.** Tier 3 already has it |
+| Smooth edges, 4x MSAA | +1.27 | **+2.95** | +1.29 | **no on tier 1, over 2 ms in the studio.** |
 | Sharper picture, 1.25x | +1.7 | not measured | +4.7 | **no, over 2 ms** |
 
 Smooth edges looked fine at first: 3 loads gave +0.52 ms in the studio. Six rounds, alternating builds, gave a middle of
