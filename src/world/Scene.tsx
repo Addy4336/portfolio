@@ -198,7 +198,7 @@ export default function Scene({ tier, isMobile, projects, onReady, onContextLost
       flat
       dpr={dpr}
       frameloop={compiled ? "always" : "never"}
-      gl={{ antialias: quality.antialias || (tier === 1 && fx.edges), powerPreference: "high-performance" }}
+      gl={{ antialias: quality.antialias, powerPreference: "high-performance" }}
       camera={{ position: [14, 11, 15], fov: 30, near: 0.1, far: 120 }}
       onCreated={({ gl }) => {
         // Checking each shader for errors forces a synchronous wait on the

@@ -28,7 +28,7 @@ One entry per phase: what changed, why, and what was kept on purpose. The rules 
 | Hero, Contact | Every small sign and card nobody could read from there |
 | Contact on phones | The name plates that sat behind the heading |
 | Districts | Signs of other districts once they are too small to read |
-| All | Hard, jagged edges on windows and buildings |
+| All | Hard, jagged edges on windows |
 
 ### Slop check
 
@@ -43,14 +43,15 @@ One entry per phase: what changed, why, and what was kept on purpose. The rules 
 ### Acceptance review
 
 A fresh reviewer found one regression, now fixed: tablets and phones held sideways use the phone camera but got the desktop
-sign rules, so name plates covered the "How I build" section. Also fixed: a shorter arrival, smooth edges measured again,
+sign rules, so name plates covered the "How I build" section. Also fixed: a shorter arrival, smooth edges measured again and cut,
 safer shader maths, and a small memory leak when a phone is rotated.
 
 The safety net can't tell a browser held at 30 fps by a battery saver from a slow laptop, so both lose bloom.
 
 ### Cut or left out
 
-- **Sharper picture on tier 1:** 1.7 to 4.7 ms, over the 2 ms limit. Smooth edges (4x MSAA) do more for the hero and fit.
+- **Sharper picture on tier 1:** 1.7 to 4.7 ms, over the 2 ms limit.
+- **Smooth edges (4x MSAA) on tier 1:** about 3 ms in the studio. Building outlines and thin lines keep their stair-steps there; windows are smoothed in their own shader.
 - **Bloom at half resolution:** not tested. The bloom in use ignores that setting, so it would need a different kind of blur.
 - **Tilt-shift, ambient occlusion, wet streets:** tier 3 only, and not in this run's list.
 

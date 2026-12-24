@@ -130,13 +130,17 @@ Left alone, because it's true today or needs Adi:
 Same laptop, same page size (1258 x 581), tier 1, plugged in. RobloxPlayerBeta was running throughout, before and after.
 Branch `upgrade/phase-2a`.
 
-| View | fps before | fps after | Worst frame before | Worst frame after | Draw calls before | Draw calls after |
-|---|---|---|---|---|---|---|
-| hero | 58.8 | 60.0 | 33.4 ms | 17.2 ms | 140 | 73 |
-| studio | 56.0 | 60.0 | 33.5 ms | 17.5 ms | 138 | 79 |
-| contact | 58.4 | 60.0 | 33.6 ms | 17.6 ms | 178 | 90 |
+| View | fps before | fps after, 4 runs | Average after | Draw calls before | Draw calls after |
+|---|---|---|---|---|---|
+| hero | 58.8 | 59.6, 59.4, 60, 60 | 59.8 | 140 | 73 |
+| studio | 56.0 | 57.8, 43.5, 59.4, 60 | 55.2 | 138 | 79 to 81 |
+| contact | 58.4 | 60, 59.4, 60, 59.8 | 59.8 | 178 | 90 to 91 |
 
-60 is the screen's limit, so "after" can't show more. Tier 2 now runs at 60, 45 and 60 fps (43.5, 39.3 and 41.1 in phase 0).
+"Before" is one run. 60 is the screen's limit. The studio is the tightest view: one run of four fell to 43.5 while other
+programs were busy. The phase 1 build dips the same way: in six studio runs taken in turn with the new one it had a middle
+value of 43.7 and a low of 20.9.
+
+Tier 2, measured once before the review fixes: 60, 45 and 60 fps (43.5, 39.3 and 41.1 in phase 0).
 
 ## The two open questions
 
@@ -164,11 +168,12 @@ Differences under about 0.5 ms are noise, which is why some are negative.
 | Waking blocks (`wake`) | -0.15 | +0.11 | -0.02 | yes |
 | All of the above | +0.57 | +0.82 | +0.61 | |
 | Vignette (`vignette`), separate page loads | +0.24 | +0.49 | +0.56 | yes |
-| Smooth edges, 4x MSAA (`edges`), 8 pairs of page loads | +1.27 | +0.52 | +1.29 | yes |
+| Smooth edges, 4x MSAA | +1.27 | **+2.95** | +1.29 | **no on tier 1, over 2 ms in the studio.** Tier 3 already has it |
 | Sharper picture, 1.25x | +1.7 | not measured | +4.7 | **no, over 2 ms** |
 
-A first try with 3 loads put smooth edges at +1.96 ms, too close to the limit to trust, so hero and contact were measured
-again with 8 pairs (single pairs ranged from 0.5 to 2.3 ms). The studio figure is still from 3 loads.
+Smooth edges looked fine at first: 3 loads gave +0.52 ms in the studio. Six rounds, alternating builds, gave a middle of
++2.95 ms and up to +9 ms when the laptop was busy, and a middle of 51 fps with it against 59 without. So it was cut.
+Hero and contact are from 8 pairs.
 
 The arrival (`arrival`) runs once, for 1.65 s, so it has no cost per frame afterwards. Before it, the city waits 0.25 to 0.7 s
 for steady frames, so from the first picture to the finished city takes 1.9 to 2.35 s. The first run of this script gave

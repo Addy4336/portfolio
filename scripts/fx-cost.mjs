@@ -10,7 +10,7 @@ const TIER = process.argv[3] ?? "1";
 const MODE = process.argv[4] ?? "live";
 const VIEWS = [["hero", null], ["studio", '[data-cam="district-studio"]'], ["contact", "#contact"]];
 const LIVE = ["windows", "halo", "glow", "fog", "cones", "wake"];
-const LOAD = ["vignette", "edges"];
+const LOAD = ["vignette"];
 
 const median = (list) => [...list].sort((a, b) => a - b)[Math.floor(list.length / 2)];
 const show = (n) => `${n >= 0 ? "+" : ""}${n.toFixed(2)} ms`;
