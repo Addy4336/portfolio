@@ -106,7 +106,7 @@ const emissiveBody = /* glsl */ `
     // Soft edges one pixel wide; the tiny minimum keeps them hard when the effect is off.
     vec2 aa = max(fwidth(uv) * 0.75 * uSmooth, 0.0001);
     vec2 fromCentre = abs(f - vec2(0.5, 0.55));
-    vec2 pane = smoothstep(aa, -aa, fromCentre - vec2(0.22, 0.23));
+    vec2 pane = 1.0 - smoothstep(-aa, aa, fromCentre - vec2(0.22, 0.23));
     float inWindow = pane.x * pane.y;
     // Light spilling onto the wall around the window, gone before the next one starts.
     float spill = max(0.0, 1.0 - length(max(fromCentre - vec2(0.2), 0.0)) / 0.3);

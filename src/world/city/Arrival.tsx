@@ -43,7 +43,7 @@ export function Arrival() {
           void main() {
             float x = abs(vUv.x - 0.5) * 2.0;
             // a thin tail that widens into a bright head at the bottom
-            float tail = pow(1.0 - vUv.y, 2.2) * smoothstep(0.16, 0.0, x);
+            float tail = pow(max(0.0, 1.0 - vUv.y), 2.2) * (1.0 - smoothstep(0.0, 0.16, x));
             vec2 h = vec2(x * 0.45, vUv.y * ${LENGTH.toFixed(1)} - 0.45);
             float head = pow(max(0.0, 1.0 - dot(h, h) / 0.2), 3.0) * 1.6;
             gl_FragColor = vec4(uColor, 1.0);

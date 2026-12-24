@@ -19,7 +19,7 @@ One entry per phase: what changed, why, and what was kept on purpose. The rules 
   the island's lit rim. That is what keeps it on the right side of "no glow as decoration".
 - **Four names, not twenty signs.** In whole-city shots the small signs give way to four name plates that keep one size on screen.
 - **The city wakes as you read.** Station blocks keep 15% of their window light until their section is reached. HQ and the four names start awake.
-- **The arrival.** A lime signal falls to HQ and the city boots outward from it. 1.85 seconds. Any scroll finishes it at once.
+- **The arrival.** A lime signal falls to HQ and the city boots outward from it. 1.65 seconds, after a short wait for steady frames. Any scroll finishes it at once.
 
 ### Taken away
 
@@ -39,6 +39,14 @@ One entry per phase: what changed, why, and what was kept on purpose. The rules 
 - **Reduced motion:** no canvas, a still of the awake city, and nothing moved between two screenshots a second apart in seven sections.
   With a tier forced in the address, the city is up and awake from the first frame and no signal falls. Agents and signs still move there; no visitor gets that without typing it.
 - **Text over the city:** `node scripts/check-contrast.mjs` passes on every line.
+
+### Acceptance review
+
+A fresh reviewer found one regression, now fixed: tablets and phones held sideways use the phone camera but got the desktop
+sign rules, so name plates covered the "How I build" section. Also fixed: a shorter arrival, smooth edges measured again,
+safer shader maths, and a small memory leak when a phone is rotated.
+
+The safety net can't tell a browser held at 30 fps by a battery saver from a slow laptop, so both lose bloom.
 
 ### Cut or left out
 

@@ -76,4 +76,7 @@ export const CAMERA_KEYS = {
   "work-workshop": districtShot(-4, 4, 0, "left"),
 } satisfies Record<string, CameraShot>;
 
+/** Which of the two shots the camera is using, set by CameraRig on every frame. Tablets and phones held sideways use the phone ones. */
+export const framing = { phone: false };
+
 export type CameraKeyName = keyof typeof CAMERA_KEYS;

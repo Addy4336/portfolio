@@ -3,9 +3,9 @@
  * `value` goes 0 → 1 over BOOT_SECONDS after the first rendered frame and is
  * read by every boot-aware material in useFrame.
  */
-export const BOOT_SECONDS = 1.3;
+export const BOOT_SECONDS = 1.15;
 /** The signal's fall before it. Together they stay under 2 seconds. */
-export const FALL_SECONDS = 0.55;
+export const FALL_SECONDS = 0.5;
 
 export const boot = {
   startedAt: -1,

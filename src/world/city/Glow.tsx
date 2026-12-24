@@ -1,7 +1,7 @@
 "use client";
 
 import { useFrame, useThree } from "@react-three/fiber";
-import { useMemo, useRef } from "react";
+import { useEffect, useMemo, useRef } from "react";
 import {
   AdditiveBlending,
   Color,
@@ -18,6 +18,7 @@ import { fx } from "@/lib/fx";
 import { pipelineState } from "@/lib/pipeline-state";
 import { wakeState } from "@/lib/wake-state";
 import { boot } from "../boot";
+import { framing } from "../cameraKeys";
 import { palette } from "../palette";
 import { wideShot } from "../signs/layout";
 import { ESTATE_PORTAL_LOCAL } from "./EstateLive";
@@ -145,10 +146,17 @@ export function Glow({ projects, bloom, still }: { projects: CityProject[]; bloo
     });
     return { lights, geometry, material, strength };
   }, [projects, portrait]);
+  useEffect(
+    () => () => {
+      geometry.dispose();
+      material.dispose();
+    },
+    [geometry, material],
+  );
 
-  useFrame(({ clock, camera, size }) => {
+  useFrame(({ clock, camera }) => {
     const up = Math.max(0, (boot.value - 0.7) / 0.3) * (bloom ? 0.7 : 1);
-    const wide = wideShot((camera as PerspectiveCamera).position.length(), size.width / size.height < 0.9);
+    const wide = wideShot((camera as PerspectiveCamera).position.length(), framing.phone);
     lights.forEach((l, i) => {
       let s = l.strength * up;
       if (l.block && fx.wake) s *= ASLEEP + (1 - ASLEEP) * wakeState[l.block];

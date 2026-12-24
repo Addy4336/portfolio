@@ -48,7 +48,7 @@ function Haze() {
         varying float vFade;
         void main() {
           // no edge anywhere: it fades to the sides, upwards, and into the street
-          float a = smoothstep(0.0, 0.3, vAt.y) * (1.0 - smoothstep(0.3, 1.0, vAt.y)) * smoothstep(1.0, 0.35, abs(vAt.x));
+          float a = smoothstep(0.0, 0.3, vAt.y) * (1.0 - smoothstep(0.3, 1.0, vAt.y)) * (1.0 - smoothstep(0.35, 1.0, abs(vAt.x)));
           gl_FragColor = vec4(uColor, softLight(a * 0.3 * vFade * uUp));
           #include <colorspace_fragment>
         }`,
@@ -116,7 +116,7 @@ function Cones() {
         void main() {
           // strongest under the sign, gone at the ground, and soft at the sides
           float side = abs(dot(normalize(vN.xz), normalize(vToEye.xz)));
-          float a = pow(1.0 - vDown, 1.6) * smoothstep(0.0, 0.06, vDown) * side * side;
+          float a = pow(max(0.0, 1.0 - vDown), 1.6) * smoothstep(0.0, 0.06, vDown) * side * side;
           gl_FragColor = vec4(vColor, 1.0);
           #include <colorspace_fragment>
           gl_FragColor.rgb *= softLight(a * 0.2 * uUp);

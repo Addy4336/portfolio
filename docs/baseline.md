@@ -164,10 +164,14 @@ Differences under about 0.5 ms are noise, which is why some are negative.
 | Waking blocks (`wake`) | -0.15 | +0.11 | -0.02 | yes |
 | All of the above | +0.57 | +0.82 | +0.61 | |
 | Vignette (`vignette`), separate page loads | +0.24 | +0.49 | +0.56 | yes |
-| Smooth edges, 4x MSAA (`edges`), separate page loads | +1.96 | +0.52 | +1.96 | yes, just under the limit |
+| Smooth edges, 4x MSAA (`edges`), 8 pairs of page loads | +1.27 | +0.52 | +1.29 | yes |
 | Sharper picture, 1.25x | +1.7 | not measured | +4.7 | **no, over 2 ms** |
 
-The arrival (`arrival`) runs once, for 1.85 s, so it has no cost per frame afterwards. The first run of this script gave
+A first try with 3 loads put smooth edges at +1.96 ms, too close to the limit to trust, so hero and contact were measured
+again with 8 pairs (single pairs ranged from 0.5 to 2.3 ms). The studio figure is still from 3 loads.
+
+The arrival (`arrival`) runs once, for 1.65 s, so it has no cost per frame afterwards. Before it, the city waits 0.25 to 0.7 s
+for steady frames, so from the first picture to the finished city takes 1.9 to 2.35 s. The first run of this script gave
 glow +0.92 ms in the studio and cones +0.69 ms in contact, so treat each figure as good to about half a millisecond.
 The 1.25x cost was measured by growing the page to the same number of pixels.
 

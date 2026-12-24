@@ -5,6 +5,9 @@ const SECONDS = 3;
  * Watches frame times and says `true` once the city has averaged under 40 fps
  * for 3 seconds while already at its lowest resolution, when the only thing
  * left to give up is bloom.
+ *
+ * shortcut: a browser held at 30 fps (battery saver) also loses bloom, and a city slower than
+ * 2 fps never trips; tell them apart if either shows up on a real device.
  */
 export function createSafetyNet() {
   let time = 0;

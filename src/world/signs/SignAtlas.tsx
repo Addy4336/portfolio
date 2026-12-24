@@ -21,6 +21,7 @@ import {
   Vector3,
   type WebGLRenderer,
 } from "three";
+import { framing } from "../cameraKeys";
 import { createShelves, plateWidth, readable, wideShot, type Spot } from "./layout";
 
 const SIZE = 2048;
@@ -242,7 +243,7 @@ export function SignAtlas({ children }: { children: ReactNode }) {
     const { width: vw, height: vh } = viewport;
     /** Screen pixels per world unit, one unit away. */
     const ppu = vh / 2 / Math.tan((camera.fov * Math.PI) / 360);
-    const wide = wideShot(camera.position.length(), vw / vh < 0.9);
+    const wide = wideShot(camera.position.length(), framing.phone);
     const plate = plateWidth(vw);
     const p = camera.projectionMatrix.elements;
     let n = 0;
@@ -261,8 +262,9 @@ export function SignAtlas({ children }: { children: ReactNode }) {
       let opacity: number;
       if (b.kind === "plate") {
         opacity = wide;
-        // on a phone the page's text starts below this line: no names behind it
-        if (vw / vh < 0.9) opacity *= Math.min(1, Math.max(0, (y - 0.37) / 0.02));
+        // no names behind the page's text: on a phone it starts below this line, and held sideways it is on the left
+        if (framing.phone) opacity *= Math.min(1, Math.max(0, (y - 0.37) / 0.02));
+        if (framing.phone && vw > vh && x < 0.1) opacity = 0;
         w = (plate / ppu) * depth;
         // a district half off the edge keeps its whole name on screen
         const edge = 1 - (plate / 2 + 12) / (vw / 2);

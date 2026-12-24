@@ -5,7 +5,7 @@ import { useEffect, useMemo, useRef } from "react";
 import { PerspectiveCamera, Vector3 } from "three";
 import { reach, tickWake } from "@/lib/wake-state";
 import { listenToPointer, pointerState } from "@/lib/pointer-state";
-import { CAMERA_KEYS, type CameraKey, type CameraShot } from "./cameraKeys";
+import { CAMERA_KEYS, framing, type CameraKey, type CameraShot } from "./cameraKeys";
 
 /** `hold`: fraction of the section during which its shot stays put before gliding on. */
 type Section = { key: string; shot: CameraShot; top: number; height: number; hold: number };
@@ -61,6 +61,7 @@ export function CameraRig({ isMobile }: { isMobile: boolean }) {
 
   useFrame(({ clock }, delta) => {
     const portrait = isMobile || size.width / size.height < 0.9;
+    framing.phone = portrait;
     const pick = (shot: CameraShot): CameraKey => (portrait ? shot.mobile : shot.desktop);
 
     // Which section is the middle of the viewport in, and how far through it?

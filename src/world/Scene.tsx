@@ -89,11 +89,11 @@ function BootClock({ agents, still, onReady }: { agents: number; still: boolean;
     if (boot.value >= 1) return;
     if (boot.startedAt < 0 && !boot.skip) {
       // The first frames stutter while the graphics driver warms up, just as the canvas fades in.
-      // Start on a steady picture, or after 0.9 seconds at the latest.
+      // Start on a steady picture, or after 0.7 seconds at the latest.
       const c = calm.current;
       c.frames = delta < 0.04 ? c.frames + 1 : 0;
       const shown = t - c.since;
-      if (shown < 0.9 && (shown < 0.3 || c.frames < 5)) return;
+      if (shown < 0.7 && (shown < 0.25 || c.frames < 4)) return;
       // The signal only falls for someone looking at the hero; otherwise the city just boots.
       const arrives = fx.arrival && window.scrollY < window.innerHeight / 2;
       boot.startedAt = t + (arrives ? FALL_SECONDS : 0);
