@@ -124,3 +124,58 @@ Left alone, because it's true today or needs Adi:
 - "Fly in · under construction" beside an assistant that already works (`CityPicker.tsx:32`).
 - The lab's timeline ends in 2027 and starts "as of 6 Nov 2026" (`LabLive.tsx`), so from January the present is off its end.
 - The rentals demo offers "21–24 Oct" (`EstateLive.tsx:360,362`).
+
+# Phase 2A, 25 December 2026
+
+Same laptop, same page size (1258 x 581), tier 1, plugged in. RobloxPlayerBeta was running throughout, before and after.
+Branch `upgrade/phase-2a`.
+
+| View | fps before | fps after | Worst frame before | Worst frame after | Draw calls before | Draw calls after |
+|---|---|---|---|---|---|---|
+| hero | 58.8 | 60.0 | 33.4 ms | 17.2 ms | 140 | 73 |
+| studio | 56.0 | 60.0 | 33.5 ms | 17.5 ms | 138 | 79 |
+| contact | 58.4 | 60.0 | 33.6 ms | 17.6 ms | 178 | 90 |
+
+60 is the screen's limit, so "after" can't show more. Tier 2 now runs at 60, 45 and 60 fps (43.5, 39.3 and 41.1 in phase 0).
+
+## The two open questions
+
+**Why contact measured 178 draw calls, not 176.** Nothing got worse. Blinking lights and pulse rings switch on and off, so
+contact wanders between 175 and 180 on an unchanged page.
+
+**The cost outside the scene.** The lead was the number of draw calls. That is a small part of it. With the 60 fps limit off
+and the runs interleaved, contact took 10.2 ms a frame, and **5.1 ms with one object hidden: the lab's answer card.** It
+redrew its text and sent it to the graphics chip on every frame, on screen or not. The scene bench can't see that, because it
+only draws. The other 20 textured objects cost about 1.2 ms together. The card now redraws at most 8 times a second, and only
+while it is big enough to read.
+
+## What each effect costs, tier 1
+
+`node scripts/fx-cost.mjs` flips each effect on and off on the same page, 7 rounds, and takes the middle difference.
+Differences under about 0.5 ms are noise, which is why some are negative.
+
+| Effect (`?fx=` name) | hero | studio | contact | Kept |
+|---|---|---|---|---|
+| Smooth windows (`windows`) | -0.26 | -0.33 | -0.23 | yes |
+| Window glow (`halo`) | -0.07 | -0.06 | +0.12 | yes |
+| Sign, gate and beacon glow (`glow`) | +0.37 | +0.67 | +0.12 | yes |
+| Haze between blocks (`fog`) | -0.13 | +0.21 | +0.06 | yes |
+| Light cones (`cones`) | -0.17 | -0.12 | +0.08 | yes |
+| Waking blocks (`wake`) | -0.15 | +0.11 | -0.02 | yes |
+| All of the above | +0.57 | +0.82 | +0.61 | |
+| Vignette (`vignette`), separate page loads | +0.24 | +0.49 | +0.56 | yes |
+| Smooth edges, 4x MSAA (`edges`), separate page loads | +1.96 | +0.52 | +1.96 | yes, just under the limit |
+| Sharper picture, 1.25x | +1.7 | not measured | +4.7 | **no, over 2 ms** |
+
+The arrival (`arrival`) runs once, for 1.85 s, so it has no cost per frame afterwards. The first run of this script gave
+glow +0.92 ms in the studio and cones +0.69 ms in contact, so treat each figure as good to about half a millisecond.
+The 1.25x cost was measured by growing the page to the same number of pixels.
+
+## Bundle
+
+First load 145.0 KB, unchanged. Loaded later: 309.5 KB (303.4 before).
+
+## Safety net
+
+With the processor slowed 12 times, tier 2 dropped its resolution to the lowest step, then gave up bloom. Back at full speed it stayed
+off and ran at 60 fps.

@@ -262,7 +262,7 @@ export function SignAtlas({ children }: { children: ReactNode }) {
       if (b.kind === "plate") {
         opacity = wide;
         // on a phone the page's text starts below this line: no names behind it
-        if (vw / vh < 0.9) opacity *= Math.min(1, Math.max(0, (y - 0.34) / 0.04));
+        if (vw / vh < 0.9) opacity *= Math.min(1, Math.max(0, (y - 0.37) / 0.02));
         w = (plate / ppu) * depth;
         // a district half off the edge keeps its whole name on screen
         const edge = 1 - (plate / 2 + 12) / (vw / 2);
@@ -280,7 +280,8 @@ export function SignAtlas({ children }: { children: ReactNode }) {
         tmp.turn.copy(camera.quaternion);
       } else {
         opacity = readable((b.letters * w * ppu) / depth / b.spot.w);
-        opacity *= b.kind === "name" ? 1 - wide : Math.exp(-((depth * FOG) ** 2));
+        opacity *= 1 - wide; // whole-city shots show the four names and nothing else
+        if (b.kind !== "name") opacity *= Math.exp(-((depth * FOG) ** 2));
         if (b.billboard) tmp.turn.setFromAxisAngle(up, Math.atan2(camera.position.x - tmp.pos.x, camera.position.z - tmp.pos.z));
       }
       if (opacity < 0.01 || Math.abs(x) > 1.4 || Math.abs(y) > 1.4) continue;

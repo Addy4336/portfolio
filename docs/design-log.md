@@ -2,6 +2,50 @@
 
 One entry per phase: what changed, why, and what was kept on purpose. The rules are in [DESIGN.md](../DESIGN.md).
 
+## Phase 2A: a rich city on an ordinary laptop (25 December 2026)
+
+| | Before | After |
+|---|---|---|
+| Hero, 1258x581 | [old tier 2 beside new tier 1](design/phase2a-hero-side-by-side.webp) | |
+| Desktop, 1440x900 | [phase 1 sheet](design/phase1-after-1440x900.webp) | [sheet](design/phase2a-after-1440x900.webp) |
+| Short laptop, 1258x581 | [phase 1 sheet](design/phase1-after-1258x581.webp) | [sheet](design/phase2a-after-1258x581.webp) |
+| Phones, 390x844 | [phase 1 sheet](design/phase1-after-390x844.webp) | [sheet](design/phase2a-after-390x844.webp) |
+| Small phone, 360x740 | [phase 1 sheet](design/phase1-after-360x740.webp) | [sheet](design/phase2a-after-360x740.webp) |
+| The arrival | none | [frame by frame](design/phase2a-arrival.webp) |
+
+### What changed
+
+- **Light has a source.** Every glow sits on something that would give light: a sign, a gate, a lit room, a lamp, the beacon,
+  the island's lit rim. That is what keeps it on the right side of "no glow as decoration".
+- **Four names, not twenty signs.** In whole-city shots the small signs give way to four name plates that keep one size on screen.
+- **The city wakes as you read.** Station blocks keep 15% of their window light until their section is reached. HQ and the four names start awake.
+- **The arrival.** A lime signal falls to HQ and the city boots outward from it. 1.85 seconds. Any scroll finishes it at once.
+
+### Taken away
+
+| Screen | Removed |
+|---|---|
+| Hero, Contact | Every small sign and card nobody could read from there |
+| Contact on phones | The name plates that sat behind the heading |
+| Districts | Signs of other districts once they are too small to read |
+| All | Hard, jagged edges on windows and buildings |
+
+### Slop check
+
+- **Scanner** (`avoid-ai-design`, check only): 10 findings, none P0, at most one tell in any file. The same ten as in phase 1, kept for the same reasons.
+- **Could it be someone else's site?** Not the hero, the districts, About or Contact. Experience is still the plainest screen, and is due in 2C.
+- **Motion**, against `review-animations`: the arrival is seen once a visit, explains where the city comes from, and can be interrupted.
+  The waking blocks change light only. Nothing on the page itself got new motion.
+- **Reduced motion:** no canvas, a still of the awake city, and nothing moved between two screenshots a second apart in seven sections.
+  With a tier forced in the address, the city is up and awake from the first frame and no signal falls. Agents and signs still move there; no visitor gets that without typing it.
+- **Text over the city:** `node scripts/check-contrast.mjs` passes on every line.
+
+### Cut or left out
+
+- **Sharper picture on tier 1:** 1.7 to 4.7 ms, over the 2 ms limit. Smooth edges (4x MSAA) do more for the hero and fit.
+- **Bloom at half resolution:** not tested. The bloom in use ignores that setting, so it would need a different kind of blur.
+- **Tilt-shift, ambient occlusion, wet streets:** tier 3 only, and not in this run's list.
+
 ## Phase 1: a clear path, and no template look (24 December 2026)
 
 | | Before | After |
