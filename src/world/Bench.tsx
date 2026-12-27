@@ -21,7 +21,7 @@ declare global {
     };
     __cityFx?: Fx;
     /** Where the camera is now, for checking flights. */
-    __cityCamera?: () => { position: number[]; quaternion: number[]; flying: boolean };
+    __cityCamera?: () => { position: number[]; time: number; flying: boolean };
     __cityFps?: (seconds?: number) => Promise<FrameStats>;
   }
 }
@@ -37,7 +37,7 @@ declare global {
  * `__cityFps(5)` times what the visitor actually sees, page included.
  */
 export function Bench() {
-  const { gl, scene, camera } = useThree();
+  const { gl, scene, camera, clock } = useThree();
 
   useEffect(() => {
     if (!new URLSearchParams(window.location.search).has("bench")) return;
@@ -94,7 +94,7 @@ export function Bench() {
     window.__cityFx = fx;
     window.__cityCamera = () => ({
       position: camera.position.toArray(),
-      quaternion: camera.quaternion.toArray(),
+      time: clock.elapsedTime,
       flying: flightState.active,
     });
     window.__cityFps = (seconds = 3) =>
@@ -129,7 +129,7 @@ export function Bench() {
       delete window.__cityFx;
       delete window.__cityCamera;
     };
-  }, [gl, scene, camera]);
+  }, [gl, scene, camera, clock]);
 
   return null;
 }

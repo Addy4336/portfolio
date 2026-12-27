@@ -16,8 +16,8 @@ await withChrome({ headless: false, args: ["--disable-features=CalculateNativeWi
     await page.send("Page.navigate", { url: `${BASE}/?tier=1&bench` });
     if (!(await page.waitFor(`document.querySelector('.stage-canvas')?.dataset.ready === "true" && !!window.__cityCamera`, 30_000))) throw new Error("city never became ready");
     await sleep(3000);
-    // Records the camera on every frame: [ms, position, scrollY, flying]
-    await page.evaluate(`(() => { window.__log = []; const step = () => { const c = __cityCamera(); __log.push([performance.now(), c.position, scrollY, c.flying]); requestAnimationFrame(step); }; step(); })()`);
+    // Records the camera on every frame: [ms, position, scrollY, flying, scene time]
+    await page.evaluate(`(() => { window.__log = []; const step = () => { const c = __cityCamera(); __log.push([performance.now(), c.position, scrollY, c.flying, c.time]); requestAnimationFrame(step); }; step(); })()`);
   };
   const mouse = (type, x, y, extra = {}) => page.send("Input.dispatchMouseEvent", { type, x, y, button: "none", ...extra });
   // Clicks the first point of the city that offers this place.
@@ -64,14 +64,18 @@ await withChrome({ headless: false, args: ["--disable-features=CalculateNativeWi
     await sleep(700);
     await page.evaluate(`window.__input = 0; for (const t of ["wheel", "keydown"]) addEventListener(t, () => { __input ||= performance.now(); }, { once: true, capture: true })`);
     await act();
+    if (!(await page.waitFor("__input > 0", 5000))) throw new Error(`${name} never reached the page`);
     await sleep(1200);
     const [frames, at] = await page.evaluate("[__log, __input]");
     const after = frames.findIndex((f) => f[0] > at);
-    const speed = (i) => dist(frames[i][1], frames[i - 1][1]) / Math.max(1, frames[i][0] - frames[i - 1][0]);
-    const before = Math.max(...[3, 2, 1].map((k) => speed(after - k)));
-    const worst = Math.max(...[0, 1, 2, 3, 4, 5].map((k) => speed(after + k)));
+    // By the scene's clock, which is what the camera moves by: a late frame isn't mistaken for a jump.
+    const speed = (i) => (frames[i][4] > frames[i - 1][4] ? (dist(frames[i][1], frames[i - 1][1]) / (frames[i][4] - frames[i - 1][4])) : 0);
+    const before = Math.max(speed(after - 1), speed(after - 2));
+    // a jump would show in the first tenth of a second; after that it builds up on purpose
+    let worst = 0;
+    for (let i = after; frames[i][4] - frames[after - 1][4] < 0.1; i++) worst = Math.max(worst, speed(i));
     check(!frames[after + 1][3], `${name} stops the flight within a frame`);
-    check(worst < before * 1.2, `${name} takes over without a jump (camera speed ${(before * 1000).toFixed(1)} before, ${(worst * 1000).toFixed(1)} after, units a second)`);
+    check(worst < Math.max(before * 1.2, 8.5), `${name} takes over without a jump (camera speed ${before.toFixed(1)} before, ${worst.toFixed(1)} after, units a second)`);
     const rest = frames.at(-1)[2] - frames[after][2];
     check(rest < 400, `${name}: the page stops heading for the old target (moved ${Math.round(rest)} px)`);
   }

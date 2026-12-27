@@ -52,7 +52,8 @@ export function CameraRig({ isMobile, still }: { isMobile: boolean; still: boole
   );
   const flight = useRef<{ from: CameraKey; to: CameraKey; curve: CatmullRomCurve3 } | null>(null);
   const glide = useRef<{ from: CameraKey; to: CameraKey; curve: CatmullRomCurve3 } | null>(null);
-  /** 0 just after the visitor cuts a flight short, back to 1 in under a second: scroll takes hold without a lurch. */
+  /** Units a second. After a takeover (`grip` 0, back to 1 in under a second) the camera carries on at this speed, not faster. */
+  const speed = useRef(0);
   const grip = useRef(1);
   const tmp = useMemo(
     () => ({ pos: new Vector3(), target: new Vector3(), a: new Vector3(), b: new Vector3(), right: new Vector3() }),
@@ -184,8 +185,13 @@ export function CameraRig({ isMobile, still }: { isMobile: boolean; still: boole
       bank: 0,
     });
     // down on the street the camera keeps closer to its path, or rooftops slide in front of the packet
-    grip.current = Math.min(1, grip.current + delta / 0.8);
-    const d = still || e < 1 ? 1 : 1 - Math.exp(-delta * (1 + 3 * grip.current ** 2) * (1 + 1.5 * riding));
+    let d = still || e < 1 ? 1 : 1 - Math.exp(-delta * 4 * (1 + 1.5 * riding));
+    const step = c.pos.distanceTo(tmp.pos);
+    if (grip.current < 1) {
+      grip.current = Math.min(1, grip.current + delta / 0.8);
+      const limit = Math.max(speed.current, 8) * (1 + 2 * grip.current ** 2);
+      if (step > 0) d = Math.min(d, (limit * delta) / step);
+    } else if (delta > 0) speed.current = (step * d) / delta;
     c.pos.lerp(tmp.pos, d);
     c.target.lerp(tmp.target, d);
     c.fov += (fov - c.fov) * d;
