@@ -21,8 +21,8 @@ const cases = [
   {
     name: "context-lost",
     ready: true,
-    // The hover label lives in the page, so it has to go too.
-    act: `document.getElementById("city-hover").style.opacity = "1"; document.querySelector('.stage-canvas canvas').getContext('webgl2').getExtension('WEBGL_lose_context').loseContext()`,
+    // The custom cursor hides the system one, so it has to go with the city.
+    act: `document.documentElement.toggleAttribute("data-target-cursor", true); document.querySelector('.stage-canvas canvas').getContext('webgl2').getExtension('WEBGL_lose_context').loseContext()`,
     tier: "0",
   },
   {
@@ -53,13 +53,13 @@ async function check(page, c) {
     canvas: !!document.querySelector(".stage-canvas canvas"),
     still: getComputedStyle(document.querySelector(".stage-backdrop") ?? document.body).backgroundImage.includes("/stills/"),
     status: document.querySelector("#main dl dd, dl dd")?.innerText ?? null,
-    label: document.getElementById("city-hover")?.style.opacity || "0",
+    cursor: !!document.querySelector(".target-cursor") || document.documentElement.hasAttribute("data-target-cursor"),
     page: document.body.innerText.slice(0, 90).replace(/\\s+/g, " "),
   })`);
   const { data } = await page.send("Page.captureScreenshot", { format: "png" });
   writeFileSync(`${OUT}/${c.name}.png`, Buffer.from(data, "base64"));
   const fallback = c.tier === "0";
-  return { ok: s.tier === c.tier && s.sections === 4 && s.canvas === !fallback && s.still === fallback && (s.status === "static view") === fallback && s.label === "0", ...s };
+  return { ok: s.tier === c.tier && s.sections === 4 && s.canvas === !fallback && s.still === fallback && (s.status === "static view") === fallback && s.cursor === !fallback, ...s };
 }
 
 // The 3D cases share one browser and take turns: several at once starve a laptop and

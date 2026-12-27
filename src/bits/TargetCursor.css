@@ -1,0 +1,59 @@
+/* Adapted from React Bits (see LICENSE-react-bits.md). */
+.target-cursor {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  overflow: hidden;
+  pointer-events: none;
+  opacity: 0;
+  --target-cursor-color: var(--paper);
+}
+.target-cursor[data-locked] {
+  --target-cursor-color: var(--signal);
+}
+.target-cursor > * {
+  position: absolute;
+  top: 0;
+  left: 0;
+  will-change: transform;
+}
+.target-cursor__corner {
+  width: 12px;
+  height: 12px;
+  border: solid var(--target-cursor-color);
+  border-width: 2px 0 0 2px;
+  transform-origin: 0 0;
+  transition: border-color 120ms ease;
+}
+/* The dark ring keeps the dot visible on the lime buttons and on white signs. */
+.target-cursor__dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--paper);
+  box-shadow: 0 0 0 1.5px var(--void);
+}
+.target-cursor__label {
+  white-space: nowrap;
+  padding: 0.375rem 0.625rem;
+  background: rgb(7 8 12 / 0.92);
+  color: var(--paper);
+  font-size: 13px;
+  line-height: 1.35;
+  opacity: 0;
+}
+.target-cursor__label b {
+  display: block;
+  font-family: var(--font-unbounded), sans-serif;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+/* The system pointer goes only while ours is on screen; things you type in or scrub keep their own. */
+html[data-target-cursor],
+html[data-target-cursor] * {
+  cursor: none !important;
+}
+html[data-target-cursor] :is(input, textarea, select, video) {
+  cursor: auto !important;
+}

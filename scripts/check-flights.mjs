@@ -25,7 +25,7 @@ await withChrome({ headless: false, args: ["--disable-features=CalculateNativeWi
     for (let y = 90; y < 560; y += 14) for (let x = 1240; x > 620; x -= 20) {
       await mouse("mouseMoved", x, y);
       await sleep(18);
-      if ((await page.evaluate(`document.documentElement.dataset.cityHover !== undefined ? document.querySelector("#city-hover [data-t]").textContent : ""`)) !== title) continue;
+      if ((await page.evaluate(`document.documentElement.dataset.cityHover !== undefined ? document.querySelector(".target-cursor__label b").textContent : ""`)) !== title) continue;
       return [x, y];
     }
     throw new Error(`nothing in the city offers "${title}"`);

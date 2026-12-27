@@ -13,6 +13,7 @@ import {
 import { fx } from "@/lib/fx";
 import { BLOCK_IDS, wakeState } from "@/lib/wake-state";
 import { boot } from "../boot";
+import { LAMP, lamp } from "../lamp";
 import { palette } from "../palette";
 import type { Building } from "./layout";
 
@@ -35,6 +36,7 @@ const vertexHead = /* glsl */ `
   varying vec3 vObjNormal;
   varying float vSeed;
   varying float vGrow;
+  varying vec3 vWorld;
 `;
 
 const vertexBody = /* glsl */ `
@@ -54,6 +56,7 @@ const vertexBody = /* glsl */ `
   g = 1.0 + (c + 1.0) * pow(g - 1.0, 3.0) + c * pow(g - 1.0, 2.0);
   transformed.y *= max(g, 0.001);
   vGrow = clamp(g, 0.0, 1.0);
+  vWorld = (modelMatrix * instanceMatrix * vec4(transformed, 1.0)).xyz;
 `;
 
 const fragmentHead = /* glsl */ `
@@ -71,6 +74,8 @@ const fragmentHead = /* glsl */ `
   varying vec3 vObjNormal;
   varying float vSeed;
   varying float vGrow;
+  varying vec3 vWorld;
+  ${LAMP}
 
   // how bright the windows of a block that is still asleep are
   const float DORMANT = 0.15;
@@ -118,12 +123,14 @@ const emissiveBody = /* glsl */ `
     float h = hash13(vec3(cell, vSeed * 97.0 + face));
     // A few windows switch on and off over time, so the city feels inhabited.
     float slowFlip = hash13(vec3(cell, floor(uTime * 0.12 + vSeed * 40.0)));
-    float lit = step(0.58, h) * step(0.08, slowFlip);
+    // Near the visitor's light the block wakes up and more people switch theirs on.
+    float near = lampAt(vWorld);
+    float lit = max(step(0.58, h) * step(0.08, slowFlip), step(1.0 - near * 0.9, fract(h * 13.7)));
     vec3 windowColor = h > 0.975 ? uSignal : (h > 0.9 ? uViolet : uWarm);
     // Each room has its own brightness, and light pools towards the ceiling.
     float brightness = 0.45 + 0.55 * fract(h * 7.31);
     float pool = mix(0.6, 1.0, smoothstep(0.32, 0.78, f.y));
-    totalEmissiveRadiance += windowColor * (inWindow * pool + halo) * hasWindow * lit * brightness * vGrow * uWindows * mix(DORMANT, 1.0, vWake);
+    totalEmissiveRadiance += windowColor * (inWindow * pool + halo) * hasWindow * lit * brightness * vGrow * uWindows * mix(DORMANT, 1.0, max(vWake, near)) * (1.0 + near * 0.5);
   }
 `;
 
@@ -167,7 +174,7 @@ export function Buildings({ buildings }: { buildings: Building[] }) {
     // White base: the per-instance colour set below is the real building tone.
     const m = new MeshLambertMaterial({ color: "#ffffff" });
     m.onBeforeCompile = (shader) => {
-      Object.assign(shader.uniforms, uniforms);
+      Object.assign(shader.uniforms, uniforms, lamp);
       shader.vertexShader = shader.vertexShader
         .replace("#include <common>", vertexHead)
         .replace("#include <begin_vertex>", vertexBody);

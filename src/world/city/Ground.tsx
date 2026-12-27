@@ -5,6 +5,7 @@ import { useMemo } from "react";
 import { AdditiveBlending, Color, MeshBasicMaterial, ShaderMaterial } from "three";
 import { fx } from "@/lib/fx";
 import { boot } from "../boot";
+import { LAMP, lamp } from "../lamp";
 import { palette } from "../palette";
 import { StaticBatch } from "../StaticBatch";
 import { ISLAND_HALF, STREETS } from "./layout";
@@ -29,7 +30,7 @@ function useGroundMaterial() {
   const material = useMemo(() => {
     const m = new MeshBasicMaterial({ color: "#ffffff" });
     m.onBeforeCompile = (shader) => {
-      Object.assign(shader.uniforms, uniforms);
+      Object.assign(shader.uniforms, uniforms, lamp);
       shader.vertexShader = shader.vertexShader
         .replace("#include <common>", "#include <common>\nvarying vec2 vWorldXZ;")
         .replace(
@@ -48,6 +49,7 @@ function useGroundMaterial() {
           uniform vec3 uSignal;
           uniform vec3 uViolet;
           varying vec2 vWorldXZ;
+          ${LAMP}
           const float STREETS[4] = float[4](${streetList});
           float lineAA(float d, float w) {
             float aa = fwidth(d);
@@ -79,6 +81,8 @@ function useGroundMaterial() {
           float toRim = ${ISLAND_HALF.toFixed(1)} - max(abs(p.x), abs(p.y));
           vec3 light = uSignal * exp(-toRim * 2.4) * 0.09 + uViolet * exp(-dot(p, p) * 0.16) * 0.22;
           col += light * uGlow * uBoot;
+          // the visitor's light, strongest on the street
+          col += uSignal * lampAt(vec3(p.x, 0.0, p.y)) * mix(0.09, 0.22, street);
           // boot pulse: a lime ring sweeping out from the HQ
           float dist = length(p);
           float ring = exp(-pow((dist - uBoot * 12.0) * 2.2, 2.0));

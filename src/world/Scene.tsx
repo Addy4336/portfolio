@@ -8,6 +8,7 @@ import { fx } from "@/lib/fx";
 import { createSafetyNet } from "@/lib/safety-net";
 import { wakeAll } from "@/lib/wake-state";
 import "./vignette";
+import TargetCursor from "../bits/TargetCursor";
 import { Bench } from "./Bench";
 import { boot, BOOT_SECONDS, FALL_SECONDS, CITY_READY_EVENT, tellPage, type CityReadyDetail } from "./boot";
 import { CameraRig } from "./CameraRig";
@@ -194,6 +195,8 @@ export default function Scene({ tier, isMobile, projects, onReady, onContextLost
   const agents = isMobile ? Math.round(quality.agents * 0.6) : quality.agents;
 
   return (
+    <>
+    {fx.cursor && !still && <TargetCursor />}
     <Canvas
       flat
       dpr={dpr}
@@ -232,5 +235,6 @@ export default function Scene({ tier, isMobile, projects, onReady, onContextLost
         </Suspense>
       )}
     </Canvas>
+    </>
   );
 }

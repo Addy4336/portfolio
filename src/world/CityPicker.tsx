@@ -5,6 +5,7 @@ import { useEffect, useMemo, useRef } from "react";
 import { Box3, Mesh, MeshBasicMaterial, Raycaster, RingGeometry, Vector2, Vector3 } from "three";
 import { DISTRICT_NAMES, pickableDistricts, type CityProject, type DistrictId } from "@/lib/districts";
 import { hoverState, type CityTarget } from "@/lib/hover-state";
+import { fx } from "@/lib/fx";
 import { isCityTarget, listenToPointer, pointerState } from "@/lib/pointer-state";
 import { BOOKING_EVENT, VILLA_TOGGLE_EVENT } from "@/lib/estate-state";
 import { LAB_ASOF_EVENT } from "@/lib/lab-state";
@@ -17,7 +18,9 @@ import { bookingLocal, ESTATE_PORTAL_LOCAL, VILLA_LOCAL } from "./city/EstateLiv
 import { LAB_RAIL_LOCAL, labCardLocal, labPortalLocal } from "./city/LabLive";
 import { blockCentre, districtToWorld } from "./city/layout";
 import { ALEX_LOCAL, studioToWorld } from "./city/StudioExtras";
+import { boot } from "./boot";
 import { flyTo } from "./flight";
+import { lamp } from "./lamp";
 import { palette } from "./palette";
 import { hiddenCards } from "./signs/SignAtlas";
 
@@ -191,16 +194,15 @@ function buildTargets(projects: CityProject[], portrait: boolean): Target[] {
  * Hover and click on the city. The canvas sits behind the page, so picking is
  * a ray through the cursor tested against a handful of boxes (one per
  * district, the HQ tower, the stations, Adi). Hovering lights the target's
- * footprint and shows a label; clicking flies there, page and camera together. Works for taps too, wherever the tap lands on bare background.
+ * footprint, and the custom cursor closes around it and names it; clicking flies there, page and camera together. Works for taps too, wherever the tap lands on bare background.
  */
 export function CityPicker({ projects }: { projects: CityProject[] }) {
   const camera = useThree((s) => s.camera);
   const portrait = useThree((s) => s.size.width / s.size.height < 0.9);
   const targets = useMemo(() => buildTargets(projects, portrait), [projects, portrait]);
   const ray = useMemo(() => new Raycaster(), []);
-  const tmp = useMemo(() => ({ ndc: new Vector2(), hit: new Vector3() }), []);
+  const tmp = useMemo(() => ({ ndc: new Vector2(), hit: new Vector3(), corner: new Vector3() }), []);
   const ring = useRef<Mesh>(null);
-  const label = useRef<HTMLElement | null>(null);
   const glow = useRef({ x: 0, y: 0.06, z: 0, scale: 1, opacity: 0, id: "" });
 
   const ringGeo = useMemo(() => {
@@ -237,6 +239,24 @@ export function CityPicker({ projects }: { projects: CityProject[] }) {
     }
     return best;
   };
+  /** Where a box is on screen, kept inside the window. */
+  const outline = (b: Box3) => {
+    let [x0, y0, x1, y1] = [1, 1, -1, -1];
+    for (let i = 0; i < 8; i++) {
+      const c = tmp.corner.set(i & 1 ? b.max.x : b.min.x, i & 2 ? b.max.y : b.min.y, i & 4 ? b.max.z : b.min.z).project(camera);
+      if (c.z > 1) continue; // behind the camera
+      x0 = Math.min(x0, c.x);
+      x1 = Math.max(x1, c.x);
+      y0 = Math.min(y0, -c.y);
+      y1 = Math.max(y1, -c.y);
+    }
+    const px = (v: number, size: number) => Math.min(size - 16, Math.max(16, ((v + 1) / 2) * size));
+    const r = hoverState.rect;
+    r.left = px(x0, window.innerWidth);
+    r.top = px(y0, window.innerHeight);
+    r.width = px(x1, window.innerWidth) - r.left;
+    r.height = px(y1, window.innerHeight) - r.top;
+  };
   // the click listener is attached once, but must always use the latest pick
   const pickRef = useRef(pick);
   useEffect(() => {
@@ -245,7 +265,6 @@ export function CityPicker({ projects }: { projects: CityProject[] }) {
 
   useEffect(() => {
     listenToPointer();
-    label.current = document.getElementById("city-hover");
     const onClick = (e: MouseEvent) => {
       if (!isCityTarget(e.target)) return;
       const hit = pickRef.current(
@@ -266,8 +285,6 @@ export function CityPicker({ projects }: { projects: CityProject[] }) {
       window.removeEventListener("click", onClick);
       hoverState.target = null;
       delete document.documentElement.dataset.cityHover;
-      // the label lives in the page, so it would outlast a city that died mid-hover
-      if (label.current) label.current.style.opacity = "0";
     };
   }, []);
 
@@ -283,19 +300,16 @@ export function CityPicker({ projects }: { projects: CityProject[] }) {
       hoverState.target = hit;
       if (hit) document.documentElement.dataset.cityHover = "";
       else delete document.documentElement.dataset.cityHover;
-      const el = label.current;
-      if (el) {
-        if (hit) {
-          (el.querySelector("[data-t]") as HTMLElement).textContent = hit.title;
-          (el.querySelector("[data-h]") as HTMLElement).textContent = hit.hint;
-        }
-        el.style.opacity = hit ? "1" : "0";
-      }
+      hoverState.wake?.();
     }
-    if (hit && label.current) {
-      const x = Math.min(((pointerState.x + 1) / 2) * window.innerWidth + 18, window.innerWidth - 230);
-      const y = Math.min(((pointerState.y + 1) / 2) * window.innerHeight + 20, window.innerHeight - 70);
-      label.current.style.transform = `translate(${x}px, ${y}px)`;
+    if (hit) outline(hit.box);
+
+    // the visitor's light: on over the city, off over the page's own text
+    const lit = pointerState.fine && pointerState.overCity && fx.lamp ? boot.value : 0;
+    lamp.uLamp.value += (lit - lamp.uLamp.value) * (1 - Math.exp(-delta * 8));
+    if (lit) {
+      tmp.corner.set(pointerState.x, -pointerState.y, 0.5).unproject(camera).sub(camera.position).normalize();
+      lamp.uLampDir.value.copy(tmp.corner);
     }
 
     // the footprint ring eases to the hovered target and fades in
