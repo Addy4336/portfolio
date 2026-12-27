@@ -24,7 +24,7 @@ export function Packet() {
   const lift = useRef(0);
   const spin = useRef(0);
 
-  useFrame(({ clock }, delta) => {
+  useFrame(({ clock, camera }, delta) => {
     const presence = pipelineState.presence;
     const { leg, dwelling } = packetAt(pipelineState.progress, tmp);
     let [x, z] = tmp;
@@ -40,9 +40,11 @@ export function Packet() {
     }
     const y = 0.32 + lift.current * 0.85 + Math.sin(clock.elapsedTime * 5) * 0.02;
 
+    // sized for the map view, so it shrinks when the camera comes down beside it
+    const near = Math.min(1, Math.max(0.4, Math.hypot(camera.position.x - x, camera.position.y - y, camera.position.z - z) / 9));
     if (orb.current) {
       orb.current.position.set(x, y, z);
-      orb.current.scale.setScalar(0.14 * presence);
+      orb.current.scale.setScalar(0.14 * near * presence);
     }
     // Trail: shift history, newest first.
     const last = history.pop()!;
@@ -55,7 +57,7 @@ export function Packet() {
     for (let i = 0; i < TRAIL; i++) {
       const [hx, hy, hz] = history[i];
       dummy.position.set(hx, hy, hz);
-      dummy.scale.setScalar(0.11 * (1 - i / TRAIL) * presence);
+      dummy.scale.setScalar(0.11 * (1 - i / TRAIL) * near * presence);
       dummy.updateMatrix();
       t.setMatrixAt(i, dummy.matrix);
     }

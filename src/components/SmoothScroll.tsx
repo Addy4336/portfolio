@@ -2,24 +2,20 @@
 
 import { useEffect } from "react";
 import type Lenis from "lenis";
-import { scrollState } from "@/lib/scroll-state";
+import { scrollState } from "../lib/scroll-state";
 
 let lenis: Lenis | null = null;
 
 /**
  * Scrolls to an element or y offset, smoothly when Lenis is running.
- * `duration` (seconds) makes a slow, linear glide, e.g. to "play" a section.
+ * `duration` (seconds) makes a timed glide; `lock` ignores the wheel until it is done.
  */
 export function scrollToTarget(
   target: string | number | HTMLElement,
-  options: { duration?: number; linear?: boolean } = {},
+  options: { duration?: number; easing?: (t: number) => number; lock?: boolean } = {},
 ) {
   if (lenis) {
-    lenis.scrollTo(target, {
-      duration: options.duration,
-      easing: options.linear ? (t: number) => t : undefined,
-      lock: options.duration !== undefined,
-    });
+    lenis.scrollTo(target, options);
     return;
   }
   if (typeof target === "number") {
@@ -28,6 +24,11 @@ export function scrollToTarget(
   }
   const el = typeof target === "string" ? document.querySelector(target) : target;
   el?.scrollIntoView();
+}
+
+/** Drops a timed glide where it is, so the visitor's own scrolling isn't fought. */
+export function stopScroll() {
+  lenis?.scrollTo(window.scrollY, { immediate: true });
 }
 
 /**

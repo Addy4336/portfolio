@@ -4,7 +4,7 @@
  * everything off. With `?bench` the live switches are at `window.__cityFx`
  * (`vignette` and `arrival` are read once, so they need a reload).
  */
-export const FX = ["windows", "halo", "glow", "fog", "cones", "vignette", "wake", "arrival"] as const;
+export const FX = ["windows", "halo", "glow", "fog", "cones", "vignette", "wake", "arrival", "flight", "ride"] as const;
 export type Fx = Record<(typeof FX)[number], boolean>;
 
 export function parseFx(search: string): Fx {

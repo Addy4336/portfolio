@@ -5,6 +5,7 @@ import type { EffectComposer } from "postprocessing";
 import { createRef, useEffect } from "react";
 import { fx, type Fx } from "@/lib/fx";
 import { frameStats, type FrameStats } from "@/lib/frame-stats";
+import { flightState } from "./flight";
 
 /** Filled by Effects.tsx on tiers that have post-processing. */
 export const composerRef = createRef<EffectComposer>();
@@ -19,6 +20,8 @@ declare global {
       parts: Record<string, number>;
     };
     __cityFx?: Fx;
+    /** Where the camera is now, for checking flights. */
+    __cityCamera?: () => { position: number[]; quaternion: number[]; flying: boolean };
     __cityFps?: (seconds?: number) => Promise<FrameStats>;
   }
 }
@@ -89,6 +92,11 @@ export function Bench() {
       };
     };
     window.__cityFx = fx;
+    window.__cityCamera = () => ({
+      position: camera.position.toArray(),
+      quaternion: camera.quaternion.toArray(),
+      flying: flightState.active,
+    });
     window.__cityFps = (seconds = 3) =>
       new Promise((resolve, reject) => {
         if (document.hidden) return reject(new Error("The tab is hidden, so the browser isn't drawing real frames."));
@@ -119,6 +127,7 @@ export function Bench() {
       delete window.__cityBench;
       delete window.__cityFps;
       delete window.__cityFx;
+      delete window.__cityCamera;
     };
   }, [gl, scene, camera]);
 

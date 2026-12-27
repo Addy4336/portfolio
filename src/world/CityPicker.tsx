@@ -3,7 +3,6 @@
 import { useFrame, useThree } from "@react-three/fiber";
 import { useEffect, useMemo, useRef } from "react";
 import { Box3, Mesh, MeshBasicMaterial, Raycaster, RingGeometry, Vector2, Vector3 } from "three";
-import { scrollToTarget } from "@/components/SmoothScroll";
 import { DISTRICT_NAMES, pickableDistricts, type CityProject, type DistrictId } from "@/lib/districts";
 import { hoverState, type CityTarget } from "@/lib/hover-state";
 import { isCityTarget, listenToPointer, pointerState } from "@/lib/pointer-state";
@@ -18,6 +17,7 @@ import { bookingLocal, ESTATE_PORTAL_LOCAL, VILLA_LOCAL } from "./city/EstateLiv
 import { LAB_RAIL_LOCAL, labCardLocal, labPortalLocal } from "./city/LabLive";
 import { blockCentre, districtToWorld } from "./city/layout";
 import { ALEX_LOCAL, studioToWorld } from "./city/StudioExtras";
+import { flyTo } from "./flight";
 import { palette } from "./palette";
 import { hiddenCards } from "./signs/SignAtlas";
 
@@ -49,7 +49,7 @@ function buildTargets(projects: CityProject[], portrait: boolean): Target[] {
           : first
             ? (DISTRICT_HINT[first.status] ?? "Fly in")
             : DISTRICT_NAMES[id],
-      scrollTo: `#district-${id}`,
+      flyTo: `district-${id}`,
       box: box(x, 1.1, z, 1.6, 1.3, 1.6),
       half: 1.6,
     });
@@ -144,7 +144,7 @@ function buildTargets(projects: CityProject[], portrait: boolean): Target[] {
     id: "hq",
     title: "HQ",
     hint: "About Adi",
-    scrollTo: "#about",
+    flyTo: "about",
     box: box(0, 3, 0, 1.1, 3, 1.1),
     half: 1.1,
   });
@@ -158,7 +158,7 @@ function buildTargets(projects: CityProject[], portrait: boolean): Target[] {
       id: `station-${bx}-${bz}`,
       title: "Transit station",
       hint: "How I build",
-      scrollTo: "#pipeline",
+      flyTo: "pipeline",
       box: box(bx, 0.8, bz, 1.2, 0.9, 1.2),
       half: 1.2,
     });
@@ -179,7 +179,7 @@ function buildTargets(projects: CityProject[], portrait: boolean): Target[] {
       id: "offclock",
       title: "Off the clock",
       hint: "Visit the park",
-      scrollTo: "#off-the-clock",
+      flyTo: "offclock",
       box: box(ox, 0.8, oz, 1.5, 0.8, 1.5),
       half: 1.5,
     });
@@ -187,20 +187,11 @@ function buildTargets(projects: CityProject[], portrait: boolean): Target[] {
   return out;
 }
 
-function flyTo(selector: string) {
-  const el = document.querySelector<HTMLElement>(selector);
-  if (!el) return;
-  // a little way into the section, so its own camera shot is the one held
-  const top = el.getBoundingClientRect().top + window.scrollY;
-  scrollToTarget(Math.round(top + Math.min(el.offsetHeight * 0.08, 160)));
-}
-
 /**
  * Hover and click on the city. The canvas sits behind the page, so picking is
  * a ray through the cursor tested against a handful of boxes (one per
  * district, the HQ tower, the stations, Adi). Hovering lights the target's
- * footprint and shows a label; clicking scrolls the page there and the camera
- * follows. Works for taps too, wherever the tap lands on bare background.
+ * footprint and shows a label; clicking flies there, page and camera together. Works for taps too, wherever the tap lands on bare background.
  */
 export function CityPicker({ projects }: { projects: CityProject[] }) {
   const camera = useThree((s) => s.camera);
@@ -268,7 +259,7 @@ export function CityPicker({ projects }: { projects: CityProject[] }) {
       else if (hit.action === "book") window.dispatchEvent(new Event(BOOKING_EVENT));
       else if (hit.action === "asof") window.dispatchEvent(new Event(LAB_ASOF_EVENT));
       else if (hit.action === "wave") window.dispatchEvent(new Event(WAVE_EVENT));
-      else if (hit.scrollTo) flyTo(hit.scrollTo);
+      else if (hit.flyTo) flyTo(hit.flyTo);
     };
     window.addEventListener("click", onClick);
     return () => {
@@ -286,7 +277,7 @@ export function CityPicker({ projects }: { projects: CityProject[] }) {
     if (pointerState.fine && pointerState.active && pointerState.overCity && !document.hidden) {
       hit = pick(pointerState.x, pointerState.y);
       // only offer a fly-to when the page actually has that section
-      if (hit?.scrollTo && !document.querySelector(hit.scrollTo)) hit = null;
+      if (hit?.flyTo && !document.querySelector(`[data-cam="${hit.flyTo}"]`)) hit = null;
     }
     if (hit?.id !== hoverState.target?.id) {
       hoverState.target = hit;

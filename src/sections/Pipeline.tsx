@@ -71,7 +71,7 @@ export function Pipeline({ stages, toolbox }: Props) {
       // Jump to the start of the trip first, then ride it.
       window.scrollTo({ top: start });
     }
-    requestAnimationFrame(() => scrollToTarget(offsetFor(1), { duration: 9, linear: true }));
+    requestAnimationFrame(() => scrollToTarget(offsetFor(1), { duration: 9, easing: (t) => t, lock: true }));
   };
 
   const current = stages[Math.max(0, active)];

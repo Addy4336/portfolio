@@ -51,12 +51,17 @@ export function pointOnLeg(leg: number, t: number, out: P = [0, 0]): P {
 
 /**
  * Converts overall progress (0…4) into a position: each leg spends its first
- * 70% travelling and the rest dwelling at the station ("processing").
+ * 70% travelling and the rest dwelling at the station ("processing"). The act
+ * leg works at the Hands halfway along, then carries the result back.
  */
 export function packetAt(progress: number, out: P = [0, 0]) {
   const p = Math.min(3.9999, Math.max(0, progress));
   const leg = Math.floor(p);
   const local = p - leg;
+  if (leg === 2) {
+    pointOnLeg(leg, local < 0.7 ? Math.min(0.5, local / 0.9) : 0.5 + (local - 0.7) / 0.6, out);
+    return { leg, dwelling: local > 0.45 && local < 0.7 };
+  }
   pointOnLeg(leg, Math.min(1, local / 0.7), out);
   return { leg, dwelling: local > 0.7 };
 }

@@ -2,10 +2,14 @@
 
 import { useFrame, useThree } from "@react-three/fiber";
 import { useEffect, useMemo, useRef } from "react";
-import { PerspectiveCamera, Vector3 } from "three";
+import { type CatmullRomCurve3, MathUtils, PerspectiveCamera, Vector3 } from "three";
+import { stopScroll } from "@/components/SmoothScroll";
+import { fx } from "@/lib/fx";
+import { pipelineState } from "@/lib/pipeline-state";
 import { reach, tickWake } from "@/lib/wake-state";
 import { listenToPointer, pointerState } from "@/lib/pointer-state";
 import { CAMERA_KEYS, framing, type CameraKey, type CameraShot } from "./cameraKeys";
+import { FLIGHT_SECONDS, flightCurve, flightEase, flightState, rideAt, rideWeight, turnBetween } from "./flight";
 
 /** `hold`: fraction of the section during which its shot stays put before gliding on. */
 type Section = { key: string; shot: CameraShot; top: number; height: number; hold: number };
@@ -31,14 +35,25 @@ function measureSections(): Section[] {
     .sort((a, b) => a.top - b.top);
 }
 
-export function CameraRig({ isMobile }: { isMobile: boolean }) {
+/** Shots far enough apart that a straight line between them would cut through the city. */
+const isPlace = (key: string) => key.startsWith("district-") || key === "offclock";
+
+const MAX_BANK = MathUtils.degToRad(3);
+const FLIGHT_WIDEN = 6;
+
+/** `still`: reduced motion with a forced tier. The camera cuts between shots instead of moving. */
+export function CameraRig({ isMobile, still }: { isMobile: boolean; still: boolean }) {
   const camera = useThree((s) => s.camera) as PerspectiveCamera;
   const size = useThree((s) => s.size);
   const sections = useRef<Section[]>([]);
   const pointer = useRef({ sx: 0, sy: 0 });
-  const current = useRef<{ pos: Vector3; target: Vector3; fov: number; fx: number; fy: number } | null>(
+  const current = useRef<{ pos: Vector3; target: Vector3; fov: number; fx: number; fy: number; bank: number } | null>(
     null,
   );
+  const flight = useRef<{ from: CameraKey; to: CameraKey; curve: CatmullRomCurve3 } | null>(null);
+  const glide = useRef<{ from: CameraKey; to: CameraKey; curve: CatmullRomCurve3 } | null>(null);
+  /** 0 just after the visitor cuts a flight short, back to 1 in under a second: scroll takes hold without a lurch. */
+  const grip = useRef(1);
   const tmp = useMemo(
     () => ({ pos: new Vector3(), target: new Vector3(), a: new Vector3(), b: new Vector3(), right: new Vector3() }),
     [],
@@ -53,7 +68,18 @@ export function CameraRig({ isMobile }: { isMobile: boolean }) {
     // periodically: a new page can have the same height as the old one.
     const timer = window.setInterval(refresh, 800);
     listenToPointer();
+    // Any input hands a flight back to the scroll, from wherever it has got to.
+    const inputs = ["wheel", "pointerdown", "keydown"] as const;
+    const takeOver = () => {
+      if (!flightState.active) return;
+      flightState.active = false;
+      grip.current = 0;
+      stopScroll();
+    };
+    for (const name of inputs) window.addEventListener(name, takeOver, { capture: true, passive: true });
     return () => {
+      for (const name of inputs) window.removeEventListener(name, takeOver, { capture: true });
+      flightState.active = false;
       ro.disconnect();
       window.clearInterval(timer);
     };
@@ -70,29 +96,69 @@ export function CameraRig({ isMobile }: { isMobile: boolean }) {
     let from: CameraKey = pick(CAMERA_KEYS.hero);
     let to = from;
     let blend = 0;
+    let around: CatmullRomCurve3 | null = null;
+    let riding = 0;
     if (list.length) {
       let i = list.findIndex((s, k) => mid < s.top + s.height || k === list.length - 1);
       if (i < 0) i = list.length - 1;
       const s = list[i];
-      reach(s.key);
+      // a flight passes over sections without waking them: a district lights up when you arrive
+      if (!flightState.active) reach(s.key);
       from = pick(s.shot);
       const next = list[i + 1];
       if (next) {
         to = pick(next.shot);
         // hold the shot for the first part of the section, then glide to the next
         blend = smoothstep(s.hold, 1, (mid - s.top) / s.height);
+        if (still) blend = Math.round(blend);
+        if (isPlace(s.key) && isPlace(next.key) && fx.flight) {
+          if (glide.current?.from !== from || glide.current.to !== to) glide.current = { from, to, curve: flightCurve(from, to) };
+          around = glide.current.curve;
+        }
       } else {
         to = from;
+      }
+      if (s.key === "pipeline" && !portrait && !still && fx.ride) {
+        from = rideAt(pipelineState.progress, from);
+        riding = rideWeight(pipelineState.progress);
       }
     }
 
     tickWake(delta);
 
-    tmp.pos.fromArray(from.position).lerp(tmp.a.fromArray(to.position), blend);
+    if (around) around.getPoint(blend, tmp.pos);
+    else tmp.pos.fromArray(from.position).lerp(tmp.a.fromArray(to.position), blend);
     tmp.target.fromArray(from.target).lerp(tmp.b.fromArray(to.target), blend);
-    const fov = from.fov + (to.fov - from.fov) * blend;
-    const fx = from.frame[0] + (to.frame[0] - from.frame[0]) * blend;
-    const fy = from.frame[1] + (to.frame[1] - from.frame[1]) * blend;
+    let fov = from.fov + (to.fov - from.fov) * blend;
+    let frameX = from.frame[0] + (to.frame[0] - from.frame[0]) * blend;
+    let frameY = from.frame[1] + (to.frame[1] - from.frame[1]) * blend;
+    let bank = 0;
+
+    // A flight runs from wherever the camera is to the section's own shot.
+    let e = 1;
+    if (flightState.active && flightState.key) {
+      const c = current.current;
+      if (flightState.t === 0 && c) {
+        const start: CameraKey = { position: c.pos.toArray(), target: c.target.toArray(), fov: c.fov, frame: [c.fx, c.fy] };
+        const end = pick(CAMERA_KEYS[flightState.key]);
+        flight.current = { from: start, to: end, curve: flightCurve(start, end) };
+      }
+      flightState.t = Math.min(1, flightState.t + delta / FLIGHT_SECONDS);
+      const f = flight.current;
+      if (f) {
+        e = flightEase(flightState.t);
+        const mix = (a: number, b: number) => a + (b - a) * e;
+        f.curve.getPoint(e, tmp.pos);
+        tmp.target.fromArray(f.from.target).lerp(tmp.b.fromArray(f.to.target), e);
+        // short hops barely tilt or widen
+        const arc = Math.sin(Math.PI * e) * Math.min(1, f.curve.points[0].distanceTo(f.curve.points[f.curve.points.length - 1]) / 10);
+        fov = mix(f.from.fov, f.to.fov) + arc * FLIGHT_WIDEN;
+        frameX = mix(f.from.frame[0], f.to.frame[0]);
+        frameY = mix(f.from.frame[1], f.to.frame[1]);
+        bank = arc * MAX_BANK * Math.max(-1, Math.min(1, turnBetween(f.from, f.to)));
+      }
+      if (flightState.t >= 1) flightState.active = false;
+    }
 
     // slow idle drift around the city, plus a little cursor parallax
     const t = clock.elapsedTime;
@@ -100,30 +166,36 @@ export function CameraRig({ isMobile }: { isMobile: boolean }) {
     const k = 1 - Math.exp(-delta * 3);
     p.sx += (pointerState.x - p.sx) * k;
     p.sy += (pointerState.y - p.sy) * k;
-    const angle = Math.sin(t * 0.07) * 0.05 + (portrait ? 0 : p.sx * 0.06);
+    // (it fades in along a flight, which starts from a camera that already has it)
+    const angle = still ? 0 : (Math.sin(t * 0.07) * 0.05 + (portrait ? 0 : p.sx * 0.06)) * e;
     const dx = tmp.pos.x - tmp.target.x;
     const dz = tmp.pos.z - tmp.target.z;
     tmp.pos.x = tmp.target.x + dx * Math.cos(angle) - dz * Math.sin(angle);
     tmp.pos.z = tmp.target.z + dx * Math.sin(angle) + dz * Math.cos(angle);
-    tmp.pos.y += portrait ? 0 : -p.sy * 0.35;
+    tmp.pos.y += portrait || still ? 0 : -p.sy * 0.35 * e;
 
     // damp towards the goal so scroll jumps never snap the camera
     const c = (current.current ??= {
       pos: tmp.pos.clone(),
       target: tmp.target.clone(),
       fov,
-      fx,
-      fy,
+      fx: frameX,
+      fy: frameY,
+      bank: 0,
     });
-    const d = 1 - Math.exp(-delta * 4);
+    // down on the street the camera keeps closer to its path, or rooftops slide in front of the packet
+    grip.current = Math.min(1, grip.current + delta / 0.8);
+    const d = still || e < 1 ? 1 : 1 - Math.exp(-delta * (1 + 3 * grip.current ** 2) * (1 + 1.5 * riding));
     c.pos.lerp(tmp.pos, d);
     c.target.lerp(tmp.target, d);
     c.fov += (fov - c.fov) * d;
-    c.fx += (fx - c.fx) * d;
-    c.fy += (fy - c.fy) * d;
+    c.fx += (frameX - c.fx) * d;
+    c.fy += (frameY - c.fy) * d;
+    c.bank += (bank - c.bank) * d;
 
     camera.position.copy(c.pos);
     camera.lookAt(c.target);
+    camera.rotateZ(c.bank);
     if (Math.abs(camera.fov - c.fov) > 0.01) {
       camera.fov = c.fov;
     }

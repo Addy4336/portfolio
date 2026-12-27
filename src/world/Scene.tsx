@@ -217,7 +217,7 @@ export default function Scene({ tier, isMobile, projects, onReady, onContextLost
       <pointLight position={[0, 1.2, 0]} intensity={6} distance={9} color={palette.violet} />
       <SignAtlas>
         <City agents={agents} projects={projects} bloom={bloom} still={still} onStaged={onStaged} />
-        <CameraRig isMobile={isMobile} />
+        <CameraRig isMobile={isMobile} still={still} />
       </SignAtlas>
       <CityPicker projects={projects} />
       <BatchShaders />
