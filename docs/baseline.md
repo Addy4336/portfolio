@@ -180,6 +180,20 @@ for steady frames, so from the first picture to the finished city takes 1.9 to 2
 glow +0.92 ms in the studio and cones +0.69 ms in contact, so treat each figure as good to about half a millisecond.
 The 1.25x cost was measured by growing the page to the same number of pixels.
 
+## Phase 2B: flights and the ride
+
+The ride (`?fx=ride` turns it off, `?fx=flight` the flights) timed over 6.5 s of "Play the trip" at 1258x581, alternating off, on, on, off:
+
+| Tier | Ride off | Ride on | Scene cost along the ride | Draw calls |
+|---|---|---|---|---|
+| 1 | 59.9, 59.3 fps | 59.7, 55.9 fps | 5.6 to 7.2 ms | 29 to 60 |
+| 2 | 27.9, 55.6 fps | 38.7, 41.1 fps | 10.4 to 11.2 ms | 29 to 59 |
+
+The tier 2 runs vary too much to compare on from off. Views at rest on tier 1: hero 59.8, studio 60, contact 60 fps, with 73, 80 and 90 draw calls.
+First load 145.0 KB, unchanged. Loaded later: 311.4 KB (309.7 before).
+
+`node scripts/check-flights.mjs` checks that a click lands where scrolling lands, that input takes over without a jump, and that reduced motion gets neither.
+
 ## Bundle
 
 First load 145.0 KB, unchanged. Loaded later: 309.5 KB (303.4 before).

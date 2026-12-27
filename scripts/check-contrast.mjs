@@ -11,6 +11,8 @@ const VIEWS = [
   ...[0, 0.4].map((f) => ({ name: "hero", at: ["body", f], texts: { h1: "#hero-title", role: "#hero-title + p", headline: "#hero-title + p + p", intro: "#hero-title + p + p + p", links: "[data-cam=hero] a", status: "[data-cam=hero] dl" } })),
   ...[0.1, 0.5, 0.9].map((f) => ({ name: "about", at: ["#about", f], texts: { heading: "#about-title" } })),
   { name: "transit", at: ["#pipeline", 0.15], texts: { heading: "#pipeline-title", intro: "#pipeline-title + p", steps: "#pipeline .sticky p" } },
+  // Along the ride: over the Ear, at the corner, at the Brain, at the Hands.
+  ...[0.62, 0.8, 1.1, 1.42].map((f) => ({ name: "ride", at: ["#pipeline", f], texts: { heading: "#pipeline-title", steps: "#pipeline .sticky li, #pipeline .sticky button, #pipeline .sticky pre" } })),
   // The Work intro scrolls past while the camera is still flying in, so catch it low, middle and high.
   ...[-0.6, -0.3, 0.02].map((f) => ({ name: "work", at: ["#work", f], texts: { heading: "#work h2", intro: "#work h2 + p" } })),
   ...[0, 0.2].map((f) => ({ name: "contact", at: ["#contact", f], texts: { heading: "#contact-title", text: "#contact-title ~ p", links: "#contact-title ~ div" } })),

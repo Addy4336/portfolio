@@ -2,6 +2,40 @@
 
 One entry per phase: what changed, why, and what was kept on purpose. The rules are in [DESIGN.md](../DESIGN.md).
 
+## Phase 2B: a camera that flies (27 December 2026)
+
+| | Before | After |
+|---|---|---|
+| A click on NexState | the page scrolled and the camera cut through the city | [frame by frame](design/phase2b-flight.webp) |
+| "How I build" | one still map view | [the ride, frame by frame](design/phase2b-ride.webp) |
+| Every section at rest | the phase 2A sheets | [1440x900](design/phase2b-after-1440x900.webp), [1258x581](design/phase2b-after-1258x581.webp), [390x844](design/phase2b-after-390x844.webp), [360x740](design/phase2b-after-360x740.webp) |
+
+### What changed
+
+- **Clicking a place flies there**, up and around HQ, in 1.8 seconds. The page scrolls on the same curve, so text and camera land together.
+- **Scroll stays in charge.** A wheel, touch or key ends a flight within a frame, and the camera carries on at the speed it had.
+- **Scrolling between districts** follows the same arc instead of a straight line.
+- **The ride.** In "How I build" the camera drops from the map to just above the rooftops, follows the request from Ear to Brain to Hands, and climbs back.
+  Desktop only. Phones keep the map.
+- **The request now stops at the Hands** to work, then takes the result back to the Brain. Before, it drove past the Hands and waited at the Brain.
+
+### Taken away
+
+No screen gained anything at rest, so there was little to remove. The ride lost its first, lower path: at street level, buildings kept covering the request.
+
+### Slop check
+
+- **Scanner** (`avoid-ai-design`, check only): the same 10 findings as in phase 2A, none P0, at most one tell in any file.
+- **Could it be someone else's site?** The ride only makes sense here: it is the voice pipeline, driven through the city built for it.
+- **Motion**, against `review-animations`: a flight is rare, starts from a click, shows where a place is, and can be interrupted. It is far longer than a
+  menu's 300 ms because it is a journey, not a control. The ride moves only as the visitor scrolls, or on "Play the trip". Bank is at most 3 degrees.
+- **Reduced motion:** no canvas by default. With a tier forced in the address, the camera cuts between shots: no flight, no ride.
+- **Text over the city:** `node scripts/check-contrast.mjs` now also checks four points along the ride. All pass.
+
+### Cut or left out
+
+- **A chase right behind the request, at street level:** blocks are too close together. The camera rides above and behind instead.
+
 ## Phase 2A: a rich city on an ordinary laptop (25 December 2026)
 
 | | Before | After |
