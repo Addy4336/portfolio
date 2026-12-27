@@ -8,7 +8,7 @@ let lenis: Lenis | null = null;
 
 /**
  * Scrolls to an element or y offset, smoothly when Lenis is running.
- * `duration` (seconds) makes a timed glide; `lock` ignores the wheel until it is done.
+ * `duration` (seconds) makes a slow glide, e.g. to "play" a section; `lock` ignores the wheel until it is done.
  */
 export function scrollToTarget(
   target: string | number | HTMLElement,
@@ -26,9 +26,10 @@ export function scrollToTarget(
   el?.scrollIntoView();
 }
 
-/** Drops a timed glide where it is, so the visitor's own scrolling isn't fought. */
+/** Ends any glide where it is, a locked one too, so something else can move the page. */
 export function stopScroll() {
-  lenis?.scrollTo(window.scrollY, { immediate: true });
+  lenis?.stop();
+  lenis?.start();
 }
 
 /**

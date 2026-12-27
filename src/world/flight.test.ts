@@ -75,7 +75,11 @@ it("stops the packet at Hands before it reports back to the Brain", () => {
     const out: [number, number] = [0, 0];
     return { ...packetAt(p, out), out };
   };
-  expect(at(2.55)).toEqual({ leg: 2, dwelling: true, out: STATIONS.hands });
+  expect(at(2.55)).toEqual({ leg: 2, dwelling: true, home: "hands", out: STATIONS.hands });
   expect(at(2.9999).out[0]).toBeCloseTo(STATIONS.brain[0], 1);
   expect(at(2.9999).dwelling).toBe(false);
+});
+
+it("leaves a station from its own orbit, not the next one's", () => {
+  expect([0.9, 1.01, 1.9, 2.01, 2.6, 2.75, 3.01].map((p) => packetAt(p).home)).toEqual(["ear", "ear", "brain", "brain", "hands", "hands", "hands"]);
 });

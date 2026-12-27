@@ -12,8 +12,8 @@ One entry per phase: what changed, why, and what was kept on purpose. The rules 
 
 ### What changed
 
-- **Clicking a place flies there**, up and around HQ, in 1.8 seconds. The page scrolls on the same curve, so text and camera land together.
-- **Scroll stays in charge.** A wheel, touch or key ends a flight within a frame, and the camera carries on at the speed it had.
+- **Clicking a place flies there**, up and around HQ, in 1.8 seconds. The camera code moves the page on the same frame and curve, so text and camera land together, on phones too.
+- **Scroll stays in charge.** A wheel, touch or key ends a flight within a frame, and the camera carries on at about the speed it had.
 - **Scrolling between districts** follows the same arc instead of a straight line.
 - **The ride.** In "How I build" the camera drops from the map to just above the rooftops, follows the request from Ear to Brain to Hands, and climbs back.
   Desktop only. Phones keep the map.
@@ -31,6 +31,11 @@ No screen gained anything at rest, so there was little to remove. The ride lost 
   menu's 300 ms because it is a journey, not a control. The ride moves only as the visitor scrolls, or on "Play the trip". Bank is at most 3 degrees.
 - **Reduced motion:** no canvas by default. With a tier forced in the address, the camera cuts between shots: no flight, no ride.
 - **Text over the city:** `node scripts/check-contrast.mjs` now also checks four points along the ride. All pass.
+
+### Acceptance review
+
+A fresh reviewer found one real bug, now fixed: a district clicked during "Play the trip" moved the camera but not the page. Also fixed: on phones the
+text arrived before the camera, the request jumped between stations when seen up close, and the Back button did not end a flight.
 
 ### Cut or left out
 

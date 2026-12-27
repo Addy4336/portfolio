@@ -5,7 +5,7 @@ import { useMemo, useRef } from "react";
 import { InstancedMesh, Mesh, Object3D, SphereGeometry } from "three";
 import { pipelineState } from "@/lib/pipeline-state";
 import { palette } from "../palette";
-import { packetAt, STATIONS, LEG_STATION } from "./route";
+import { packetAt, STATIONS } from "./route";
 
 const TRAIL = 16;
 
@@ -26,14 +26,14 @@ export function Packet() {
 
   useFrame(({ clock, camera }, delta) => {
     const presence = pipelineState.presence;
-    const { leg, dwelling } = packetAt(pipelineState.progress, tmp);
+    const { dwelling, home } = packetAt(pipelineState.progress, tmp);
     let [x, z] = tmp;
     const k = 1 - Math.exp(-delta * 6);
     lift.current += ((dwelling ? 1 : 0) - lift.current) * k;
     spin.current += delta * 3;
-    // While dwelling, orbit the station's core.
+    // While dwelling, orbit the station's core, and spiral out of that same orbit when leaving.
     if (lift.current > 0.01) {
-      const [sx, sz] = STATIONS[LEG_STATION[leg]];
+      const [sx, sz] = STATIONS[home];
       const r = 0.42 * lift.current;
       x = sx + (x - sx) * (1 - lift.current) + Math.cos(spin.current) * r;
       z = sz + (z - sz) * (1 - lift.current) + Math.sin(spin.current) * r;

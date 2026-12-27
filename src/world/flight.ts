@@ -1,5 +1,5 @@
 import { CatmullRomCurve3, Vector3 } from "three";
-import { scrollToTarget } from "../components/SmoothScroll";
+import { scrollToTarget, stopScroll } from "../components/SmoothScroll";
 import { fx } from "../lib/fx";
 import type { CameraKey, CameraKeyName } from "./cameraKeys";
 import { packetAt } from "./city/route";
@@ -8,8 +8,13 @@ type P3 = [number, number, number];
 
 export const FLIGHT_SECONDS = 1.8;
 
-/** Plain and mutable: CameraRig reads and advances it every frame. */
-export const flightState: { active: boolean; t: number; key: CameraKeyName | null } = { active: false, t: 0, key: null };
+/** Plain and mutable: CameraRig advances it every frame, moving the camera and the page (`scroll`: from, to) together. */
+export const flightState: { active: boolean; t: number; key: CameraKeyName | null; scroll: [number, number] } = {
+  active: false,
+  t: 0,
+  key: null,
+  scroll: [0, 0],
+};
 
 const clamp01 = (v: number) => Math.min(1, Math.max(0, v));
 const smooth = (a: number, b: number, x: number) => {
@@ -17,7 +22,7 @@ const smooth = (a: number, b: number, x: number) => {
   return t * t * (3 - 2 * t);
 };
 
-/** Leaves promptly, lands softly. The page scroll uses the same curve, so text and camera arrive together. */
+/** Leaves promptly, lands softly. */
 export const flightEase = (t: number) => smooth(0, 1, 1 - (1 - clamp01(t)) ** 1.6);
 
 /** How far the camera turns around HQ between two shots, the short way round (radians, signed). */
@@ -58,8 +63,9 @@ export function flyTo(key: CameraKeyName) {
   // a little way into the section, so its own camera shot is the one held
   const top = Math.round(el.getBoundingClientRect().top + window.scrollY + Math.min(el.offsetHeight * 0.08, 160));
   if (!fx.flight || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return scrollToTarget(top);
-  Object.assign(flightState, { active: true, t: 0, key });
-  scrollToTarget(top, { duration: FLIGHT_SECONDS, easing: flightEase });
+  stopScroll(); // "Play the trip" may be holding the page
+  const end = Math.min(top, document.documentElement.scrollHeight - window.innerHeight);
+  Object.assign(flightState, { active: true, t: 0, key, scroll: [window.scrollY, end] });
 }
 
 /* ---- The ride: "How I build", from the map down to street level and back. ---- */

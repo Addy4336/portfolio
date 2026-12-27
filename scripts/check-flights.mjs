@@ -1,4 +1,4 @@
-// Do flights land where scrolling lands, and does the visitor's own input take over without a jump?
+// Do flights land where scrolling lands, by mouse and by touch, and does the visitor's own input take over without a jump?
 //   npm run build && npm run preview, then: node scripts/check-flights.mjs [baseUrl]
 import { sleep, withChrome } from "./cdp.mjs";
 
@@ -33,7 +33,21 @@ await withChrome({ headless: false, args: ["--disable-features=CalculateNativeWi
     }
     throw new Error(`nothing in the city offers "${title}"`);
   };
-  const camera = () => page.evaluate("__cityCamera().position");
+  const camera = () => page.evaluate("__cityCamera()");
+  const turned = (a, b) => (2 * Math.acos(Math.min(1, Math.abs(a.quaternion.reduce((sum, v, i) => sum + v * b.quaternion[i], 0)))) * 180) / Math.PI;
+  const section = () => page.evaluate(`[...document.querySelectorAll("[data-cam]")].find((e) => { const r = e.getBoundingClientRect(); return r.top < innerHeight / 2 && r.bottom > innerHeight / 2; })?.dataset.cam`);
+  // Is the view a flight left the same as the one scrolling there gives?
+  const compare = async (how) => {
+    const flown = await camera();
+    const y = await page.evaluate("scrollY");
+    await page.evaluate("window.scrollTo({ top: 0, behavior: 'instant' })");
+    await sleep(2500);
+    await page.evaluate(`window.scrollTo({ top: ${y}, behavior: 'instant' })`);
+    await sleep(3500);
+    const scrolled = await camera();
+    const [apart, angle] = [dist(flown.position, scrolled.position), turned(flown, scrolled)];
+    check(apart < 0.5 && angle < 3 && Math.abs(flown.fov - scrolled.fov) < 0.5, `${how}: flying and scrolling end on the same view (${apart.toFixed(2)} units and ${angle.toFixed(1)} degrees apart, idle drift included)`);
+  };
   const park = async () => { await mouse("mouseMoved", 629, 290); await sleep(1500); };
 
   await page.send("Emulation.setDeviceMetricsOverride", { width: 1258, height: 581, deviceScaleFactor: 1, mobile: false });
@@ -45,14 +59,17 @@ await withChrome({ headless: false, args: ["--disable-features=CalculateNativeWi
   const seconds = (flying.at(-1)[0] - flying[0][0]) / 1000;
   check(flying.length > 0 && seconds <= 2, `a click flies there in ${seconds.toFixed(2)} s (2 or less)`);
   await park();
-  const flown = await camera();
-  const y = await page.evaluate("scrollY");
-  await page.evaluate("window.scrollTo({ top: 0, behavior: 'instant' })");
+  check((await section()) === "district-studio", "the page is at the studio too");
+  await compare("mouse");
+
+  // "Play the trip" locks the page; a click on the city has to win.
+  await page.evaluate("document.querySelector('#pipeline').scrollIntoView({ behavior: 'instant' })");
   await sleep(2500);
-  await page.evaluate(`window.scrollTo({ top: ${y}, behavior: 'instant' })`);
-  await sleep(3500);
-  const scrolled = await camera();
-  check(dist(flown, scrolled) < 0.5, `flying and scrolling end on the same view (${dist(flown, scrolled).toFixed(2)} apart, idle drift included)`);
+  await page.evaluate("[...document.querySelectorAll('#pipeline button')].find((b) => b.textContent.includes('Play the trip')).click()");
+  await sleep(300);
+  await clickPlace("HQ");
+  await sleep(3000);
+  check((await section()) === "about", `a click during "Play the trip" takes the page along (now at ${await section()})`);
 
   for (const [name, act] of [
     ["the wheel", () => mouse("mouseWheel", 629, 290, { deltaX: 0, deltaY: 100 })],
@@ -75,10 +92,41 @@ await withChrome({ headless: false, args: ["--disable-features=CalculateNativeWi
     let worst = 0;
     for (let i = after; frames[i][4] - frames[after - 1][4] < 0.1; i++) worst = Math.max(worst, speed(i));
     check(!frames[after + 1][3], `${name} stops the flight within a frame`);
-    check(worst < Math.max(before * 1.2, 8.5), `${name} takes over without a jump (camera speed ${before.toFixed(1)} before, ${worst.toFixed(1)} after, units a second)`);
+    check(worst < Math.max(before * 1.2, 3.5), `${name} takes over without a jump (camera speed ${before.toFixed(1)} before, ${worst.toFixed(1)} after, units a second)`);
     const rest = frames.at(-1)[2] - frames[after][2];
     check(rest < 400, `${name}: the page stops heading for the old target (moved ${Math.round(rest)} px)`);
   }
+
+  // Phones have no smooth-scroll library and a different camera.
+  await page.send("Emulation.setDeviceMetricsOverride", { width: 390, height: 844, deviceScaleFactor: 2, mobile: true });
+  await page.send("Emulation.setTouchEmulationEnabled", { enabled: true, maxTouchPoints: 5 });
+  await open(false);
+  const touch = (type, x, y) => page.send("Input.dispatchTouchEvent", { type, touchPoints: type === "touchEnd" ? [] : [{ x, y }] });
+  const isFlying = async () => (await camera()).flying;
+  let spot = null;
+  for (let y = 90; y < 330 && !spot; y += 24) for (let x = 40; x < 380 && !spot; x += 34) {
+    await touch("touchStart", x, y);
+    await touch("touchEnd");
+    await sleep(100);
+    if (await isFlying()) spot = [x, y];
+  }
+  if (!spot) throw new Error("no tap on the city started a flight");
+  await sleep(3000);
+  await compare("touch");
+  await page.evaluate("window.scrollTo({ top: 0, behavior: 'instant' })");
+  await sleep(2500);
+  await touch("touchStart", ...spot);
+  await touch("touchEnd");
+  await sleep(500);
+  const midway = await isFlying();
+  await touch("touchStart", 200, 600);
+  await sleep(100);
+  const held = await page.evaluate("scrollY");
+  await sleep(500);
+  check(midway && !(await isFlying()) && (await page.evaluate("scrollY")) === held, `touch: a finger stops the flight and the page (at ${Math.round(held)} px)`);
+  await touch("touchEnd");
+  await page.send("Emulation.setTouchEmulationEnabled", { enabled: false });
+  await page.send("Emulation.setDeviceMetricsOverride", { width: 1258, height: 581, deviceScaleFactor: 1, mobile: false });
 
   await open(true);
   await clickPlace("InterviewIQ");

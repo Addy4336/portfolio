@@ -3,6 +3,7 @@
 import { useThree } from "@react-three/fiber";
 import type { EffectComposer } from "postprocessing";
 import { createRef, useEffect } from "react";
+import type { PerspectiveCamera } from "three";
 import { fx, type Fx } from "@/lib/fx";
 import { frameStats, type FrameStats } from "@/lib/frame-stats";
 import { flightState } from "./flight";
@@ -21,7 +22,7 @@ declare global {
     };
     __cityFx?: Fx;
     /** Where the camera is now, for checking flights. */
-    __cityCamera?: () => { position: number[]; time: number; flying: boolean };
+    __cityCamera?: () => { position: number[]; quaternion: number[]; fov: number; time: number; flying: boolean };
     __cityFps?: (seconds?: number) => Promise<FrameStats>;
   }
 }
@@ -94,6 +95,8 @@ export function Bench() {
     window.__cityFx = fx;
     window.__cityCamera = () => ({
       position: camera.position.toArray(),
+      quaternion: camera.quaternion.toArray(),
+      fov: (camera as PerspectiveCamera).fov,
       time: clock.elapsedTime,
       flying: flightState.active,
     });

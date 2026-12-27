@@ -3,7 +3,6 @@
 import { useFrame, useThree } from "@react-three/fiber";
 import { useEffect, useMemo, useRef } from "react";
 import { type CatmullRomCurve3, MathUtils, PerspectiveCamera, Vector3 } from "three";
-import { stopScroll } from "@/components/SmoothScroll";
 import { fx } from "@/lib/fx";
 import { pipelineState } from "@/lib/pipeline-state";
 import { reach, tickWake } from "@/lib/wake-state";
@@ -69,13 +68,12 @@ export function CameraRig({ isMobile, still }: { isMobile: boolean; still: boole
     // periodically: a new page can have the same height as the old one.
     const timer = window.setInterval(refresh, 800);
     listenToPointer();
-    // Any input hands a flight back to the scroll, from wherever it has got to.
-    const inputs = ["wheel", "pointerdown", "keydown"] as const;
+    // Any input hands a flight back to the scroll, from wherever it has got to. So does the browser's Back button.
+    const inputs = ["wheel", "pointerdown", "keydown", "popstate"] as const;
     const takeOver = () => {
       if (!flightState.active) return;
       flightState.active = false;
       grip.current = 0;
-      stopScroll();
     };
     for (const name of inputs) window.addEventListener(name, takeOver, { capture: true, passive: true });
     return () => {
@@ -149,6 +147,7 @@ export function CameraRig({ isMobile, still }: { isMobile: boolean; still: boole
       if (f) {
         e = flightEase(flightState.t);
         const mix = (a: number, b: number) => a + (b - a) * e;
+        window.scrollTo({ top: mix(...flightState.scroll), behavior: "instant" });
         f.curve.getPoint(e, tmp.pos);
         tmp.target.fromArray(f.from.target).lerp(tmp.b.fromArray(f.to.target), e);
         // short hops barely tilt or widen
@@ -189,7 +188,7 @@ export function CameraRig({ isMobile, still }: { isMobile: boolean; still: boole
     const step = c.pos.distanceTo(tmp.pos);
     if (grip.current < 1) {
       grip.current = Math.min(1, grip.current + delta / 0.8);
-      const limit = Math.max(speed.current, 8) * (1 + 2 * grip.current ** 2);
+      const limit = Math.max(speed.current, 3) * (1 + 2 * grip.current ** 2);
       if (step > 0) d = Math.min(d, (limit * delta) / step);
     } else if (delta > 0) speed.current = (step * d) / delta;
     c.pos.lerp(tmp.pos, d);
