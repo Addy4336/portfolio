@@ -35,7 +35,7 @@ No screen gained anything at rest, so there was little to remove. The ride lost 
 ### Acceptance review
 
 A fresh reviewer found one real bug, now fixed: a district clicked during "Play the trip" moved the camera but not the page. Also fixed: on phones the
-text arrived before the camera, the request jumped between stations when seen up close, and the Back button did not end a flight.
+text arrived before the camera, the request jumped between stations when seen up close, and the Back button or a new window width did not end a flight.
 
 ### Cut or left out
 

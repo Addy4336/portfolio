@@ -2,7 +2,7 @@ import { expect, it } from "vitest";
 import { Vector3 } from "three";
 import { CAMERA_KEYS, type CameraKeyName } from "./cameraKeys";
 import { generateBuildings } from "./city/layout";
-import { packetAt, STATIONS } from "./city/route";
+import { lastStation, packetAt, STATIONS, type StationId } from "./city/route";
 import { flightCurve, flightEase, RIDE_END, RIDE_START, rideAt, rideWeight } from "./flight";
 
 const buildings = generateBuildings(["hq", "studio", "estate", "lab", "workshop"]);
@@ -75,11 +75,16 @@ it("stops the packet at Hands before it reports back to the Brain", () => {
     const out: [number, number] = [0, 0];
     return { ...packetAt(p, out), out };
   };
-  expect(at(2.55)).toEqual({ leg: 2, dwelling: true, home: "hands", out: STATIONS.hands });
+  expect(at(2.55)).toEqual({ leg: 2, dwelling: true, out: STATIONS.hands });
   expect(at(2.9999).out[0]).toBeCloseTo(STATIONS.brain[0], 1);
   expect(at(2.9999).dwelling).toBe(false);
 });
 
-it("leaves a station from its own orbit, not the next one's", () => {
-  expect([0.9, 1.01, 1.9, 2.01, 2.6, 2.75, 3.01].map((p) => packetAt(p).home)).toEqual(["ear", "ear", "brain", "brain", "hands", "hands", "hands"]);
+it("leaves a station from its own orbit, scrolling down or back up", () => {
+  const visit = (trip: number[]) => {
+    let home: StationId = "ear";
+    return trip.map((p) => (home = lastStation(p, home)));
+  };
+  expect(visit([0.9, 1.01, 1.9, 2.01, 2.6, 2.75])).toEqual(["ear", "ear", "brain", "brain", "hands", "hands"]);
+  expect(visit([2.6, 2.44, 1.9, 1.69, 0.9])).toEqual(["hands", "hands", "brain", "brain", "ear"]);
 });

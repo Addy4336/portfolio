@@ -186,10 +186,11 @@ The ride (`?fx=ride` turns it off, `?fx=flight` the flights) timed over 6.5 s of
 
 | Tier | Ride off | Ride on | Scene cost along the ride | Draw calls |
 |---|---|---|---|---|
-| 1 | 59.9, 59.3 fps | 59.7, 55.9 fps | 5.6 to 7.2 ms | 29 to 60 |
+| 1, first round | 59.9, 59.3 fps | 59.7, 55.9 fps | 5.6 to 7.2 ms | 29 to 60 |
+| 1, finished build | 59.3, 60 fps | 58.8, 58.9 fps | 7.3 to 9 ms | 29 to 59 |
 | 2 | 27.9, 55.6 fps | 38.7, 41.1 fps | 10.4 to 11.2 ms | 29 to 59 |
 
-The tier 2 runs vary too much to compare on from off. Views at rest on tier 1: hero 59.8, studio 60, contact 60 fps, with 73, 80 and 90 draw calls.
+The tier 2 runs vary too much to compare on from off. Views at rest on tier 1: hero 60, studio 59.6, contact 60 fps, with 73, 80 and 90 draw calls.
 First load 145.0 KB, unchanged. Loaded later: 311.5 KB (309.7 before).
 
 `node scripts/check-flights.mjs` checks that a click or tap lands where scrolling lands, that it also works during "Play the trip", that input takes over without a jump, and that reduced motion gets neither.

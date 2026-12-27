@@ -19,9 +19,6 @@ export const STATIONS: Record<StationId, [number, number]> = {
 /** Which station each leg is heading to (the one that lights up). */
 export const LEG_STATION: StationId[] = ["ear", "brain", "hands", "voice"];
 
-/** Where the packet last stopped, while it is on the road of each leg. */
-const CAME_FROM: StationId[] = ["ear", "ear", "brain", "hands"];
-
 type P = [number, number];
 const LEGS: P[][] = [
   [[0, -7.6], [0, -4]],
@@ -56,7 +53,6 @@ export function pointOnLeg(leg: number, t: number, out: P = [0, 0]): P {
  * Converts overall progress (0…4) into a position: each leg spends its first
  * 70% travelling and the rest dwelling at the station ("processing"). The act
  * leg works at the Hands halfway along, then carries the result back.
- * `home` is the station it is at, or was at last.
  */
 export function packetAt(progress: number, out: P = [0, 0]) {
   const p = Math.min(3.9999, Math.max(0, progress));
@@ -64,8 +60,14 @@ export function packetAt(progress: number, out: P = [0, 0]) {
   const local = p - leg;
   if (leg === 2) {
     pointOnLeg(leg, local < 0.7 ? Math.min(0.5, local / 0.9) : 0.5 + (local - 0.7) / 0.6, out);
-    return { leg, dwelling: local > 0.45 && local < 0.7, home: local > 0.45 ? LEG_STATION[leg] : CAME_FROM[leg] };
+    return { leg, dwelling: local > 0.45 && local < 0.7 };
   }
   pointOnLeg(leg, Math.min(1, local / 0.7), out);
-  return { leg, dwelling: local > 0.7, home: local > 0.7 ? LEG_STATION[leg] : CAME_FROM[leg] };
+  return { leg, dwelling: local > 0.7 };
+}
+
+/** The station the packet is working at, or else the one it was at last. */
+export function lastStation(progress: number, last: StationId): StationId {
+  const { leg, dwelling } = packetAt(progress);
+  return dwelling ? LEG_STATION[leg] : last;
 }

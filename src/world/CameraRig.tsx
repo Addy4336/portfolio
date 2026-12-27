@@ -49,7 +49,7 @@ export function CameraRig({ isMobile, still }: { isMobile: boolean; still: boole
   const current = useRef<{ pos: Vector3; target: Vector3; fov: number; fx: number; fy: number; bank: number } | null>(
     null,
   );
-  const flight = useRef<{ from: CameraKey; to: CameraKey; curve: CatmullRomCurve3 } | null>(null);
+  const flight = useRef<{ from: CameraKey; to: CameraKey; curve: CatmullRomCurve3; width: number } | null>(null);
   const glide = useRef<{ from: CameraKey; to: CameraKey; curve: CatmullRomCurve3 } | null>(null);
   /** Units a second. After a takeover (`grip` 0, back to 1 in under a second) the camera carries on at this speed, not faster. */
   const speed = useRef(0);
@@ -140,7 +140,7 @@ export function CameraRig({ isMobile, still }: { isMobile: boolean; still: boole
       if (flightState.t === 0 && c) {
         const start: CameraKey = { position: c.pos.toArray(), target: c.target.toArray(), fov: c.fov, frame: [c.fx, c.fy] };
         const end = pick(CAMERA_KEYS[flightState.key]);
-        flight.current = { from: start, to: end, curve: flightCurve(start, end) };
+        flight.current = { from: start, to: end, curve: flightCurve(start, end), width: size.width };
       }
       flightState.t = Math.min(1, flightState.t + delta / FLIGHT_SECONDS);
       const f = flight.current;
@@ -157,7 +157,8 @@ export function CameraRig({ isMobile, still }: { isMobile: boolean; still: boole
         frameY = mix(f.from.frame[1], f.to.frame[1]);
         bank = arc * MAX_BANK * Math.max(-1, Math.min(1, turnBetween(f.from, f.to)));
       }
-      if (flightState.t >= 1) flightState.active = false;
+      // a new width moves every section, so the page target is stale (height alone changes as phone toolbars slide)
+      if (flightState.t >= 1 || f?.width !== size.width) flightState.active = false;
     }
 
     // slow idle drift around the city, plus a little cursor parallax

@@ -20,18 +20,30 @@ await withChrome({ headless: false, args: ["--disable-features=CalculateNativeWi
     await page.evaluate(`(() => { window.__log = []; const step = () => { const c = __cityCamera(); __log.push([performance.now(), c.position, scrollY, c.flying, c.time]); requestAnimationFrame(step); }; step(); })()`);
   };
   const mouse = (type, x, y, extra = {}) => page.send("Input.dispatchMouseEvent", { type, x, y, button: "none", ...extra });
-  // Clicks the first point of the city that offers this place.
-  const clickPlace = async (title) => {
+  // The first point of the city that offers this place.
+  const findPlace = async (title) => {
     for (let y = 90; y < 560; y += 14) for (let x = 1240; x > 620; x -= 20) {
       await mouse("mouseMoved", x, y);
       await sleep(18);
       if ((await page.evaluate(`document.documentElement.dataset.cityHover !== undefined ? document.querySelector("#city-hover [data-t]").textContent : ""`)) !== title) continue;
-      await page.evaluate("__log.length = 0");
-      await mouse("mousePressed", x, y, { button: "left", clickCount: 1 });
-      await mouse("mouseReleased", x, y, { button: "left", clickCount: 1 });
-      return;
+      return [x, y];
     }
     throw new Error(`nothing in the city offers "${title}"`);
+  };
+  const click = async ([x, y]) => {
+    await page.evaluate("__log.length = 0; window.__locked = document.documentElement.classList.contains('lenis-locked')");
+    await mouse("mousePressed", x, y, { button: "left", clickCount: 1 });
+    await mouse("mouseReleased", x, y, { button: "left", clickCount: 1 });
+  };
+  const clickPlace = async (title) => click(await findPlace(title));
+  // The city drifts, so a click on the edge of a building can miss.
+  const flyToPlace = async (title) => {
+    for (let tries = 0; tries < 3; tries++) {
+      await clickPlace(title);
+      await sleep(100);
+      if (await page.evaluate("__cityCamera().flying")) return;
+    }
+    throw new Error(`clicking "${title}" started no flight`);
   };
   const camera = () => page.evaluate("__cityCamera()");
   const turned = (a, b) => (2 * Math.acos(Math.min(1, Math.abs(a.quaternion.reduce((sum, v, i) => sum + v * b.quaternion[i], 0)))) * 180) / Math.PI;
@@ -52,7 +64,7 @@ await withChrome({ headless: false, args: ["--disable-features=CalculateNativeWi
 
   await page.send("Emulation.setDeviceMetricsOverride", { width: 1258, height: 581, deviceScaleFactor: 1, mobile: false });
   await open(false);
-  await clickPlace("InterviewIQ");
+  await flyToPlace("InterviewIQ");
   await sleep(3000);
   const log = await page.evaluate("__log");
   const flying = log.filter((f) => f[3]);
@@ -65,10 +77,12 @@ await withChrome({ headless: false, args: ["--disable-features=CalculateNativeWi
   // "Play the trip" locks the page; a click on the city has to win.
   await page.evaluate("document.querySelector('#pipeline').scrollIntoView({ behavior: 'instant' })");
   await sleep(2500);
+  const hq = await findPlace("HQ");
   await page.evaluate("[...document.querySelectorAll('#pipeline button')].find((b) => b.textContent.includes('Play the trip')).click()");
   await sleep(300);
-  await clickPlace("HQ");
+  await click(hq);
   await sleep(3000);
+  check(await page.evaluate("__locked"), "the trip was still playing when the city was clicked");
   check((await section()) === "about", `a click during "Play the trip" takes the page along (now at ${await section()})`);
 
   for (const [name, act] of [
@@ -77,8 +91,8 @@ await withChrome({ headless: false, args: ["--disable-features=CalculateNativeWi
   ]) {
     await page.evaluate("window.scrollTo({ top: 0, behavior: 'instant' })");
     await sleep(3000);
-    await clickPlace("InterviewIQ");
-    await sleep(700);
+    await flyToPlace("InterviewIQ");
+    await sleep(600);
     await page.evaluate(`window.__input = 0; for (const t of ["wheel", "keydown"]) addEventListener(t, () => { __input ||= performance.now(); }, { once: true, capture: true })`);
     await act();
     if (!(await page.waitFor("__input > 0", 5000))) throw new Error(`${name} never reached the page`);
