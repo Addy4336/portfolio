@@ -43,7 +43,7 @@ function ProjectPanel({ project, district }: { project: Project; district: Distr
       href={project.links.github}
       target="_blank"
       rel="noreferrer"
-      className="inline-flex items-center gap-2 rounded-full border border-line px-4 py-2 text-sm text-paper hover:border-paper/40"
+      className="inline-flex items-center gap-2 rounded-full border border-line px-4 py-2 text-sm pointer-coarse:min-h-11 text-paper hover:border-paper/40"
     >
       <CodeXml size={15} aria-hidden /> Code
     </a>
@@ -75,7 +75,7 @@ function ProjectPanel({ project, district }: { project: Project; district: Distr
         <div className="mt-6 flex flex-wrap gap-2 md:order-last [@media(max-height:700px)]:md:mt-4">
           <Link
             href={`/work/${project.slug}/`}
-            className="group inline-flex items-center gap-2 rounded-full bg-signal px-4 py-2 text-sm font-medium text-void transition-transform hover:-translate-y-0.5"
+            className="group inline-flex items-center gap-2 rounded-full bg-signal px-4 py-2 text-sm pointer-coarse:min-h-11 font-medium text-void transition-transform hover:-translate-y-0.5"
           >
             {project.status === "research" || project.status === "idea" ? "Read the notes" : "Read the case study"}
             <ArrowUpRight size={15} aria-hidden />
@@ -85,7 +85,7 @@ function ProjectPanel({ project, district }: { project: Project; district: Distr
               href={project.links.live}
               target="_blank"
               rel="noreferrer"
-              className="inline-flex items-center gap-2 rounded-full border border-line px-4 py-2 text-sm text-paper hover:border-paper/40"
+              className="inline-flex items-center gap-2 rounded-full border border-line px-4 py-2 text-sm pointer-coarse:min-h-11 text-paper hover:border-paper/40"
             >
               <Globe size={15} aria-hidden /> Live
             </a>

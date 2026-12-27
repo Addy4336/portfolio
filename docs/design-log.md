@@ -2,6 +2,53 @@
 
 One entry per phase: what changed, why, and what was kept on purpose. The rules are in [DESIGN.md](../DESIGN.md).
 
+## Phase 2C: the page layer (28 December 2026)
+
+Done: everything that needs no new package. The GSAP steps (one shared clock and four scroll scenes) wait for Adi's yes.
+
+| | Pictures |
+|---|---|
+| Section shapes, before and after | [1258x581](design/phase2c-shapes.webp) |
+| The cursor | [free, on a link, on a building, on a gate](design/phase2c-cursor.webp) |
+| Every section | [1440x900](design/phase2c-after-1440x900.webp), [1258x581](design/phase2c-after-1258x581.webp), [390x844](design/phase2c-after-390x844.webp), [360x740](design/phase2c-after-360x740.webp) |
+
+### What changed
+
+- **The visitor carries a light.** Windows near the pointer switch on and the street under it glows lime. It is drawn inside the existing building and ground shaders, not as the extra quad the plan suggested, so it adds no draw call.
+- **A cursor that locks on.** Brackets close around links, buttons and buildings, and name the building. It replaces the old hover label. No spin, no blend. Phones and reduced motion keep their normal pointer.
+- **A shape per section.** Work is a case file with its status on the tab, "How I build" a station board, Experience a line with stops, the facts in About a ticket. The live transcript kept its card.
+- **The station board flips** to the current stage, once per change. The explanation beside it is plain text, and the letters are there before the script is.
+- **A light circles the main button** three times, then rests. It starts again on hover, with a mouse only.
+- **Project files fit a 1258x581 screen.** PolicyDrift was already too tall for it before this phase.
+- The city no longer offers to fly you to the section you are already in.
+
+### Taken away
+
+| Screen | Removed |
+|---|---|
+| Experience | The card around everything |
+| About | Separate boxes for each fact |
+| How I build | Separate boxes for the steps and the log, and a second layout for phones |
+| Work | The boxes inside the side-projects card |
+
+### Slop check
+
+- **Scanner** (`avoid-ai-design`, check only): 10 findings, none P0, at most one tell in any file.
+- **Could it be someone else's site?** Experience was the closest to a template. It is now a line with stops, but still the plainest screen.
+- **Motion**, against `review-animations`: the board settles within 300 ms and only transforms. The cursor settles in about 200 ms and can be interrupted. Only the button's light loops, and only while hovered.
+- **Reduced motion:** no canvas, no custom cursor, all transcript words shown, and nothing moved between two screenshots a second apart in seven sections.
+- **Text over the city:** 53 lines measured, all pass. Experience is measured for the first time, now that it has no card.
+
+### Acceptance review
+
+A fresh reviewer found no crash or leak, and nine smaller things, all fixed. The main ones: the button's light could keep running off screen on phones after a tap, some
+buttons were under 44px on touch screens, a pen could lose its pointer, and the contrast check skipped Experience.
+
+### Cut or left out
+
+- **The button light's first version** used a mask and measured about 2.7 ms a frame. The version kept has no mask.
+- **React Bits' own StarBorder** now draws on a canvas. Ours is CSS with the same idea.
+
 ## Phase 2B: a camera that flies (27 December 2026)
 
 | | Before | After |

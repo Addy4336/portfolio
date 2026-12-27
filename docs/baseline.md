@@ -195,6 +195,28 @@ First load 145.0 KB, unchanged. Loaded later: 311.5 KB (309.7 before).
 
 `node scripts/check-flights.mjs` checks that a click or tap lands where scrolling lands, that it also works during "Play the trip", that input takes over without a jump, and that reduced motion gets neither.
 
+## Phase 2C: the page layer
+
+Tier 1, 1258x581. `node scripts/page-cost.mjs` loads the page with an effect on and off in turn, keeps the effect busy, and compares main-thread time per
+frame (middle value). `node scripts/fx-cost.mjs <url> 1 load lamp` times the pointer light on the graphics chip.
+Single runs vary by 1 to 2 ms on this laptop, so the small figures are not exact.
+
+| Effect (`?fx=` name) | Cost a frame | Kept |
+|---|---|---|
+| Pointer light (`lamp`) | +0.15 hero, -0.39 studio, +0.05 contact | yes |
+| Cursor (`cursor`) | about 1 to 2 ms while the mouse moves, compared with hiding it on the same page | yes |
+| Station board (`board`) | 1.22 ms while flipping non-stop; it really flips for 0.3 s per stage | yes |
+| Button light (`star`) | not measurable on the same page; 1.28 ms between page loads | yes |
+| Button light, first version with a mask | 2.75 ms | **no, over 2 ms** |
+| Light, cursor and button light together | **1.83 ms** (6 pairs; 2.14 before the cursor was trimmed) | under the 2 ms limit, not by much |
+
+The board is not in that total: it is never on screen with the button.
+
+**Frame rate** (`__cityFps(5)`): idle 60. First scroll down the page, four fresh loads each, alternating: 56.8, 59.6, 49.7, 58.2 with the effects, 59.4, 60, 48.1, 50.6
+without. One earlier first scroll, in a new browser, averaged 42.9; the pass right after it was 58.6.
+
+First load 145.0 KB, unchanged. Loaded later: 314.5 KB (311.5 before). To make room, the toolbox and About's facts are now sent as plain HTML, without script.
+
 ## Bundle
 
 First load 145.0 KB, unchanged. Loaded later: 309.5 KB (303.4 before).

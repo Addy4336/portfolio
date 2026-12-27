@@ -53,6 +53,8 @@ export default function TargetCursor() {
     let last = 0;
     let idle = 0;
     let labelSize = [0, 0];
+    let opacity = "";
+    let labelOpacity = "";
 
     const frame = (now: number) => {
       raf = 0;
@@ -95,7 +97,8 @@ export default function TargetCursor() {
         el!.style.transform = `translate3d(${x.toFixed(1)}px, ${y.toFixed(1)}px, 0) rotate(${CORNERS[i]}deg)`;
       });
       dot.current!.style.transform = `translate3d(${pointer.x}px, ${pointer.y}px, 0) translate(-50%, -50%) scale(${(1 - press.x * 0.35).toFixed(3)})`;
-      root.current!.style.opacity = Math.max(0, Math.min(1, presence.x)).toFixed(3);
+      const seen = Math.max(0, Math.min(1, presence.x)).toFixed(2);
+      if (seen !== opacity) root.current!.style.opacity = opacity = seen;
       root.current!.toggleAttribute("data-locked", !!rect);
 
       if (city) {
@@ -109,8 +112,9 @@ export default function TargetCursor() {
       // above the brackets, or just inside them when that would put it under the header
       const top = cy.x - hh - labelSize[1] - 6;
       const x = Math.max(8, Math.min(cx.x - hw, window.innerWidth - labelSize[0] - 8));
-      label.current!.style.transform = `translate3d(${x.toFixed(1)}px, ${Math.max(NAV_HEIGHT, top).toFixed(1)}px, 0)`;
-      label.current!.style.opacity = city ? Math.max(0, Math.min(1, lock.x)).toFixed(3) : "0";
+      const named = city ? Math.max(0, Math.min(1, lock.x)).toFixed(2) : "0";
+      if (city) label.current!.style.transform = `translate3d(${x.toFixed(1)}px, ${Math.max(NAV_HEIGHT, top).toFixed(1)}px, 0)`;
+      if (named !== labelOpacity) label.current!.style.opacity = labelOpacity = named;
 
       const moving =
         [cx, cy, w, h].some((s) => Math.abs(s.v) > 0.05) ||
@@ -131,7 +135,7 @@ export default function TargetCursor() {
     };
 
     const onMove = (e: PointerEvent) => {
-      if (e.pointerType !== "mouse") return;
+      if (e.pointerType !== "mouse") return pointer.inside ? onLeave() : undefined; // a pen brings its own pointer
       const over = e.target instanceof Element ? e.target : null;
       pointer.x = e.clientX;
       pointer.y = e.clientY;

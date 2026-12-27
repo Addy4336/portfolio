@@ -63,6 +63,7 @@ function afterFirstPaint(cb: () => void) {
 /** Tells the page (CSS and the hero status) which tier it's on. */
 function announceTier(tier: Tier) {
   document.documentElement.dataset.tier = String(tier);
+  document.documentElement.dataset.fx = new URLSearchParams(location.search).get("fx") ?? ""; // ?fx=star is CSS only
   tellPage(new CustomEvent<CityTierDetail>(CITY_TIER_EVENT, { detail: { tier } }));
 }
 

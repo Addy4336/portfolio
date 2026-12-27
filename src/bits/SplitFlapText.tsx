@@ -10,7 +10,7 @@ import { fx } from "@/lib/fx";
 
 const LETTERS = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
 const FLIP_MS = 75;
-const STAGGER_MS = 35;
+const STAGGER_MS = 15; // six tiles settle within 300 ms
 const FLIPS = 3; // two passing letters, then the right one
 
 type Tile = { current: string; next: string; tick: number };

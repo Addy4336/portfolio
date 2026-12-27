@@ -108,7 +108,7 @@ export function Pipeline({ stages }: Props) {
             <div className="mt-5 border border-line bg-void/90">
               <div className="flex items-end justify-between gap-4 px-4 pt-4">
                 <Board text={current.title} width={width} />
-                <p className="text-sm text-paper-dim">{current.station} station</p>
+                <p className="whitespace-nowrap text-sm text-paper-dim">{current.station} station</p>
               </div>
 
               {/* the line and its four stops */}
@@ -178,7 +178,7 @@ function RequestLog({ stages, active, onPlay }: { stages: readonly Stage[]; acti
         <button
           type="button"
           onClick={onPlay}
-          className="inline-flex items-center gap-1.5 rounded-full border border-line px-3 py-1 font-sans text-[13px] text-paper transition-colors hover:border-signal hover:text-signal"
+          className="inline-flex items-center gap-1.5 rounded-full pointer-coarse:min-h-11 border border-line px-3 py-1 font-sans text-[13px] text-paper transition-colors hover:border-signal hover:text-signal"
         >
           <svg viewBox="0 0 10 12" aria-hidden className="w-2 fill-current">
             <path d="M0 0l10 6-10 6z" />

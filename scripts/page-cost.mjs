@@ -9,6 +9,8 @@ const ONLY = process.argv[3]?.split(",");
 const ROUNDS = Number(process.argv[4] ?? 1);
 const SECONDS = 4;
 const mouse = (page, x, y) => page.send("Input.dispatchMouseEvent", { type: "mouseMoved", x, y, button: "none" });
+const restartStar = (page) =>
+  page.evaluate(`(() => { const i = document.querySelector(".star-border > i"); i.replaceWith(i.cloneNode()); })()`);
 const CASES = {
   // the pointer sweeps over buildings, links and text
   cursor: async (page, end) => {
@@ -25,9 +27,15 @@ const CASES = {
     }
   },
   // the light circles the button for the first ten seconds
-  star: async (_page, end) => sleep(end - Date.now()),
+  star: async (page, end) => {
+    await restartStar(page);
+    await sleep(end - Date.now());
+  },
   // the pointer light, cursor and star at once
-  all: async (page, end) => CASES.cursor(page, end),
+  all: async (page, end) => {
+    await restartStar(page);
+    await CASES.cursor(page, end);
+  },
 };
 
 await withChrome({ headless: false, args: ["--disable-features=CalculateNativeWinOcclusion"] }, async (page) => {

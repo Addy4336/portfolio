@@ -236,8 +236,11 @@ html[data-tier="0"] .stage-grid {
   opacity: 0;
   animation: star-border 3.5s linear 3;
 }
-.star-border:hover > i::before {
-  animation: star-border-again 3.5s linear infinite;
+/* Touch screens keep :hover after a tap, which would leave it running off screen. */
+@media (hover: hover) {
+  .star-border:hover > i::before {
+    animation: star-border-again 3.5s linear infinite;
+  }
 }
 @keyframes star-border {
   from {
@@ -259,7 +262,7 @@ html[data-tier="0"] .stage-grid {
     transform: rotate(1turn);
   }
 }
-html[data-star="off"] .star-border > i::before {
+html:is([data-fx*="star"], [data-fx*="all"]) .star-border > i::before {
   animation: none;
 }
 

@@ -12,6 +12,8 @@ const VIEWS = [["hero", null], ["studio", '[data-cam="district-studio"]'], ["con
 const LIVE = (process.argv[5] ?? "windows,halo,glow,fog,cones,wake").split(",");
 const LOAD = (process.argv[5] ?? "vignette,lamp").split(",");
 
+if (MODE === "live" && LIVE.some((n) => ["vignette", "arrival", "lamp", "cursor", "board", "star"].includes(n))) throw new Error("those are read once per page: use load, or page-cost.mjs");
+
 const median = (list) => [...list].sort((a, b) => a - b)[Math.floor(list.length / 2)];
 const show = (n) => `${n >= 0 ? "+" : ""}${n.toFixed(2)} ms`;
 
