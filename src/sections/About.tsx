@@ -1,20 +1,18 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, type ReactNode } from "react";
 import { LiveTranscript } from "@/components/LiveTranscript";
 import { adiState } from "@/lib/adi-state";
 import { WAVE_EVENT } from "@/lib/voice-state";
 
-export type Readout = { label: string; value: string };
-
-type Props = { story: readonly string[]; readouts: Readout[] };
+type Props = { story: readonly string[]; children: ReactNode };
 
 /**
  * About: the camera settles on Adi at the HQ plaza while the story "speaks"
  * itself as a live transcript. The section is a tall scroll track; the panel
  * stays pinned (CSS sticky) while the transcript plays.
  */
-export function About({ story, readouts }: Props) {
+export function About({ story, children }: Props) {
   const track = useRef<HTMLElement>(null);
 
   // Tell Adi when he's in shot. He waves once the camera has settled (see Character).
@@ -59,20 +57,7 @@ export function About({ story, readouts }: Props) {
             <div className="mt-5">
               <LiveTranscript paragraphs={story} trackRef={track} />
             </div>
-            <dl className="mt-3 grid grid-cols-2 gap-2 sm:mt-4">
-              {readouts.map((r, i) => (
-                <div
-                  key={r.label}
-                  // a lone last tile takes the whole row
-                  className={`rounded-xl border border-line bg-void/85 px-3 py-2 sm:px-4 sm:py-3 ${
-                    readouts.length % 2 && i === readouts.length - 1 ? "col-span-2" : ""
-                  }`}
-                >
-                  <dt className="text-[13px] text-paper-dim">{r.label}</dt>
-                  <dd className="mt-0.5 text-sm text-paper sm:text-[15px]">{r.value}</dd>
-                </div>
-              ))}
-            </dl>
+            {children}
           </div>
         </div>
       </div>

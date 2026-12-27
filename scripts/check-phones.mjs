@@ -82,4 +82,19 @@ await withChrome({ args: ["--hide-scrollbars"] }, async ({ send, evaluate }) => 
   const d = await evaluate(`({ more: [...document.querySelectorAll("article summary")].some((e) => e.getClientRects().length),
     details: [...document.querySelectorAll('article [aria-label="Stack"]')].filter((e) => e.getClientRects().length).length })`);
   report("desktop shows everything", { "no More control": !d.more, "all details": d.details === 3 }, d);
+
+  // A small laptop: each case file, tab included, sits clear of the header and the bottom edge.
+  await open(1258, 581, false);
+  const gaps = await evaluate(`["studio", "estate", "lab"].map((id) => { const s = document.getElementById("district-" + id);
+    window.scrollTo({ top: s.offsetTop + s.offsetParent.getBoundingClientRect().top + scrollY + 40, behavior: "instant" });
+    const r = s.querySelector("article").getBoundingClientRect(); return [r.top - document.querySelector("header").getBoundingClientRect().bottom, innerHeight - r.bottom].map(Math.round); })`);
+  report("case files fit 1258x581", { fits: gaps.flat().every((g) => g >= 0) }, gaps);
+
+  // With the city running on a phone: one canvas, and no custom cursor.
+  await send("Emulation.setDeviceMetricsOverride", { width: 390, height: 844, deviceScaleFactor: 1, mobile: true });
+  await send("Emulation.setTouchEmulationEnabled", { enabled: true });
+  await send("Page.navigate", { url: `${BASE}/?tier=1` });
+  await sleep(7000);
+  const city = await evaluate(`({ ready: document.querySelector(".stage-canvas")?.dataset.ready, canvases: document.querySelectorAll("canvas").length, cursor: !!document.querySelector(".target-cursor") })`);
+  report("phone city", { "one canvas": city.ready === "true" && city.canvases === 1, "no custom cursor": !city.cursor }, city);
 });

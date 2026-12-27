@@ -1,4 +1,5 @@
 import { Vector3 } from "three";
+import { fx } from "@/lib/fx";
 
 /**
  * The visitor's own light: whatever is near the pointer, measured from the line
@@ -7,7 +8,7 @@ import { Vector3 } from "three";
  */
 export const lamp = { uLampDir: { value: new Vector3(0, -1, 0) }, uLamp: { value: 0 } };
 
-export const LAMP = /* glsl */ `
+export const LAMP = !fx.lamp ? "float lampAt(vec3 world) { return 0.0; }" : /* glsl */ `
   uniform vec3 uLampDir;
   uniform float uLamp;
   float lampAt(vec3 world) {

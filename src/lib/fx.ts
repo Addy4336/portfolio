@@ -2,7 +2,7 @@
  * The city's looks, each of which can be switched off by name to see or
  * measure what it does: `?fx=halo,fog` turns those two off, `?fx=all` turns
  * everything off. With `?bench` the live switches are at `window.__cityFx`
- * (`vignette`, `arrival`, `cursor`, `board` and `star` are read once, so they need a reload).
+ * (`vignette`, `arrival`, `lamp`, `cursor`, `board` and `star` are read once, so they need a reload).
  */
 export const FX = ["windows", "halo", "glow", "fog", "cones", "vignette", "wake", "arrival", "flight", "ride", "lamp", "cursor", "board", "star"] as const;
 export type Fx = Record<(typeof FX)[number], boolean>;

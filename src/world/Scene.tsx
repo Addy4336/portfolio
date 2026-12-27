@@ -190,13 +190,16 @@ export default function Scene({ tier, isMobile, projects, onReady, onContextLost
   const [bloom, setBloom] = useState(quality.bloom);
   // Only reached with a forced ?tier=: otherwise reduced motion gets the still picture.
   const [still] = useState(() => window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+  useEffect(() => {
+    if (!fx.star) document.documentElement.dataset.star = "off";
+  }, []);
   const [compiled, setCompiled] = useState(false);
   const onCompiled = useCallback(() => setCompiled(true), []);
   const agents = isMobile ? Math.round(quality.agents * 0.6) : quality.agents;
 
   return (
     <>
-    {fx.cursor && !still && <TargetCursor />}
+    {fx.cursor && !still && !isMobile && <TargetCursor />}
     <Canvas
       flat
       dpr={dpr}

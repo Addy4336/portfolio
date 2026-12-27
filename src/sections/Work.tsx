@@ -26,6 +26,17 @@ function Status({ project }: { project: Project }) {
   );
 }
 
+/** Each project is a case file: a folder with its status on the tab. */
+const FILE = "rounded-b-lg rounded-tr-lg border border-line bg-void/90 p-5 sm:p-7 [@media(max-height:700px)]:md:p-5";
+
+function FileTab({ children }: { children: React.ReactNode }) {
+  return (
+    <div className="relative -mb-px flex w-fit flex-wrap items-center gap-x-4 rounded-t-lg border border-b-0 border-line bg-void/90 px-5 py-2 text-sm text-paper-dim">
+      {children}
+    </div>
+  );
+}
+
 function ProjectPanel({ project, district }: { project: Project; district: DistrictId }) {
   const code = project.links.github && (
     <a
@@ -39,68 +50,70 @@ function ProjectPanel({ project, district }: { project: Project; district: Distr
   );
   // Phones: a short card, with the rest behind "More". Desktop shows it all, reordered by `order`.
   return (
-    <article className="rounded-2xl border border-line bg-void/90 p-5 sm:p-7 md:flex md:flex-col">
-      {(project.cover ?? project.video?.poster) && (
-        // width/height reserve the space, so the card never shifts as the image loads
-        // eslint-disable-next-line @next/next/no-img-element -- static export, no image optimiser
-        <img
-          src={project.cover ?? project.video?.poster}
-          alt=""
-          width={1280}
-          height={720}
-          loading="lazy"
-          decoding="async"
-          className="mb-5 w-full rounded-xl border border-line object-cover object-top max-md:hidden md:order-first md:h-32 [@media(max-height:820px)]:md:hidden"
-        />
-      )}
-      <div className="flex flex-wrap items-center gap-x-4 text-sm text-paper-dim">
+    <article>
+      <FileTab>
         <Status project={project} />
         <span>{project.year}</span>
         <span>{DISTRICT_NAMES[district]}</span>
-      </div>
-      <h3 className="mt-3 font-display text-3xl font-semibold tracking-tight sm:text-4xl">{project.title}</h3>
-      <p className="mt-2 text-lg leading-snug text-paper">{project.tagline}</p>
-      <div className="mt-6 flex flex-wrap gap-2 md:order-last">
-        <Link
-          href={`/work/${project.slug}/`}
-          className="group inline-flex items-center gap-2 rounded-full bg-signal px-4 py-2 text-sm font-medium text-void transition-transform hover:-translate-y-0.5"
-        >
-          {project.status === "research" || project.status === "idea" ? "Read the notes" : "Read the case study"}
-          <ArrowUpRight size={15} aria-hidden />
-        </Link>
-        {project.links.live && (
-          <a
-            href={project.links.live}
-            target="_blank"
-            rel="noreferrer"
-            className="inline-flex items-center gap-2 rounded-full border border-line px-4 py-2 text-sm text-paper hover:border-paper/40"
+      </FileTab>
+      <div className={`${FILE} md:flex md:flex-col`}>
+        {(project.cover ?? project.video?.poster) && (
+          // width/height reserve the space, so the card never shifts as the image loads
+          // eslint-disable-next-line @next/next/no-img-element -- static export, no image optimiser
+          <img
+            src={project.cover ?? project.video?.poster}
+            alt=""
+            width={1280}
+            height={720}
+            loading="lazy"
+            decoding="async"
+            className="mb-5 w-full rounded-xl border border-line object-cover object-top max-md:hidden md:order-first md:h-32 [@media(max-height:820px)]:md:hidden"
+          />
+        )}
+        <h3 className="font-display text-3xl font-semibold tracking-tight sm:text-4xl [@media(max-height:700px)]:md:text-3xl">{project.title}</h3>
+        <p className="mt-2 text-lg leading-snug text-paper">{project.tagline}</p>
+        <div className="mt-6 flex flex-wrap gap-2 md:order-last [@media(max-height:700px)]:md:mt-4">
+          <Link
+            href={`/work/${project.slug}/`}
+            className="group inline-flex items-center gap-2 rounded-full bg-signal px-4 py-2 text-sm font-medium text-void transition-transform hover:-translate-y-0.5"
           >
-            <Globe size={15} aria-hidden /> Live
-          </a>
-        )}
-        {code && <span className="contents max-md:hidden">{code}</span>}
-      </div>
-      <MoreToggle about={project.title} />
-      <div className="hidden peer-open:block md:block">
-        <p className="mt-3 text-[15px] leading-relaxed text-paper-dim sm:text-base">{project.summary}</p>
-        <p className="mt-3 text-sm text-paper-dim">
-          <span className="text-paper">Role</span> · {project.role}
-        </p>
-        <StackLine stack={project.stack} className="mt-3 text-sm leading-relaxed text-paper-dim" />
-        {project.progressNote ? (
-          <p className="mt-3 text-sm text-paper">{project.progressNote}</p>
-        ) : project.progress < 1 && (
-          <div className="mt-5">
-            <div className="flex justify-between text-[13px] text-paper-dim">
-              <span>Construction</span>
-              <span>{Math.round(project.progress * 100)}%</span>
+            {project.status === "research" || project.status === "idea" ? "Read the notes" : "Read the case study"}
+            <ArrowUpRight size={15} aria-hidden />
+          </Link>
+          {project.links.live && (
+            <a
+              href={project.links.live}
+              target="_blank"
+              rel="noreferrer"
+              className="inline-flex items-center gap-2 rounded-full border border-line px-4 py-2 text-sm text-paper hover:border-paper/40"
+            >
+              <Globe size={15} aria-hidden /> Live
+            </a>
+          )}
+          {code && <span className="contents max-md:hidden">{code}</span>}
+        </div>
+        <MoreToggle about={project.title} />
+        <div className="hidden peer-open:block md:block">
+          <p className="mt-3 text-[15px] leading-relaxed text-paper-dim sm:text-base [@media(max-height:700px)]:md:text-[15px] [@media(max-height:700px)]:md:leading-normal">{project.summary}</p>
+          <p className="mt-3 text-sm text-paper-dim">
+            <span className="text-paper">Role</span> · {project.role}
+          </p>
+          <StackLine stack={project.stack} className="mt-3 text-sm leading-relaxed text-paper-dim" />
+          {project.progressNote ? (
+            <p className="mt-3 text-sm text-paper">{project.progressNote}</p>
+          ) : project.progress < 1 && (
+            <div className="mt-5">
+              <div className="flex justify-between text-[13px] text-paper-dim">
+                <span>Construction</span>
+                <span>{Math.round(project.progress * 100)}%</span>
+              </div>
+              <div className="mt-1.5 h-1 overflow-hidden rounded-full bg-paper/10">
+                <div className="h-full rounded-full bg-signal" style={{ width: `${Math.max(3, project.progress * 100)}%` }} />
+              </div>
             </div>
-            <div className="mt-1.5 h-1 overflow-hidden rounded-full bg-paper/10">
-              <div className="h-full rounded-full bg-signal" style={{ width: `${Math.max(3, project.progress * 100)}%` }} />
-            </div>
-          </div>
-        )}
-        {code && <div className="mt-5 md:hidden">{code}</div>}
+          )}
+          {code && <div className="mt-5 md:hidden">{code}</div>}
+        </div>
       </div>
     </article>
   );
@@ -110,9 +123,9 @@ function DistrictSection({ id, children }: { id: DistrictId; children: React.Rea
   const right = TEXT_SIDE[id] === "right";
   return (
     <section id={`district-${id}`} data-cam={`district-${id}`} data-cam-hold="0.6" className="relative min-h-[125svh]">
-      <div className="sticky top-0 flex min-h-svh items-end px-4 pb-4 pt-24 max-md:has-[details[open]]:static sm:px-8 md:items-center md:pb-0">
+      <div className="sticky top-0 flex min-h-svh items-end px-4 pb-4 pt-24 max-md:has-[details[open]]:static sm:px-8 md:items-center md:pb-0 [@media(max-height:700px)]:md:pt-18">
         <div className="mx-auto w-full max-w-7xl">
-          <div className={`md:w-[min(32rem,44vw)] ${right ? "md:ml-auto" : ""}`}>{children}</div>
+          <div className={`md:w-[min(32rem,44vw)] [@media(max-height:700px)]:md:w-[min(35rem,44vw)] ${right ? "md:ml-auto" : ""}`}>{children}</div>
         </div>
       </div>
     </section>
@@ -150,14 +163,15 @@ export function Work({ projects, city }: Props) {
 
       {side.length > 0 && (
       <DistrictSection id="workshop">
-        <div className="rounded-2xl border border-line bg-void/90 p-5 sm:p-7">
+        <FileTab>{DISTRICT_NAMES.workshop}</FileTab>
+        <div className={FILE}>
           <h3 className="font-display text-3xl font-semibold tracking-tight">Side projects</h3>
-          <ul className="mt-5 space-y-2">
+          <ul className="mt-5 divide-y divide-line border-y border-line">
             {side.map((p) => (
               <li key={p.slug}>
                 <Link
                   href={`/work/${p.slug}/`}
-                  className="flex items-baseline justify-between gap-4 rounded-xl border border-line px-4 py-3 hover:border-paper/30"
+                  className="flex items-baseline justify-between gap-4 py-3 hover:text-signal"
                 >
                   <span>
                     <span className="font-display">{p.title}</span>

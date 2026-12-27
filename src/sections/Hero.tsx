@@ -33,13 +33,16 @@ export function Hero({ projects }: { projects: Project[] }) {
             {site.intro}
           </p>
           <div className="mt-7 flex flex-wrap gap-2 sm:mt-8 sm:gap-3">
-            <a
-              href="#district-studio"
-              className="group inline-flex min-h-11 items-center gap-2 rounded-full bg-signal px-4 py-2.5 font-medium text-void transition-transform hover:-translate-y-0.5 sm:px-5 sm:py-3"
-            >
-              See InterviewIQ
-              <ArrowDown size={16} aria-hidden className="transition-transform group-hover:translate-y-0.5" />
-            </a>
+            <span className="star-border group relative inline-flex transition-transform hover:-translate-y-0.5">
+              <i aria-hidden />
+              <a
+                href="#district-studio"
+                className="relative inline-flex min-h-11 items-center gap-2 rounded-full bg-signal px-4 py-2.5 font-medium text-void ring-[3.5px] ring-void sm:px-5 sm:py-3"
+              >
+                See InterviewIQ
+                <ArrowDown size={16} aria-hidden className="transition-transform group-hover:translate-y-0.5" />
+              </a>
+            </span>
             {site.resume && (
               <a
                 href={site.resume}

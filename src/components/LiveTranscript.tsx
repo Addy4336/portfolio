@@ -24,7 +24,6 @@ const clock = (seconds: number) =>
  */
 export function LiveTranscript({ paragraphs, trackRef }: Props) {
   const root = useRef<HTMLDivElement>(null);
-  const body = useRef<HTMLDivElement>(null);
   const timer = useRef<HTMLSpanElement>(null);
 
   const words = useMemo(() => paragraphs.map((p) => p.split(/\s+/)), [paragraphs]);
@@ -68,16 +67,6 @@ export function LiveTranscript({ paragraphs, trackRef }: Props) {
         typing = setTimeout(() => delete el.dataset.typing, TYPING_MS);
       }
       head = next;
-      // On small screens the body is a short caption window: keep the newest
-      // word in view, like live captions do.
-      const box = body.current;
-      if (box && box.scrollHeight > box.clientHeight + 1) {
-        const current = spans[Math.max(0, next - 1)];
-        // Smooth scrolling means scrollTop lags; use the target to set the fade.
-        const target = Math.max(0, current.offsetTop - box.clientHeight * 0.55);
-        box.scrollTop = target;
-        box.dataset.scrolled = String(target > 0);
-      }
       if (timer.current) timer.current.textContent = clock(progress * 48);
     };
 
@@ -109,7 +98,7 @@ export function LiveTranscript({ paragraphs, trackRef }: Props) {
           adi@hq · <span ref={timer}>00:00</span>
         </span>
       </div>
-      <div ref={body} className="transcript-body relative space-y-4 text-[15px] leading-relaxed sm:text-[17px]">
+      <div className="space-y-4 text-[15px] leading-relaxed sm:text-[17px]">
         {words.map((paragraph, p) => (
           <p key={p}>
             {paragraph.map((word, w) => (

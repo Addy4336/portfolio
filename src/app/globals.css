@@ -114,6 +114,7 @@ html[data-tier="0"] .stage-grid {
    Checked by scripts/check-contrast.mjs. */
 .hero-vignette::before,
 #pipeline > :first-child::before,
+#experience::before,
 #work > :first-child::before {
   --column: 38rem;
   --end: calc(max(2rem, (100vw - 80rem) / 2) + var(--column));
@@ -130,12 +131,16 @@ html[data-tier="0"] .stage-grid {
     transparent calc(var(--end) + 18rem)
   );
 }
-/* These two scroll into view, so they reach past their block and fade at the top and bottom too. */
+/* These scroll into view, so they reach past their block and fade at the top and bottom too. */
 #pipeline > :first-child::before,
+#experience::before,
 #work > :first-child::before {
   --column: min(32rem, 45vw);
   inset: -9rem 0;
   mask-image: linear-gradient(transparent, #000 9rem, #000 calc(100% - 9rem), transparent);
+}
+#experience::before {
+  --column: 48rem;
 }
 #work > :first-child {
   position: relative;
@@ -160,6 +165,9 @@ html[data-tier="0"] .stage-grid {
     z-index: -1;
     pointer-events: none;
     background: linear-gradient(transparent, rgb(7 8 12 / 0.88) 7rem);
+  }
+  #experience::before {
+    background: rgb(7 8 12 / 0.92);
   }
   /* Too narrow for a side column: Work has its own card here, and Transit the floor above. */
   #pipeline > :first-child::before,
@@ -200,6 +208,69 @@ html[data-tier="0"] .stage-grid {
   }
 }
 
+/* ---- The main button's star border: a light that circles it three times, then rests ---- */
+/* The idea is React Bits' StarBorder; theirs now draws on a canvas, this is CSS. */
+/* A turning disc behind the button, clipped to a pill. No mask: that made it repaint every frame. */
+.star-border::before {
+  content: "";
+  position: absolute;
+  inset: -5px;
+  border-radius: 999px;
+  background: rgb(200 245 58 / 0.3);
+}
+.star-border > i {
+  position: absolute;
+  inset: -5px;
+  overflow: hidden;
+  border-radius: 999px;
+}
+.star-border > i::before {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 110%;
+  aspect-ratio: 1;
+  margin: -55% 0 0 -55%;
+  background: conic-gradient(transparent 80%, var(--signal) 97%, transparent);
+  opacity: 0;
+  animation: star-border 3.5s linear 3;
+}
+.star-border:hover > i::before {
+  animation: star-border-again 3.5s linear infinite;
+}
+@keyframes star-border {
+  from {
+    opacity: 1;
+    transform: rotate(0turn);
+  }
+  to {
+    opacity: 1;
+    transform: rotate(1turn);
+  }
+}
+@keyframes star-border-again {
+  from {
+    opacity: 1;
+    transform: rotate(0turn);
+  }
+  to {
+    opacity: 1;
+    transform: rotate(1turn);
+  }
+}
+html[data-star="off"] .star-border > i::before {
+  animation: none;
+}
+
+/* ---- Section shapes ---- */
+/* About: the facts are a ticket, torn at the fold. */
+.ticket {
+  mask:
+    radial-gradient(circle 0.5rem at 0 50%, transparent 97%, #000) intersect,
+    radial-gradient(circle 0.5rem at 100% 50%, transparent 97%, #000);
+}
+
 /* ---- Live transcript (About) ---- */
 /* Without JS or with reduced motion every word is simply final (paper). */
 .transcript [data-w] {
@@ -226,18 +297,6 @@ html[data-tier="0"] .stage-grid {
 }
 .transcript[data-armed] [data-w][data-s="f"] {
   color: var(--paper);
-}
-/* Phones: while the effect runs, the transcript is a short caption window
-   that follows the newest words (LiveTranscript scrolls it). */
-@media (max-width: 639px) {
-  .transcript[data-armed] .transcript-body {
-    max-height: calc(1.625em * 6);
-    overflow: hidden;
-    scroll-behavior: smooth;
-  }
-  .transcript[data-armed] .transcript-body[data-scrolled="true"] {
-    mask-image: linear-gradient(to bottom, transparent, black 38%);
-  }
 }
 .transcript [data-w][data-s="c"]::after {
   content: "";

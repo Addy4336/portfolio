@@ -5,10 +5,12 @@ import type { Project } from "@/lib/project-schema";
 import { Contact } from "@/sections/Contact";
 import { OffClock } from "@/sections/OffClock";
 import { Work } from "@/sections/Work";
-import { About, type Readout } from "@/sections/About";
+import { About } from "@/sections/About";
+import { Readouts, type Readout } from "@/sections/Readouts";
 import { Hero } from "@/sections/Hero";
 import { Experience } from "@/sections/Experience";
 import { Pipeline } from "@/sections/Pipeline";
+import { Toolbox } from "@/sections/Toolbox";
 
 /** HQ readouts for the About section, derived from the project files. */
 function readoutsFor(projects: Project[]): Readout[] {
@@ -28,9 +30,12 @@ export default function Home() {
   return (
     <main>
       <Hero projects={projects} />
-      <About story={site.story} readouts={readoutsFor(projects)} />
+      <About story={site.story}>
+        <Readouts readouts={readoutsFor(projects)} />
+      </About>
       <Experience jobs={site.experience} schools={site.education} />
-      <Pipeline stages={site.pipeline} toolbox={site.toolbox} />
+      <Pipeline stages={site.pipeline} />
+      <Toolbox tools={site.toolbox} />
       <Work projects={projects} city={assignDistricts(projects)} />
       <OffClock items={site.offClock} />
       <Contact

@@ -58,7 +58,12 @@ export function Contact({ name, availability, location, joining, email, resume, 
         <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-4 text-sm text-paper-dim">
           <p>
             © {name}. The whole city is drawn in code with three.js and React
-            Three Fiber: not a single 3D model was downloaded.
+            Three Fiber: not a single 3D model was downloaded. The cursor, station board and button
+            light are adapted from{" "}
+            <a href="https://reactbits.dev" target="_blank" rel="noreferrer" className="text-paper underline underline-offset-4">
+              React Bits
+            </a>
+            .
           </p>
           <BackToTop />
         </div>

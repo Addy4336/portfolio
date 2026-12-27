@@ -5,7 +5,6 @@ import { useEffect, useMemo, useRef } from "react";
 import { Box3, Mesh, MeshBasicMaterial, Raycaster, RingGeometry, Vector2, Vector3 } from "three";
 import { DISTRICT_NAMES, pickableDistricts, type CityProject, type DistrictId } from "@/lib/districts";
 import { hoverState, type CityTarget } from "@/lib/hover-state";
-import { fx } from "@/lib/fx";
 import { isCityTarget, listenToPointer, pointerState } from "@/lib/pointer-state";
 import { BOOKING_EVENT, VILLA_TOGGLE_EVENT } from "@/lib/estate-state";
 import { LAB_ASOF_EVENT } from "@/lib/lab-state";
@@ -222,6 +221,14 @@ export function CityPicker({ projects }: { projects: CityProject[] }) {
     [],
   );
 
+  /** Only offer a flight to a section the page has, and not to the one you are in. */
+  const offered = (t: Target) => {
+    if (!t.flyTo) return true;
+    const r = document.querySelector(`[data-cam="${t.flyTo}"]`)?.getBoundingClientRect();
+    const middle = window.innerHeight / 2;
+    return !!r && !(r.top < middle && r.bottom > middle);
+  };
+
   const pick = (ndcX: number, ndcY: number): Target | null => {
     tmp.ndc.set(ndcX, -ndcY);
     ray.setFromCamera(tmp.ndc, camera);
@@ -237,7 +244,7 @@ export function CityPicker({ projects }: { projects: CityProject[] }) {
         bestDist = d;
       }
     }
-    return best;
+    return best && offered(best) ? best : null;
   };
   /** Where a box is on screen, kept inside the window. */
   const outline = (b: Box3) => {
@@ -293,19 +300,17 @@ export function CityPicker({ projects }: { projects: CityProject[] }) {
     let hit: Target | null = null;
     if (pointerState.fine && pointerState.active && pointerState.overCity && !document.hidden) {
       hit = pick(pointerState.x, pointerState.y);
-      // only offer a fly-to when the page actually has that section
-      if (hit?.flyTo && !document.querySelector(`[data-cam="${hit.flyTo}"]`)) hit = null;
     }
     if (hit?.id !== hoverState.target?.id) {
       hoverState.target = hit;
-      if (hit) document.documentElement.dataset.cityHover = "";
+      if (hit) document.documentElement.dataset.cityHover = hit.id;
       else delete document.documentElement.dataset.cityHover;
       hoverState.wake?.();
     }
     if (hit) outline(hit.box);
 
     // the visitor's light: on over the city, off over the page's own text
-    const lit = pointerState.fine && pointerState.overCity && fx.lamp ? boot.value : 0;
+    const lit = pointerState.fine && pointerState.overCity ? boot.value : 0;
     lamp.uLamp.value += (lit - lamp.uLamp.value) * (1 - Math.exp(-delta * 8));
     if (lit) {
       tmp.corner.set(pointerState.x, -pointerState.y, 0.5).unproject(camera).sub(camera.position).normalize();

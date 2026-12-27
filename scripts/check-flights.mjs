@@ -21,29 +21,29 @@ await withChrome({ headless: false, args: ["--disable-features=CalculateNativeWi
   };
   const mouse = (type, x, y, extra = {}) => page.send("Input.dispatchMouseEvent", { type, x, y, button: "none", ...extra });
   // The first point of the city that offers this place.
-  const findPlace = async (title) => {
+  const findPlace = async (id) => {
     for (let y = 90; y < 560; y += 14) for (let x = 1240; x > 620; x -= 20) {
       await mouse("mouseMoved", x, y);
       await sleep(18);
-      if ((await page.evaluate(`document.documentElement.dataset.cityHover !== undefined ? document.querySelector(".target-cursor__label b").textContent : ""`)) !== title) continue;
+      if ((await page.evaluate("document.documentElement.dataset.cityHover")) !== id) continue;
       return [x, y];
     }
-    throw new Error(`nothing in the city offers "${title}"`);
+    throw new Error(`nothing in the city offers "${id}"`);
   };
   const click = async ([x, y]) => {
     await page.evaluate("__log.length = 0; window.__locked = document.documentElement.classList.contains('lenis-locked')");
     await mouse("mousePressed", x, y, { button: "left", clickCount: 1 });
     await mouse("mouseReleased", x, y, { button: "left", clickCount: 1 });
   };
-  const clickPlace = async (title) => click(await findPlace(title));
+  const clickPlace = async (id) => click(await findPlace(id));
   // The city drifts, so a click on the edge of a building can miss.
-  const flyToPlace = async (title) => {
+  const flyToPlace = async (id) => {
     for (let tries = 0; tries < 3; tries++) {
-      await clickPlace(title);
+      await clickPlace(id);
       await sleep(100);
       if (await page.evaluate("__cityCamera().flying")) return;
     }
-    throw new Error(`clicking "${title}" started no flight`);
+    throw new Error(`clicking "${id}" started no flight`);
   };
   const camera = () => page.evaluate("__cityCamera()");
   const turned = (a, b) => (2 * Math.acos(Math.min(1, Math.abs(a.quaternion.reduce((sum, v, i) => sum + v * b.quaternion[i], 0)))) * 180) / Math.PI;
@@ -64,7 +64,8 @@ await withChrome({ headless: false, args: ["--disable-features=CalculateNativeWi
 
   await page.send("Emulation.setDeviceMetricsOverride", { width: 1258, height: 581, deviceScaleFactor: 1, mobile: false });
   await open(false);
-  await flyToPlace("InterviewIQ");
+  await flyToPlace("studio");
+  check((await page.evaluate(`getComputedStyle(document.body).cursor + document.querySelector(".target-cursor__label b").textContent`)) === "noneInterviewIQ", "the custom cursor replaces the pointer and names the building");
   await sleep(3000);
   const log = await page.evaluate("__log");
   const flying = log.filter((f) => f[3]);
@@ -77,7 +78,7 @@ await withChrome({ headless: false, args: ["--disable-features=CalculateNativeWi
   // "Play the trip" locks the page; a click on the city has to win.
   await page.evaluate("document.querySelector('#pipeline').scrollIntoView({ behavior: 'instant' })");
   await sleep(2500);
-  const hq = await findPlace("HQ");
+  const hq = await findPlace("hq");
   await page.evaluate("[...document.querySelectorAll('#pipeline button')].find((b) => b.textContent.includes('Play the trip')).click()");
   await sleep(300);
   await click(hq);
@@ -91,7 +92,7 @@ await withChrome({ headless: false, args: ["--disable-features=CalculateNativeWi
   ]) {
     await page.evaluate("window.scrollTo({ top: 0, behavior: 'instant' })");
     await sleep(3000);
-    await flyToPlace("InterviewIQ");
+    await flyToPlace("studio");
     await sleep(600);
     await page.evaluate(`window.__input = 0; for (const t of ["wheel", "keydown"]) addEventListener(t, () => { __input ||= performance.now(); }, { once: true, capture: true })`);
     await act();
@@ -143,7 +144,9 @@ await withChrome({ headless: false, args: ["--disable-features=CalculateNativeWi
   await page.send("Emulation.setDeviceMetricsOverride", { width: 1258, height: 581, deviceScaleFactor: 1, mobile: false });
 
   await open(true);
-  await clickPlace("InterviewIQ");
+  const named = await findPlace("studio");
+  check(!(await page.evaluate(`!!document.querySelector(".target-cursor") || document.documentElement.hasAttribute("data-target-cursor")`)), "reduced motion: the normal pointer");
+  await click(named);
   await sleep(1500);
   const still = await page.evaluate("__log");
   check(!still.some((f) => f[3]), "reduced motion: no flight");
