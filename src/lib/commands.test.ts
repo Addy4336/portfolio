@@ -94,6 +94,8 @@ const PHRASES: [string, Intent][] = [
 const CASTS: Record<Broadcast["id"], string[]> = {
   who: ["who are you", "who is Aditya Mishra", "introduce yourself", "who's Adi", "who is Eddie", "who is Audi"],
   interviewiq: ["tell me about InterviewIQ", "what does interview iq do", "explain InterviewIQ", "what is interview I Q", "what is interview ike you"],
+  nexstate: ["tell me about NexState", "what does next state do", "explain NexState", "what is next estate"],
+  vaanidesk: ["tell me about VaaniDesk", "what does vani desk do", "explain VaaniDesk", "what is funny desk"],
   "voice-pipeline": ["how does the voice agent work", "explain your voice pipeline", "how do your voice agents work", "how does your boys pipeline work", "voice pipe line"],
   "hardest-bug": ["what's the worst bug you had", "tell me about a tricky bug", "toughest bug", "what was the hardest bag", "what was the hottest bug"],
   "free-tiers": ["why do you use free tiers", "why build on a free tier", "why is everything free", "why free tears", "why free tires"],

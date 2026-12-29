@@ -24,6 +24,14 @@ The words live in `content/tower.ts`. If you say something different, change the
 
 > InterviewIQ is a voice interviewer. You pick a role and a difficulty, then have a real spoken interview. It probes your answers, tests your claims, and ends with a scored report and your full transcript. It's live, so you can try it.
 
+**`nexstate.mp3`** What is NexState?
+
+> NexState is a furnished rentals platform for India that I built alone. You walk through a 3D villa, search in plain English, and book with a price worked out on the server. Staff run the listings and bookings from their own admin app.
+
+**`vaanidesk.mp3`** What is VaaniDesk?
+
+> VaaniDesk is an AI phone receptionist for small businesses. It answers in Gujarati, Hindi or English, and books the appointment. The model can only propose a slot. Code reads it back, waits for a yes, and only then saves it.
+
 **`voice-pipeline.mp3`** How does your voice pipeline work?
 
 > Your voice streams in, and speech to text runs live. Turn detection decides when you've finished, so a thinking pause doesn't count. The plan lives in code, the model writes the reply, and it's spoken back sentence by sentence.

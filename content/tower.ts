@@ -5,7 +5,7 @@ import type { CameraKeyName } from "../src/world/cameraKeys";
  * next build finds it (docs/recording.md has the scripts). Until then the words are shown as captions.
  */
 export type Broadcast = {
-  id: "who" | "interviewiq" | "voice-pipeline" | "hardest-bug" | "free-tiers" | "policydrift" | "looking-for" | "this-city";
+  id: "who" | "interviewiq" | "nexstate" | "vaanidesk" | "voice-pipeline" | "hardest-bug" | "free-tiers" | "policydrift" | "looking-for" | "this-city";
   question: string;
   /** 28 to 50 words: 10 to 20 seconds read aloud. */
   answer: string;
@@ -29,6 +29,22 @@ export const broadcasts: readonly Broadcast[] = [
     answer:
       "InterviewIQ is a voice interviewer. You pick a role and a difficulty, then have a real spoken interview. It probes your answers, tests your claims, and ends with a scored report and your full transcript. It's live, so you can try it.",
     flyTo: "district-studio",
+  },
+  {
+    // source: content/projects/nexstate.mdx, summary and role
+    id: "nexstate",
+    question: "What is NexState?",
+    answer:
+      "NexState is a furnished rentals platform for India that I built alone. You walk through a 3D villa, search in plain English, and book with a price worked out on the server. Staff run the listings and bookings from their own admin app.",
+    flyTo: "district-estate",
+  },
+  {
+    // source: content/projects/vaanidesk.mdx, summary and proof
+    id: "vaanidesk",
+    question: "What is VaaniDesk?",
+    answer:
+      "VaaniDesk is an AI phone receptionist for small businesses. It answers in Gujarati, Hindi or English, and books the appointment. The model can only propose a slot. Code reads it back, waits for a yes, and only then saves it.",
+    flyTo: "district-exchange",
   },
   {
     // source: content/site.ts, pipeline (listen, think, speak)

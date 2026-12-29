@@ -60,6 +60,8 @@ const FIXED: [Intent, string[]][] = [
 const CAST_WORDS: Record<Broadcast["id"], string[]> = {
   who: ["who adi", "whos adi", "who aditya", "who he", "who you", "who eddie", "who addy", "who audi", "introduce yourself"],
   interviewiq: ["interviewiq", "interview iq", "interview i q", "interview ike you", "interview project"].flatMap((name) => [`what ${name}`, `about ${name}`, `explain ${name}`]),
+  nexstate: ["nexstate", "nex state", "next state", "next estate"].flatMap((name) => [`what ${name}`, `about ${name}`, `explain ${name}`]),
+  vaanidesk: ["vaanidesk", "vaani desk", "vani desk", "funny desk", "phone agent", "ai receptionist"].flatMap((name) => [`what ${name}`, `about ${name}`, `explain ${name}`]),
   "voice-pipeline": ["voice pipeline", "voice pipe line", "boys pipeline", "voice pipe lying", "voice agent work", "voice agents work", "how pipeline work", "how pipeline works"],
   "hardest-bug": ["hardest", "worst", "toughest", "trickiest", "tricky"].flatMap((how) => [`${how} bug`, `${how} problem`]).concat("hardest bag", "hardest bugs", "hottest bug"),
   "free-tiers": ["free tier", "free tiers", "why free", "free tears", "free tires", "free tyres"],
