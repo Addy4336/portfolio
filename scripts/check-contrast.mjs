@@ -116,7 +116,8 @@ await withChrome({ args: ["--hide-scrollbars"] }, async ({ send, evaluate, waitF
 });
 
 // A selector that stops matching must not look like a pass. Transit's and Hero's intros are hidden on phones and short screens.
-const HIDDEN = new Set(["390x844 hero intro", "390x844 transit intro", "1258x581 transit intro", "1258x581 hero intro"]);
+// The hero's small counts give way to the command bar on windows under 860 px high.
+const HIDDEN = new Set(["390x844 hero intro", "390x844 transit intro", "1258x581 transit intro", "1258x581 hero intro", "1258x581 hero status"]);
 for (const [w, h] of SIZES) for (const { name, texts } of VIEWS) for (const label of Object.keys(texts)) {
   const key = `${w}x${h} ${name} ${label}`;
   if (!worst.has(key) && !HIDDEN.has(key)) worst.set(key, { margin: 0, contrast: 0, need: 0, word: "(not on screen)" });

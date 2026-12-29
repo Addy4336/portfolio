@@ -2,6 +2,20 @@
 
 One entry per phase: what changed, why, and what was kept on purpose. The rules are in [DESIGN.md](../DESIGN.md).
 
+## VaaniDesk's own district: the Call Exchange (30 December 2026)
+
+Pictures: [1258x581](design/exchange-1258.webp), [390x844](design/exchange-390.webp)
+
+- **Adi's correction:** VaaniDesk is a main project, so it no longer stands under "Side projects". Workshop Row and its empty plots are gone.
+- **The district:** a clinic's front desk at night. Its film plays on the roof, the phone rings, the three languages are lit over the window, and a door leads to the live site.
+- **The toy:** ring the phone (click it, or type "ring the phone"). A card shows the rule that matters: the model proposes, code reads it back, and only a yes saves it. It says "Demo, not a real call".
+- **Scaffolding at the back corner,** because the page says projects in progress still have some.
+- **Four districts, four projects.** A fifth project stops the build with a clear message until the city gets another district.
+- The 30-second page lists all four and still prints on one sheet, Letter or A4.
+- The hero's small counts are hidden on windows under 860 px high, where the command bar covered them.
+- The share picture and the two still pictures were taken again.
+- Fixed: a very quick Tab after Escape in the command bar was undone one frame later.
+
 ## Phase 3A: ask the city (29 December 2026)
 
 Pictures: [1258x581](design/phase3a-bar-1258.webp), [1440x900](design/phase3a-bar-1440.webp), [390x844](design/phase3a-bar-390.webp)

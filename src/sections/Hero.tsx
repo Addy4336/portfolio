@@ -62,7 +62,7 @@ export function Hero({ projects }: { projects: Project[] }) {
           >
             In a hurry? The 30-second version
           </Link>
-          <div className="mt-4 max-w-md sm:mt-6">
+          <div className="mt-4 max-w-md sm:mt-6 [@media(max-height:860px)]:md:hidden">
             <CityStatus districts={districts} live={live} />
           </div>
         </div>

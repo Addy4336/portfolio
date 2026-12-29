@@ -226,6 +226,10 @@ First load **144.4 KB** (145.0 before): the sound code now loads after the page,
 
 `check-flights` failed once in three runs of the same build, then passed 18 of 18 twice. It drives a visible Chrome window, so leave the laptop alone while it runs.
 
+### The Call Exchange
+
+VaaniDesk's own district adds 9 draw calls to the hero (68 to 77), all in the Districts group. Its film is a silent 381 KB loop, fetched only near the district.
+
 ## Bundle
 
 First load 145.0 KB, unchanged. Loaded later: 309.5 KB (303.4 before).

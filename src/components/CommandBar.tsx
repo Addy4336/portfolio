@@ -95,7 +95,10 @@ export function CommandBar({ projects }: { projects: CityProject[] }) {
   /** Closes for a keyboard: the focus goes back to where the bar was opened from. */
   const closeToBar = () => {
     close();
+    const from = document.activeElement;
     requestAnimationFrame(() => {
+      // a quick Tab has already moved on: leave it there
+      if (document.activeElement !== from && document.activeElement !== document.body) return;
       if (opener.current?.offsetParent) return opener.current.focus();
       returning.current = true; // the input opens the bar when it is focused
       input.current?.focus();

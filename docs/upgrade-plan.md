@@ -634,7 +634,7 @@ The districts already have working toys, so this is about arriving in the real p
 - **Open the products in a new tab. Don't embed them.** InterviewIQ needs a mic and a login, which often break inside a frame. NexState would run a second 3D scene on the same page.
 - The button must be a real link, because browsers block tabs opened after an animation.
 - Case-study pages: the district's screen grows into the page's hero image, so the click feels like one move.
-- **Give this city its own kiosk on Workshop Row** with a short case study: the laptop problem, the numbers before and after, how commands work. "44 fps with no glow, to this" is a story an engineer will read.
+- **Give this city its own place** (Workshop Row is gone since 30 December 2026: VaaniDesk's Call Exchange stands there) with a short case study: the laptop problem, the numbers before and after, how commands work. "44 fps with no glow, to this" is a story an engineer will read.
 
 ### 4B. Phones, second pass
 
@@ -694,7 +694,7 @@ agent attributes ──► browser: which stage it's in, which place to show
 - **Agent on LiveKit Cloud, with the LiveKit Agents framework (Python).** The free plan includes one agent deployment, and InterviewIQ's Pipecat bot runs elsewhere, so the slot should be free. You then have both major voice frameworks in public. Don't add it to the InterviewIQ server: a busy portfolio could take down your best demo.
 - **Endpoint inside the site.** Remove `output: "export"` in this phase only. Pages still prebuild as static, and the site gains one function. `bundle-report.mjs` and `npm run preview` read `out/`, so both need updating.
 - **`gpt-oss-20b` as the tower's model.** InterviewIQ uses `gpt-oss-120b`, and Groq's limits are per model and shared across your organisation, so this keeps the two apart. Check which model InterviewIQ falls back to.
-- **One tool only: `show_place(place)`**, with a fixed list: `hq, transit, studio, estate, lab, workshop, tower`. The agent sets an attribute on itself, the browser checks it against the list and turns it into the same `Intent` phase 3 uses. No web access, no email, no database.
+- **One tool only: `show_place(place)`**, with a fixed list: `hq, transit, studio, estate, lab, exchange, tower`. The agent sets an attribute on itself, the browser checks it against the list and turns it into the same `Intent` phase 3 uses. No web access, no email, no database.
 - **It says it's an AI**, in its first line. It never claims to be you.
 
 ### Cost and limits
