@@ -321,9 +321,9 @@ html:is([data-fx*="star"], [data-fx*="all"]) .star-border > i::before {
 /* A lit window behind each word of the closing sentence. The text itself never changes. */
 [data-window] {
   position: absolute;
-  inset: -0.1em -0.14em;
+  inset: 0.02em -0.05em;
   opacity: 0;
-  background: rgb(237 234 226 / 0.2);
+  background: rgb(255 190 120 / 0.24);
 }
 /* The city around "Send a signal" dims, but stays in view. */
 [data-quiet] {

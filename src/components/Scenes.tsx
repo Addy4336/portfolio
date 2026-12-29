@@ -54,15 +54,16 @@ export default function Scenes() {
 
       // Experience: the line is drawn down to a fixed height on the screen, and lights each stop as it gets there.
       if (fx.route) {
-        const line = "[data-route]";
+        const [line] = $("[data-route]");
+        const trigger = line.parentElement!; // the line itself starts with no height to measure
         const stops = $("[data-stop]");
         if (touch) {
           gsap
-            .timeline({ scrollTrigger: { trigger: line, start: "top 70%", once: true } })
+            .timeline({ scrollTrigger: { trigger, start: "top 70%", once: true } })
             .fromTo(line, { scaleY: 0 }, { scaleY: 1, duration: 1.2, ease: "power1.inOut" })
             .to(stops, { opacity: 1, duration: 0.2, stagger: 1 / stops.length }, 0.1);
         } else {
-          gsap.fromTo(line, { scaleY: 0 }, { scaleY: 1, ease: "none", scrollTrigger: { trigger: line, start: "top 65%", end: "bottom 65%", scrub: true } });
+          gsap.fromTo(line, { scaleY: 0 }, { scaleY: 1, ease: "none", scrollTrigger: { trigger, start: "top 65%", end: "bottom 65%", scrub: true } });
           for (const stop of stops) {
             gsap.to(stop, { opacity: 1, duration: 0.2, scrollTrigger: { trigger: stop, start: "center 65%", toggleActions: "play none none reverse" } });
           }
