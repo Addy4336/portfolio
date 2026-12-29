@@ -28,6 +28,7 @@ import { Ground } from "./city/Ground";
 import { HQ, hqBuildings } from "./city/HQ";
 import { generateBuildings } from "./city/layout";
 import { Packet } from "./city/Packet";
+import { RadioTower } from "./city/RadioTower";
 import { Stations } from "./city/Stations";
 import { palette } from "./palette";
 import { Precompile } from "./Precompile";
@@ -169,6 +170,7 @@ function City({
       {stage >= 3 && (
         <>
           <group name="offclock"><OffClock items={site.offClock} /></group>
+          <group name="tower"><RadioTower /></group>
           <group name="flare"><Flare /><Arrival /></group>
           <group name="looks"><Glow projects={projects} bloom={bloom} still={still} /><Air /></group>
         </>
