@@ -1,0 +1,81 @@
+---
+title: VaaniDesk
+tagline: An AI phone receptionist that books in Gujarati, Hindi or English
+summary: >-
+  Small businesses miss calls when they're busy or closed. VaaniDesk answers the phone in
+  Gujarati, Hindi or English, answers questions from the business's own FAQs, offers free
+  slots and books the appointment. Owners set up their agent in a web app and see every
+  call, transcript and booking.
+status: building
+progress: 0.9
+progressNote: "Live calls work while the voice server is on. The video below always works."
+proof: "The model can only propose a booking. Code reads it back, waits for a yes, then saves it."
+category: side
+district: workshop
+year: 2026
+role: Solo build. Phone and browser voice agent, web app and database
+stack: [Python, FastAPI, Pipecat, Plivo, Deepgram Nova-3, Gemini 3.1 Flash-Lite, Groq, Next.js 16, React 19, Supabase]
+links:
+  live: https://vaani-desk-ten.vercel.app/try
+  github: https://github.com/Addy4336/vaani-desk
+video:
+  src: /projects/vaanidesk/demo.mp4
+  poster: /projects/vaanidesk/poster.jpg
+  aspect: 1.7778
+  caption: "Based on a real test call to a demo clinic, shortened and lightly rewritten, with the waits cut out. I re-recorded the caller's lines; the agent's lines use the voice it has on the phone. Turn the sound on."
+order: 4
+---
+
+## The problem
+
+A clinic has closed for the day and someone calls at 8:42 PM. Nobody picks up, and the patient
+may simply call the next clinic. A receptionist that never closes would fix that, but only if it speaks the
+caller's language and never says "booked" when nothing was saved.
+
+## How it works
+
+The caller picks a language from a short menu. Plivo streams the call to a Pipecat pipeline,
+which turns speech into text, lets the model look up free slots and propose one, and speaks
+the reply. The same agent also runs in the browser, so you can test it without a phone line.
+
+```text
+Phone   ─► Plivo ─► /answer  (signature check, spend limits)
+                      └─► audio stream ─┐
+Browser ─► WebRTC ──────────────────────┴─► one Pipecat pipeline per call
+
+speech ─► Deepgram Nova-3 ─► Gemini 3.1 Flash-Lite ─► voice
+                              │  (Groq gpt-oss-120b as backup)
+                              └─ free slots · propose booking · confirm booking
+
+calls, transcripts, bookings ─► Supabase ─► the owner's web app
+```
+
+## Decisions that mattered
+
+- **The model can't book anything by itself.** It can only propose. Code reads the details
+  back, waits for the caller's yes, and only then saves. Changing the details starts again.
+- **The database has the last word.** A unique index on the slot means two calls racing for
+  11:00 can't both get it.
+- **A second model when the first is slow.** If there's no answer after one second, the same
+  request also goes to a backup model, and the first reply wins.
+- **Limits before cost.** Calls use prepaid credit, so daily limits per caller and
+  overall are checked before any audio stream opens, and every call has a hard time limit.
+- **Little stored about callers.** A phone number is kept only as a salted hash and its last
+  four digits, and every table has row-level security.
+
+## Honest limitations
+
+- **The voice server runs on my laptop.** The website is always up, but calls only connect
+  while the server is on. The demo page checks this and tells you.
+- **Replies take about 2.4 seconds** (the median of 34 replies in simulated phone calls; the
+  slowest was 4.9). Real calls add network delay.
+- **One language per call.** It doesn't switch halfway through.
+- **Lightly tested.** I've booked by phone in all three languages, but Hindi and English
+  haven't been tried by other callers, and no native Gujarati speaker has reviewed it.
+
+## What I'd change next
+
+- **Move the voice server to an always-on host in India,** so the demo no longer depends on
+  my laptop.
+- **Test with more real callers,** especially in Hindi and English, and have a native speaker
+  review the Gujarati.

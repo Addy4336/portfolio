@@ -177,7 +177,7 @@ export function Work({ projects, city }: Props) {
                     <span className="font-display">{p.title}</span>
                     <span className="mt-0.5 block text-sm text-paper-dim">{p.tagline}</span>
                   </span>
-                  <span className="text-[13px] text-paper-dim">{statusLabel[p.status]}</span>
+                  <span className="shrink-0 text-[13px] text-paper-dim">{statusLabel[p.status]}</span>
                 </Link>
               </li>
             ))}

@@ -93,6 +93,7 @@ export default async function WorkPage({ params }: { params: Promise<Params> }) 
                 )}
               </div>
             )}
+            {project.progressNote && <p className="mt-3 text-sm text-paper">{project.progressNote}</p>}
           </div>
         </div>
       </section>
