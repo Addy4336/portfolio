@@ -31,6 +31,14 @@ const CASES = {
     await restartStar(page);
     await sleep(end - Date.now());
   },
+  // a steady scroll through the four scroll scenes: About and Experience, then Work to the end
+  scenes: async (page, end) => {
+    const start = Date.now();
+    const [a, b, c, d] = await page.evaluate(`["#about", "#pipeline", "#district-studio", "footer"].map((s) => document.querySelector(s).getBoundingClientRect().top + scrollY)`);
+    for (let u; (u = (Date.now() - start) / (end - start)) < 1; await sleep(16)) {
+      await page.evaluate(`scrollTo({ top: ${u < 0.5 ? a + (b - a) * u * 2 : c + (d - c) * (u * 2 - 1)}, behavior: "instant" })`);
+    }
+  },
   // the pointer light, cursor and star at once
   all: async (page, end) => {
     await restartStar(page);
@@ -47,7 +55,7 @@ await withChrome({ headless: false, args: ["--disable-features=CalculateNativeWi
     const ms = { on: [], off: [] };
     const fps = { on: [], off: [] };
     for (const side of Array(ROUNDS).fill(["on", "off", "off", "on"]).flat()) {
-      await page.send("Page.navigate", { url: `${BASE}/?tier=1&bench${side === "off" ? `&fx=${name === "all" ? "lamp,cursor,board,star" : name}` : ""}` });
+      await page.send("Page.navigate", { url: `${BASE}/?tier=1&bench${side === "off" ? `&fx=${{ all: "lamp,cursor,board,star", scenes: "about,card,route,quiet" }[name] ?? name}` : ""}` });
       if (!(await page.waitFor(`!!document.querySelector('.stage-canvas[data-ready="true"]') && !!window.__cityFps`, 30_000))) throw new Error("city never became ready");
       await sleep(2200);
       const from = await busy();

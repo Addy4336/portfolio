@@ -3,16 +3,19 @@ type School = { org: string; degree: string; place: string; dates: string; note:
 
 /** A stop on the line down the left. */
 const Stop = () => (
-  <span aria-hidden className="absolute -left-8 top-1.5 size-4 rounded-full border-2 border-paper bg-void sm:-left-12" />
+  <span aria-hidden className="absolute -left-8 top-1.5 size-4 rounded-full border-2 border-paper bg-void sm:-left-12">
+    <span data-stop="" className="absolute inset-0.5 rounded-full bg-paper opacity-0" />
+  </span>
 );
 
-/** Experience and education as stops on one line, from content/site.ts (the résumé's own wording). */
+/** Experience and education as stops on one line, from content/site.ts (the résumé's own wording). The route scene draws the bright line (see Scenes). */
 export function Experience({ jobs, schools }: { jobs: readonly Job[]; schools: readonly School[] }) {
   return (
     <section id="experience" aria-labelledby="experience-title" className="relative px-4 py-24 sm:px-8">
       <div className="mx-auto max-w-7xl">
         <div className="relative max-w-3xl pl-8 sm:pl-12">
           <span className="absolute bottom-2 left-[7px] top-3 w-0.5 bg-paper/20" aria-hidden />
+          <span data-route="" className="absolute bottom-2 left-[7px] top-3 w-0.5 origin-top bg-paper" style={{ transform: "scaleY(0)" }} aria-hidden />
           <h2 id="experience-title" className="font-display text-3xl font-semibold tracking-tight sm:text-4xl">
             Where I&apos;ve shipped agents.
           </h2>

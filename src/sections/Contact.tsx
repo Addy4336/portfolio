@@ -19,6 +19,7 @@ export function Contact({ name, availability, location, joining, email, resume, 
   return (
     <>
       <section id="contact" data-cam="contact" aria-labelledby="contact-title" className="relative flex min-h-[110svh] items-end px-4 pb-16 pt-24 sm:px-8 md:items-center">
+        <span data-quiet="" aria-hidden />
         <div className="mx-auto w-full max-w-7xl">
           <div className="max-w-xl">
             <h2 id="contact-title" className="font-display text-5xl font-semibold tracking-tight sm:text-7xl">
@@ -62,6 +63,10 @@ export function Contact({ name, availability, location, joining, email, resume, 
             light are adapted from{" "}
             <a href="https://reactbits.dev" target="_blank" rel="noreferrer" className="text-paper underline underline-offset-4">
               React Bits
+            </a>
+            , and the scroll scenes run on{" "}
+            <a href="https://gsap.com" target="_blank" rel="noreferrer" className="text-paper underline underline-offset-4">
+              GSAP
             </a>
             .
           </p>

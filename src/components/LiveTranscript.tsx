@@ -21,12 +21,14 @@ const clock = (seconds: number) =>
  * "interim" results, then settle to white "final" text, with a caret on the
  * latest word. Every word is in the HTML from the start (readable without JS,
  * by screen readers, and with reduced motion); the effect only restyles them.
+ * The last sentence has a window behind each word, which the About scene lights (see Scenes).
  */
 export function LiveTranscript({ paragraphs, trackRef }: Props) {
   const root = useRef<HTMLDivElement>(null);
   const timer = useRef<HTMLSpanElement>(null);
 
   const words = useMemo(() => paragraphs.map((p) => p.split(/\s+/)), [paragraphs]);
+  const closing = paragraphs[paragraphs.length - 1].split(/(?<=[.!?])\s+/).at(-1)!.split(/\s+/).length;
   const total = words.reduce((n, p) => n + p.length, 0);
 
   useEffect(() => {
@@ -102,8 +104,9 @@ export function LiveTranscript({ paragraphs, trackRef }: Props) {
         {words.map((paragraph, p) => (
           <p key={p}>
             {paragraph.map((word, w) => (
-              <span key={w}>
-                <span data-w="">{word}</span>{" "}
+              <span key={w} className="relative">
+                {p === words.length - 1 && w >= paragraph.length - closing && <i data-window="" aria-hidden />}
+                <span data-w="" className="relative">{word}</span>{" "}
               </span>
             ))}
           </p>

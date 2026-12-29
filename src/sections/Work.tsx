@@ -31,7 +31,7 @@ const FILE = "rounded-b-lg rounded-tr-lg border border-line bg-void/90 p-5 sm:p-
 
 function FileTab({ children }: { children: React.ReactNode }) {
   return (
-    <div className="relative -mb-px flex w-fit flex-wrap items-center gap-x-4 rounded-t-lg border border-b-0 border-line bg-void/90 px-5 py-2 text-sm text-paper-dim">
+    <div data-part="tab" className="relative -mb-px flex w-fit flex-wrap items-center gap-x-4 rounded-t-lg border border-b-0 border-line bg-void/90 px-5 py-2 text-sm text-paper-dim">
       {children}
     </div>
   );
@@ -50,13 +50,13 @@ function ProjectPanel({ project, district }: { project: Project; district: Distr
   );
   // Phones: a short card, with the rest behind "More". Desktop shows it all, reordered by `order`.
   return (
-    <article>
+    <article data-card="">
       <FileTab>
         <Status project={project} />
         <span>{project.year}</span>
         <span>{DISTRICT_NAMES[district]}</span>
       </FileTab>
-      <div className={`${FILE} md:flex md:flex-col`}>
+      <div data-part="file" className={`${FILE} md:flex md:flex-col`}>
         {(project.cover ?? project.video?.poster) && (
           // width/height reserve the space, so the card never shifts as the image loads
           // eslint-disable-next-line @next/next/no-img-element -- static export, no image optimiser
@@ -72,7 +72,7 @@ function ProjectPanel({ project, district }: { project: Project; district: Distr
         )}
         <h3 className="font-display text-3xl font-semibold tracking-tight sm:text-4xl [@media(max-height:700px)]:md:text-3xl">{project.title}</h3>
         <p className="mt-2 text-lg leading-snug text-paper">{project.tagline}</p>
-        <div className="mt-6 flex flex-wrap gap-2 md:order-last [@media(max-height:700px)]:md:mt-4">
+        <div data-part="actions" className="mt-6 flex flex-wrap gap-2 md:order-last [@media(max-height:700px)]:md:mt-4">
           <Link
             href={`/work/${project.slug}/`}
             className="group inline-flex items-center gap-2 rounded-full bg-signal px-4 py-2 text-sm pointer-coarse:min-h-11 font-medium text-void transition-transform hover:-translate-y-0.5"
