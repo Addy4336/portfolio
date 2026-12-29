@@ -116,17 +116,20 @@ export function CommandBar({ projects, recorded }: { projects: CityProject[]; re
     return runCommand(texts, { projects, show: setTurn, visit: router.push }, listened);
   };
 
+  // No recordings, no audio channel: opening one can pause a phone's own music.
+  const unlock = () => Object.keys(recorded).length > 0 && unlockAudio();
+
   const submit = (e: FormEvent) => {
     e.preventDefault();
     if (!text.trim()) return input.current?.focus();
-    unlockAudio();
+    unlock();
     void run([text.trim()]);
     setText("");
   };
 
   const listen = async () => {
     if (mic === "on") return listening.current?.abort();
-    unlockAudio();
+    unlock();
     setOpen(true);
     setTurn(null);
     // the first press only says where the voice goes
@@ -156,7 +159,7 @@ export function CommandBar({ projects, recorded }: { projects: CityProject[]; re
           <button
             type="button"
             onClick={() => {
-              unlockAudio();
+              unlock();
               void run([chip]);
             }}
             className="min-h-11 rounded-full border border-line bg-void px-4 text-sm text-paper transition-colors hover:border-paper/40"
