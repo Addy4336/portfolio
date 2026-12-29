@@ -1,4 +1,5 @@
 import { site } from "../../content/site";
+import { broadcasts, replies, type Broadcast } from "../../content/tower";
 import type { CameraKeyName } from "../world/cameraKeys";
 import { DISTRICT_NAMES, type CityProject } from "./districts";
 
@@ -6,7 +7,7 @@ import { DISTRICT_NAMES, type CityProject } from "./districts";
 export type Intent =
   | { kind: "go"; key: CameraKeyName }
   | { kind: "act"; action: Action }
-  | { kind: "answer"; id: "work" | "location" | "pay" }
+  | { kind: "answer"; id: "work" | "location" | "pay" | Broadcast["id"] }
   | { kind: "open"; target: "resume" | "email" | "quick" | "experience" | "work" }
   | { kind: "unknown"; suggestions: readonly string[] };
 
@@ -35,7 +36,7 @@ const PROJECT_WORDS: Record<string, string[]> = {
 
 const FIXED: [Intent, string[]][] = [
   [{ kind: "go", key: "hero" }, ["top", "home", "start over", "whole city"]],
-  [{ kind: "go", key: "about" }, ["hq", "headquarters", "who adi", "who aditya", "who he", "who you", "about adi", "about aditya", "about him", "about you"]],
+  [{ kind: "go", key: "about" }, ["hq", "headquarters", "about adi", "about aditya", "about him", "about you"]],
   [{ kind: "go", key: "pipeline" }, ["how you build", "how he builds", "how he build", "how i build", "pipeline", "transit", "station", "stations"]],
   [{ kind: "go", key: "contact" }, ["contact", "get in touch", "interview him", "interview adi", "interview aditya", "i interview you", "to interview you", "schedule interview", "schedule call", "book call"]],
   [{ kind: "act", action: "wave" }, ["wave adi", "wave aditya", "wave addy", "wave eddie", "wave audi", "wave him", "wave", "say hi", "say hello"]],
@@ -54,6 +55,20 @@ const FIXED: [Intent, string[]][] = [
   [{ kind: "open", target: "experience" }, ["experience", "work history", "slaab", "where worked"]],
   [{ kind: "open", target: "work" }, ["projects", "portfolio", "side projects", "your work", "his work"]],
 ];
+
+/** Ways to ask for each of the tower's broadcasts, and what speech recognition tends to hear instead. */
+const CAST_WORDS: Record<Broadcast["id"], string[]> = {
+  who: ["who adi", "whos adi", "who aditya", "who he", "who you", "who eddie", "who addy", "who audi", "introduce yourself"],
+  interviewiq: ["interviewiq", "interview iq", "interview i q", "interview ike you", "interview project"].flatMap((name) => [`what ${name}`, `about ${name}`, `explain ${name}`]),
+  nexstate: ["nexstate", "nex state", "next state", "next estate"].flatMap((name) => [`what ${name}`, `about ${name}`, `explain ${name}`]),
+  vaanidesk: ["vaanidesk", "vaani desk", "vani desk", "funny desk", "phone agent", "ai receptionist"].flatMap((name) => [`what ${name}`, `about ${name}`, `explain ${name}`]),
+  "voice-pipeline": ["voice pipeline", "voice pipe line", "boys pipeline", "voice pipe lying", "voice agent work", "voice agents work", "how pipeline work", "how pipeline works"],
+  "hardest-bug": ["hardest", "worst", "toughest", "trickiest", "tricky"].flatMap((how) => [`${how} bug`, `${how} problem`]).concat("hardest bag", "hardest bugs", "hottest bug"),
+  "free-tiers": ["free tier", "free tiers", "why free", "free tears", "free tires", "free tyres"],
+  policydrift: ["policydrift", "policy drift", "policy draft", "policy rift", "police drift", "policy trip"].flatMap((name) => [`what ${name}`, `about ${name}`, `explain ${name}`]),
+  "looking-for": ["what you looking for", "what he looking for", "what adi looking for", "what you looking four", "what kind role", "what kind job", "what job you want", "what role you want", "next role"],
+  "this-city": ["city", "site", "website"].flatMap((it) => ["built", "made", "build", "billed"].map((done) => `how ${it} ${done}`)).concat("how build this", "how built this", "how make this", "how made this", "how you build this city", "how you build this site"),
+};
 
 const NOT = new Set(["not", "dont", "never", "stop"]);
 
@@ -88,6 +103,10 @@ export function parseCommand(text: string, projects: readonly CityProject[]): In
     const place: Intent = { kind: "go", key: `district-${p.district}` };
     list.push([place, [title, title.replaceAll(" ", ""), DISTRICT_NAMES[p.district], ...(PROJECT_WORDS[p.slug] ?? [])]]);
   }
+  for (const { id, flyTo } of broadcasts) {
+    if (flyTo?.startsWith("district-") && !projects.some((p) => flyTo === `district-${p.district}`)) continue;
+    list.push([{ kind: "answer", id }, CAST_WORDS[id]]);
+  }
   let best: Intent = { kind: "unknown", suggestions: CHIPS };
   let score = 0;
   if (said.some((w) => NOT.has(w))) return best;
@@ -112,21 +131,16 @@ export function reply(intent: Intent, projects: readonly CityProject[]): string 
       ];
     }
     case "act":
-      return {
-        wave: "Adi waves back.",
-        ask: "Alex has a question for you.",
-        villa: "The villa's roof is off. Look inside.",
-        shut: "The villa's roof is back on.",
-        book: "Trying the villa's dates. Ask twice and the second booking is refused.",
-        call: "The clinic's phone is ringing. VaaniDesk picks up.",
-        asof: "Asking about another date. The rule's answer changes with it.",
-      }[intent.action];
-    case "answer":
+      return replies[intent.action];
+    case "answer": {
+      const cast = broadcasts.find((b) => b.id === intent.id);
+      if (cast) return cast.answer;
       return {
         work: `Yes. ${site.availability}. ${site.joining}.`,
         location: `${site.location}.`,
         pay: "That one is better by email.",
-      }[intent.id];
+      }[intent.id as "work" | "location" | "pay"];
+    }
     case "open":
       return {
         resume: "Here's the résumé.",
@@ -136,6 +150,6 @@ export function reply(intent: Intent, projects: readonly CityProject[]): string 
         work: "Every project, one district each.",
       }[intent.target];
     case "unknown":
-      return "I can't do that one yet. Try one of these.";
+      return replies.unknown;
   }
 }

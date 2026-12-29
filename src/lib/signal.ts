@@ -1,4 +1,4 @@
-/** Fired on window to launch a lime signal flare from the HQ beacon (Contact). */
+/** Fired on window to launch a lime signal flare from the radio tower (Contact). */
 export const FLARE_EVENT = "city:flare";
 
 export function sendFlare() {

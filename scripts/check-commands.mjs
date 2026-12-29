@@ -45,6 +45,9 @@ await withChrome({ width: 1258, height: 581 }, async (page) => {
   };
   const at = () => page.evaluate(`[...document.querySelectorAll("[data-cam]")].find((e) => { const r = e.getBoundingClientRect(); return r.top < innerHeight / 2 && r.bottom > innerHeight / 2; })?.dataset.cam`);
   const says = (words, ms = 5000) => page.waitFor(`${bar}.querySelector('[role="status"]').innerText.includes(${JSON.stringify(words)})`, ms);
+  const caption = `${bar}.querySelector("[data-caption]")`;
+  const hidden = () => page.evaluate(`[...(${caption}?.querySelectorAll("[data-w]") ?? [])].filter((w) => getComputedStyle(w).opacity === "0").length`);
+  const captioned = (ms = 20_000) => page.waitFor(`!!${caption} && !${caption}.dataset.armed && ${caption}.innerText.trim().length > 100`, ms);
   const flying = () => page.waitFor("__cityCamera().flying", 1000);
 
   await size(1258, 581);
@@ -102,6 +105,26 @@ await withChrome({ width: 1258, height: 581 }, async (page) => {
   await type("is he open to work?");
   check(await says("Open to AI engineering roles"), "a question is answered from content/");
 
+  // the tower's broadcasts
+  await page.evaluate(`window.__said = []; new MutationObserver(() => __said.push(${bar}.querySelector('[role="status"]').textContent)).observe(${bar}.querySelector('[role="status"]'), { childList: true, characterData: true, subtree: true })`);
+  await type("what is InterviewIQ?");
+  check((await flying()) && (await says("InterviewIQ is a voice interviewer.", 300)), "broadcast: the camera takes off and the words don't wait for it");
+  check((await hidden()) > 10, "broadcast: the caption arrives word by word");
+  check((await captioned()) && (await hidden()) === 0 && (await at()) === "district-studio", "broadcast: the caption finishes, at the Studio");
+  const told = await page.evaluate("__said");
+  check(told.length === 1 && told[0].endsWith("you can try it."), `broadcast: screen readers get the whole answer, once (${told.length})`);
+  const under = await page.evaluate(covered);
+  check(!under && !(await page.evaluate(`!!${button("Hear it")}`)), `broadcast: it covers no button on the card, and offers no recording that isn't there${under}`);
+  await type("why free tiers?");
+  await sleep(1000);
+  await type("wave at Adi");
+  check((await says("Adi waves back")) && !(await page.evaluate(`${bar}.innerText.includes("rationed")`)), "broadcast: a second command stops it");
+  await type("why free tiers?");
+  await sleep(600);
+  await key("Escape", 27);
+  await sleep(200);
+  check(!(await status()) && !(await page.evaluate(`!!${caption}`)), "broadcast: Escape stops it");
+
   // keyboard alone: Tab from the input reaches the mic, the send button and then leaves the bar's row in order
   await key("Escape", 27);
   await page.evaluate(`${bar}.querySelector("input").focus()`);
@@ -118,6 +141,37 @@ await withChrome({ width: 1258, height: 581 }, async (page) => {
   check((await says("PolicyDrift.")) && (await page.waitFor(`document.querySelector('#district-lab').getBoundingClientRect().top < innerHeight / 2`, 3000)), "tier 0: it scrolls to the Lab");
   await type("lift the roof");
   check(await says("needs the 3D city"), "tier 0: a 3D-only action says it needs the city");
+
+  await type("who are you");
+  check((await says("I'm Adi")) && (await captioned()) && (await at()) === "about", "tier 0: a broadcast captions fully, at HQ");
+
+  // a recording that exists only as far as the page knows: its id is written into the page as the build would do it
+  await page.send("Fetch.enable", { patterns: [{ urlPattern: `${BASE}/?tier=0*`, requestStage: "Response" }] });
+  let faked = false;
+  page.on(async ({ method, params }) => {
+    if (method !== "Fetch.requestPaused") return;
+    const { requestId } = params;
+    const { body, base64Encoded } = await page.send("Fetch.getResponseBody", { requestId });
+    const html = Buffer.from(body, base64Encoded ? "base64" : "utf8").toString();
+    const withClip = html.replace(/\\"recorded\\":\{[^}]*\}/, '\\"recorded\\":{\\"free-tiers\\":12}');
+    faked = withClip !== html;
+    await page.send("Fetch.fulfillRequest", { requestId, responseCode: 200, responseHeaders: [{ name: "content-type", value: "text/html; charset=utf-8" }], body: Buffer.from(withClip).toString("base64") });
+  });
+  await open(0);
+  await page.send("Fetch.disable");
+  // the real engine has to ask for the file, one way or another
+  const asked = () => page.evaluate(`performance.getEntriesByType("resource").filter((r) => r.name.includes("/tower/")).length`);
+  await type("why free tiers?");
+  await says("On purpose.");
+  check(faked && (await page.evaluate(`!!${button("Hear it")}`)) && (await asked()) === 0, "recording, sound off: it offers Hear it and plays nothing");
+  await press("Hear it");
+  await sleep(500);
+  check(!(await page.evaluate(`!!${button("Hear it")}`)) && (await captioned()), "recording: the press tries to play it, and the caption carries on either way");
+  await page.evaluate(`document.querySelector('[aria-label="Turn city sound on"]').click()`);
+  await sleep(300);
+  await type("why free tiers?");
+  await says("On purpose.");
+  check(!(await page.evaluate(`!!${button("Hear it")}`)) && (await captioned()), "recording, sound on: it doesn't wait for a press");
 
   // phones: a button opens the bar
   await size(390, 844, true);

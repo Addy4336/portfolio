@@ -3,10 +3,13 @@
 import { ArrowUp, Mic, Square, X } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState, type FormEvent } from "react";
+import { broadcasts } from "../../content/tower";
+import { TowerCaption } from "@/components/TowerCaption";
 import { CHIPS } from "@/lib/commands";
 import type { CityProject } from "@/lib/districts";
 import { newTurn, runCommand, type Turn } from "@/lib/run-command";
 import { listenOnce, speechMode, type SpeechMode } from "@/lib/speech";
+import { unlockAudio } from "@/lib/tower-audio";
 
 const PRIVACY = {
   device: "Your voice stays on this device.",
@@ -24,7 +27,7 @@ const MIC_ERRORS: Record<string, string> = {
 const time = (ms: number) => (ms < 10 ? `${ms.toFixed(1)} ms` : ms < 1000 ? `${Math.round(ms)} ms` : `${(ms / 1000).toFixed(1)} s`);
 
 /** "Ask the city": type, tap or say a command from a fixed list, and the camera goes there. */
-export function CommandBar({ projects }: { projects: CityProject[] }) {
+export function CommandBar({ projects, recorded }: { projects: CityProject[]; recorded: Record<string, number> }) {
   const router = useRouter();
   const [open, setOpen] = useState(false);
   const [atTop, setAtTop] = useState(true);
@@ -116,15 +119,20 @@ export function CommandBar({ projects }: { projects: CityProject[] }) {
     return runCommand(texts, { projects, show: setTurn, visit: router.push }, listened);
   };
 
+  // No recordings, no audio channel: opening one can pause a phone's own music.
+  const unlock = () => Object.keys(recorded).length > 0 && unlockAudio();
+
   const submit = (e: FormEvent) => {
     e.preventDefault();
     if (!text.trim()) return input.current?.focus();
+    unlock();
     void run([text.trim()]);
     setText("");
   };
 
   const listen = async () => {
     if (mic === "on") return listening.current?.abort();
+    unlock();
     setOpen(true);
     setTurn(null);
     // the first press only says where the voice goes
@@ -143,7 +151,7 @@ export function CommandBar({ projects }: { projects: CityProject[] }) {
       newTurn(-1);
       const code = (e as Error).message;
       if (code === "aborted") return;
-      setTurn({ said: "", text: MIC_ERRORS[code] ?? "I didn't catch that. Try the mic again, or type it.", times: [] });
+      setTurn({ id: 0, said: "", text: MIC_ERRORS[code] ?? "I didn't catch that. Try the mic again, or type it.", times: [] });
     }
   };
 
@@ -153,7 +161,10 @@ export function CommandBar({ projects }: { projects: CityProject[] }) {
         <li key={chip}>
           <button
             type="button"
-            onClick={() => void run([chip])}
+            onClick={() => {
+              unlock();
+              void run([chip]);
+            }}
             className="min-h-11 rounded-full border border-line bg-void px-4 text-sm text-paper transition-colors hover:border-paper/40"
           >
             {chip}
@@ -193,7 +204,13 @@ export function CommandBar({ projects }: { projects: CityProject[] }) {
           {turn && (
             <>
               {turn.said && <p className="text-sm text-paper-dim">“{turn.said}”</p>}
-              <p className="mt-0.5 pr-10 leading-snug text-paper">{turn.text}</p>
+              <TowerCaption
+                key={`${turn.id} ${turn.voice}`}
+                text={turn.text}
+                voice={turn.voice}
+                seconds={recorded[turn.voice ?? ""]}
+                slowly={broadcasts.some((b) => b.id === turn.voice)}
+              />
             </>
           )}
           {mic === "on" && <p className="text-paper">Listening. Say it in one go.</p>}

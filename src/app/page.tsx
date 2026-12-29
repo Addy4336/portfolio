@@ -1,3 +1,5 @@
+import { existsSync, readdirSync, statSync } from "node:fs";
+import { join } from "node:path";
 import { site } from "@content/site";
 import { CommandBarSlot } from "@/components/CommandBarSlot";
 import { assignDistricts } from "@/lib/districts";
@@ -26,6 +28,16 @@ function readoutsFor(projects: Project[]): Readout[] {
   return rows.filter((r) => r.value);
 }
 
+/**
+ * The tower recordings in public/tower, by id, with their length in seconds.
+ * shortcut: length is file size at 48 kbps, as docs/recording.md makes them; read the MP3 header if that ever varies.
+ */
+function recordings(): Record<string, number> {
+  const dir = join(process.cwd(), "public", "tower");
+  const files = existsSync(dir) ? readdirSync(dir).filter((f) => f.endsWith(".mp3")) : [];
+  return Object.fromEntries(files.map((f) => [f.slice(0, -4), statSync(join(dir, f)).size / 6000]));
+}
+
 export default function Home() {
   const projects = getProjects();
   const city = assignDistricts(projects);
@@ -49,7 +61,7 @@ export default function Home() {
         resume={site.resume}
         links={site.links}
       />
-      <CommandBarSlot projects={city} />
+      <CommandBarSlot projects={city} recorded={recordings()} />
     </main>
   );
 }

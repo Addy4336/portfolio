@@ -1,6 +1,7 @@
 "use client";
 
 import { Volume2, VolumeX } from "lucide-react";
+import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 
 type Sound = typeof import("@/lib/ambience");
@@ -16,6 +17,10 @@ export function SoundToggle() {
     import("@/lib/ambience").then((m) => setSound((loaded = m))).catch(() => {}); // the site is fine silent
     return () => loaded?.stopAmbience();
   }, []);
+
+  // Inside a case study the city is heard through a wall.
+  const inside = usePathname().startsWith("/work/");
+  useEffect(() => sound?.setMuffle(inside ? 1 : 0), [sound, inside]);
 
   const toggle = async () => {
     const ready = sound ?? (await import("@/lib/ambience").catch(() => undefined)); // pressed very early, or the first try failed
