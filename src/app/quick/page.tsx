@@ -73,7 +73,7 @@ export default function QuickPage() {
             )}
             {site.email && <CopyEmail email={site.email} />}
           </div>
-          <ul className="mt-4 print:mt-2">
+          <ul className="mt-4 print:mt-2 print:flex print:flex-wrap print:gap-x-6">
             {site.email && (
               <li>
                 <a href={`mailto:${site.email}`} className={`${link} inline-block py-2 print:py-0`}>
@@ -81,7 +81,7 @@ export default function QuickPage() {
                 </a>
               </li>
             )}
-            <li className="flex flex-wrap gap-x-6 print:block">
+            <li className="flex flex-wrap gap-x-6 print:contents">
               <a href={site.links.linkedin} target="_blank" rel="noreferrer" className={`${link} py-2 print:block print:py-0`}>
                 LinkedIn<span className="sr-only print:hidden"> (opens in a new tab)</span>
                 <PaperUrl href={site.links.linkedin} />
@@ -103,19 +103,19 @@ export default function QuickPage() {
           </Link>
         </header>
 
-        <div className="print:mt-6">
+        <div className="print:mt-4">
           <section aria-labelledby="quick-projects">
             <h2 id="quick-projects" className={h2}>
               Projects
             </h2>
-            <ul className="mt-5 space-y-8 print:mt-3 print:space-y-4">
+            <ul className="mt-5 space-y-8 print:mt-3 print:space-y-3.5">
               {projects.map((p) => (
                 <li key={p.slug} className="break-inside-avoid">
                   <h3 className="text-2xl font-medium leading-tight print:text-lg">{p.title}</h3>
                   <p className="mt-1 text-paper-dim">{p.tagline}</p>
                   {p.proof && <p className="mt-2 max-w-[70ch] text-lg leading-snug text-pretty print:mt-1 print:text-base">{p.proof}</p>}
                   <p className="mt-2 text-sm text-paper-dim print:mt-1">{p.role}</p>
-                  <p className="mt-1 flex flex-wrap gap-x-6 text-sm print:block">
+                  <p className="mt-1 flex flex-wrap gap-x-6 text-sm">
                     {p.links.live && (
                       <a href={p.links.live} target="_blank" rel="noreferrer" className={`${link} py-2 print:block print:py-0`}>
                         Try it live<span className="sr-only print:hidden">: {p.title} (opens in a new tab)</span>
@@ -132,7 +132,7 @@ export default function QuickPage() {
             </ul>
           </section>
 
-          <div className="mt-10 grid gap-x-12 gap-y-8 sm:grid-cols-2 print:mt-6 print:grid-cols-2">
+          <div className="mt-10 grid gap-x-12 gap-y-8 sm:grid-cols-2 print:mt-4 print:grid-cols-2">
             <section aria-labelledby="quick-experience">
               <h2 id="quick-experience" className={h2}>
                 Latest experience
