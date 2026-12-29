@@ -11,7 +11,7 @@ import { EXCHANGE_CALL_EVENT } from "@/lib/exchange-state";
 import { LAB_ASOF_EVENT } from "@/lib/lab-state";
 import { STUDIO_ASK_EVENT } from "@/lib/studio-state";
 import { WAVE_EVENT } from "@/lib/voice-state";
-import { GO_EVENT, type GoDetail } from "@/lib/city-command";
+import { ASK_EVENT, GO_EVENT, type GoDetail } from "@/lib/city-command";
 import { site } from "@content/site";
 import { ADI_POSITION } from "./city/Character";
 import { OFFCLOCK_CENTRE } from "./city/OffClock";
@@ -27,7 +27,7 @@ import { palette } from "./palette";
 import { hiddenCards } from "./signs/SignAtlas";
 
 /** `small` targets sit inside a bigger one (the portal in the Studio, Adi on the plaza) and win whenever the ray touches them. */
-type Target = CityTarget & { box: Box3; half: number; action?: "wave" | "ask" | "villa" | "book" | "asof" | "call"; href?: string; small?: true; ringY?: number; noRing?: true };
+type Target = CityTarget & { box: Box3; half: number; action?: "wave" | "ask" | "villa" | "book" | "asof" | "call" | "tower"; href?: string; small?: true; ringY?: number; noRing?: true };
 
 const box = (cx: number, cy: number, cz: number, hx: number, hy: number, hz: number) =>
   new Box3(new Vector3(cx - hx, cy - hy, cz - hz), new Vector3(cx + hx, cy + hy, cz + hz));
@@ -191,8 +191,8 @@ function buildTargets(projects: CityProject[], portrait: boolean): Target[] {
   out.push({
     id: "tower",
     title: "Radio tower",
-    hint: "Get in touch",
-    flyTo: "contact",
+    hint: "What are you looking for?",
+    action: "tower",
     box: box(TOWER.x, TOWER.top / 2, TOWER.z, 0.8, TOWER.top / 2, 0.8),
     half: TOWER.half,
     ringY: TOWER.base + 0.05,
@@ -317,6 +317,7 @@ export function CityPicker({ projects }: { projects: CityProject[] }) {
       else if (hit.action === "book") window.dispatchEvent(new Event(BOOKING_EVENT));
       else if (hit.action === "asof") window.dispatchEvent(new Event(LAB_ASOF_EVENT));
       else if (hit.action === "call") window.dispatchEvent(new Event(EXCHANGE_CALL_EVENT));
+      else if (hit.action === "tower") window.dispatchEvent(new CustomEvent(ASK_EVENT, { detail: hit.hint }));
       else if (hit.action === "wave") window.dispatchEvent(new Event(WAVE_EVENT));
       else if (hit.flyTo) flyTo(hit.flyTo);
     };

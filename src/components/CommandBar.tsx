@@ -4,7 +4,8 @@ import { ArrowUp, Mic, Square, X } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { broadcasts } from "../../content/tower";
-import { TowerCaption } from "@/components/TowerCaption";
+import { soundOn, TowerCaption } from "@/components/TowerCaption";
+import { ASK_EVENT } from "@/lib/city-command";
 import { CHIPS } from "@/lib/commands";
 import type { CityProject } from "@/lib/districts";
 import { newTurn, runCommand, type Turn } from "@/lib/run-command";
@@ -119,8 +120,8 @@ export function CommandBar({ projects, recorded }: { projects: CityProject[]; re
     return runCommand(texts, { projects, show: setTurn, visit: router.push }, listened);
   };
 
-  // No recordings, no audio channel: opening one can pause a phone's own music.
-  const unlock = () => Object.keys(recorded).length > 0 && unlockAudio();
+  // Nothing to play, no audio channel: opening one can pause a phone's own music.
+  const unlock = () => Object.keys(recorded).length > 0 && soundOn() && unlockAudio();
 
   const submit = (e: FormEvent) => {
     e.preventDefault();
@@ -174,6 +175,24 @@ export function CommandBar({ projects, recorded }: { projects: CityProject[]; re
     </ul>
   );
   const shown = open || mic !== "idle" || !!turn;
+  // Escape stops it wherever the focus is, and only moves the focus if it was in here.
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key !== "Escape" || !shown) return;
+      if (root.current?.contains(document.activeElement)) closeToBar();
+      else close();
+    };
+    const onAsk = (e: Event) => {
+      unlock();
+      void run([(e as CustomEvent<string>).detail]);
+    };
+    window.addEventListener("keydown", onKey);
+    window.addEventListener(ASK_EVENT, onAsk);
+    return () => {
+      window.removeEventListener("keydown", onKey);
+      window.removeEventListener(ASK_EVENT, onAsk);
+    };
+  });
 
   return (
     <div
@@ -182,10 +201,6 @@ export function CommandBar({ projects, recorded }: { projects: CityProject[]; re
       role="region"
       aria-label="Ask the city"
       className={`pointer-events-none fixed inset-x-0 bottom-0 z-40 flex flex-col items-end gap-2 px-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] *:pointer-events-auto md:px-8 print:hidden ${left ? "md:items-start" : ""}`}
-      onKeyDown={(e) => {
-        if (e.key !== "Escape" || !shown) return;
-        closeToBar();
-      }}
       onBlur={(e) => {
         // tabbing out closes it; a press that focuses nothing (Safari's buttons) does not
         if (e.relatedTarget && !root.current?.contains(e.relatedTarget as Node)) setOpen(false);

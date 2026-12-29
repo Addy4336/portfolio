@@ -5,11 +5,12 @@ import { lines } from "../../content/tower";
 import { playClip, unlockAudio } from "@/lib/tower-audio";
 
 const READING_MS = 250; // per word
+const VOICE_WAIT_MS = 2000; // the words wait this long for a recording to load
 const INTERIM = 4; // the newest words stay grey, as in the About transcript
 
 /** The header's sound button is the one place that knows whether the city may make noise. */
 const soundButton = () => document.querySelector('[aria-label^="Turn city sound"]');
-const soundOn = () => soundButton()?.getAttribute("aria-pressed") === "true";
+export const soundOn = () => soundButton()?.getAttribute("aria-pressed") === "true";
 
 type Props = {
   text: string;
@@ -29,6 +30,8 @@ export function TowerCaption({ text, voice, seconds, slowly }: Props) {
   const [take, setTake] = useState(0);
   const [wordMs] = useState(() => (seconds ? (seconds * 1000) / text.split(/\s+/).length : READING_MS));
   const [autoplayed] = useState(playing);
+  /** False while a recording loads, so the words don't run ahead of the voice. */
+  const [ready, setReady] = useState(!playing);
   const pace = autoplayed || take ? wordMs : READING_MS;
 
   useEffect(() => {
@@ -38,11 +41,17 @@ export function TowerCaption({ text, voice, seconds, slowly }: Props) {
     const button = soundButton();
     if (button) muted.observe(button, { attributeFilter: ["aria-pressed"] });
     let live = true;
-    playClip(`/tower/${voice}.mp3`, stop.signal)
+    const late = setTimeout(() => setReady(true), VOICE_WAIT_MS);
+    playClip(`/tower/${voice}.mp3`, stop.signal, () => setReady(true))
       .catch(() => live && !stop.signal.aborted && setFailed(true)) // the caption carries on without it
-      .finally(() => live && setPlaying(false));
+      .finally(() => {
+        if (!live) return;
+        setPlaying(false);
+        setReady(true);
+      });
     return () => {
       live = false;
+      clearTimeout(late);
       muted.disconnect();
       stop.abort();
     };
@@ -59,18 +68,20 @@ export function TowerCaption({ text, voice, seconds, slowly }: Props) {
       delete el.dataset.armed;
       words.forEach((w) => delete w.dataset.s);
     };
-    const timer = setInterval(() => {
+    const next = () => {
       if (++head > words.length) return finish();
       words.forEach((w, i) => (w.dataset.s = i >= head ? "" : i === head - 1 ? "c" : i >= head - INTERIM ? "i" : "f"));
       const { offsetTop, offsetHeight } = words[head - 1];
       el.scrollTop = Math.max(0, offsetTop + offsetHeight - el.clientHeight);
-    }, pace);
+    };
+    const timer = ready ? setInterval(next, pace) : undefined;
     el.dataset.armed = "true";
     el.scrollTop = 0;
     return finish;
-  }, [text, slowly, pace, take]);
+  }, [text, slowly, pace, take, ready]);
 
   const press = () => {
+    setReady(playing); // stopping lets the words carry on; starting makes them wait for the voice
     if (playing) return setPlaying(false);
     unlockAudio();
     setFailed(false);

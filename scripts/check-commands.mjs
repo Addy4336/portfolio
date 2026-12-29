@@ -12,6 +12,8 @@ const check = (ok, what) => {
 
 // window.__speech: what the stand-in will hear, or the error it will give.
 const FAKE_SPEECH = `
+  window.__clips = 0; const get = window.fetch; window.fetch = (...a) => { if (String(a[0]).includes("/tower/")) __clips++; return get(...a); };
+  window.__channels = 0; window.AudioContext = class extends AudioContext { constructor(...a) { super(...a); __channels++; } };
   window.__started = 0; window.__waves = 0;
   addEventListener("adi:wave", () => __waves++);
   window.SpeechRecognition = class {
@@ -57,6 +59,7 @@ await withChrome({ width: 1258, height: 581 }, async (page) => {
   await type("show me the interview project");
   check(await flying(), "typed: the camera takes off");
   check((await says("InterviewIQ.")) && (await at()) === "district-studio", "typed: it lands at the Studio and says so");
+  await page.waitFor(`${bar}.querySelector(".font-mono")?.textContent.includes("answered")`, 1000); // it lands one paint after the words
   const log = await page.evaluate(`${bar}.querySelector(".font-mono").textContent`);
   check(/^matched [\d.]+ ms · flew (1\.[89]|2\.\d) s · answered [\d.]+ ms$/.test(log), `the log shows measured times (${log})`);
 
@@ -124,6 +127,12 @@ await withChrome({ width: 1258, height: 581 }, async (page) => {
   await key("Escape", 27);
   await sleep(200);
   check(!(await status()) && !(await page.evaluate(`!!${caption}`)), "broadcast: Escape stops it");
+  await type("why free tiers?");
+  await sleep(600);
+  await page.evaluate("document.activeElement.blur()");
+  await key("Escape", 27);
+  await sleep(200);
+  check(!(await status()) && (await page.evaluate("document.activeElement === document.body")), "broadcast: Escape stops it from anywhere, and leaves the focus alone");
 
   // keyboard alone: Tab from the input reaches the mic, the send button and then leaves the bar's row in order
   await key("Escape", 27);
@@ -160,13 +169,13 @@ await withChrome({ width: 1258, height: 581 }, async (page) => {
   await open(0);
   await page.send("Fetch.disable");
   // the real engine has to ask for the file, one way or another
-  const asked = () => page.evaluate(`performance.getEntriesByType("resource").filter((r) => r.name.includes("/tower/")).length`);
+  const asked = () => page.evaluate(`__clips`);
   await type("why free tiers?");
   await says("On purpose.");
-  check(faked && (await page.evaluate(`!!${button("Hear it")}`)) && (await asked()) === 0, "recording, sound off: it offers Hear it and plays nothing");
+  check(faked && (await page.evaluate(`!!${button("Hear it")}`)) && (await asked()) === 0 && (await page.evaluate("__channels")) === 0, "recording, sound off: it offers Hear it and plays nothing");
   await press("Hear it");
   await sleep(500);
-  check(!(await page.evaluate(`!!${button("Hear it")}`)) && (await captioned()), "recording: the press tries to play it, and the caption carries on either way");
+  check((await asked()) > 0 && !(await page.evaluate(`!!${button("Hear it")}`)) && (await captioned()), "recording: the press tries to play it, and the caption carries on either way");
   await page.evaluate(`document.querySelector('[aria-label="Turn city sound on"]').click()`);
   await sleep(300);
   await type("why free tiers?");

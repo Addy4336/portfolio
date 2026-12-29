@@ -9,11 +9,15 @@ let stopCurrent: (() => void) | null = null;
 /** Call straight from a press: iPhones only allow sound that starts inside one. */
 export function unlockAudio() {
   if (!audio) {
-    const ctx = new AudioContext();
-    const analyser = ctx.createAnalyser();
-    analyser.fftSize = 1024;
-    analyser.connect(ctx.destination);
-    audio = { ctx, analyser };
+    try {
+      const ctx = new AudioContext();
+      const analyser = ctx.createAnalyser();
+      analyser.fftSize = 1024;
+      analyser.connect(ctx.destination);
+      audio = { ctx, analyser };
+    } catch {
+      return; // playClip says so; the command itself must still run
+    }
   }
   audio.ctx.resume().catch(() => {}); // playClip checks that it worked
 }
@@ -29,9 +33,17 @@ export function loudness(samples: Float32Array) {
 export const easeLevel = (from: number, to: number, seconds: number) =>
   from + (to - from) * (1 - Math.exp(-seconds * (to > from ? 25 : 7)));
 
+const quiet = () => {
+  Object.assign(towerState, { speaking: false, level: 0 });
+  duck(false);
+};
+
 /** Plays one recording. Resolves when it ends or `signal` stops it; rejects if it can't be played. */
-export async function playClip(src: string, signal: AbortSignal): Promise<void> {
-  stopCurrent?.(); // one voice at a time: the earlier clip resolves
+export async function playClip(src: string, signal: AbortSignal, onStart?: () => void): Promise<void> {
+  if (stopCurrent) {
+    stopCurrent(); // one voice at a time: the earlier clip resolves
+    quiet(); // nobody speaks while this one loads
+  }
   const own = new AbortController();
   const stop = () => own.abort();
   stopCurrent = stop;
@@ -70,6 +82,7 @@ export async function playClip(src: string, signal: AbortSignal): Promise<void> 
       towerState.speaking = true;
       duck(true);
       node.start();
+      onStart?.();
       raf = requestAnimationFrame(listen);
     });
     node.disconnect();
@@ -81,8 +94,7 @@ export async function playClip(src: string, signal: AbortSignal): Promise<void> 
     // a newer clip may have taken over already
     if (stopCurrent === stop) {
       stopCurrent = null;
-      Object.assign(towerState, { speaking: false, level: 0 });
-      duck(false);
+      quiet();
     }
   }
 }
