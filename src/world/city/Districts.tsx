@@ -17,6 +17,7 @@ import { Scaffold } from "./Scaffold";
 import { NameSign, Sign } from "./Sign";
 import { studio } from "@/lib/studio-state";
 import { ESTATE_PLATE, EstateLive } from "./EstateLive";
+import { ExchangeLive } from "./ExchangeLive";
 import { LAB_PLATE, LabLive } from "./LabLive";
 import { LivePortal } from "./LivePortal";
 import { StudioBubble, StudioSet } from "./StudioExtras";
@@ -299,26 +300,6 @@ function Lab({ project, mats }: { project?: CityProject; mats: Mats }) {
   );
 }
 
-/** VaaniDesk: the call exchange. shortcut: only the bare building, replaced by ExchangeLive in the next commit. */
-function Exchange({ project, mats }: { project?: CityProject; mats: Mats }) {
-  return (
-    <group>
-      <mesh position-y={0.02} material={mats.slab}>
-        <boxGeometry args={[2.9, 0.04, 2.9]} />
-      </mesh>
-      <mesh position-y={0.55} material={mats.body}>
-        <boxGeometry args={[1.9, 1.1, 1.3]} />
-      </mesh>
-      <NameSign
-        district={DISTRICT_NAMES.exchange}
-        plateAt={[0, 1.9, 0.9]}
-        lines={[DISTRICT_NAMES.exchange, project?.title ?? ""]}
-        position={[0, 1.45, 0]}
-      />
-    </group>
-  );
-}
-
 /** All four project districts, filled from the project files. */
 export function Districts({ projects }: { projects: CityProject[] }) {
   const mats = useMats();
@@ -356,7 +337,10 @@ export function Districts({ projects }: { projects: CityProject[] }) {
         })()}
       </DistrictFrame>
       <DistrictFrame id="exchange">
-        <Exchange project={one("exchange")} mats={mats} />
+        {(() => {
+          const exchange = one("exchange");
+          return exchange && <ExchangeLive project={exchange} shared={mats} />;
+        })()}
       </DistrictFrame>
       </StaticBatch>
     </group>

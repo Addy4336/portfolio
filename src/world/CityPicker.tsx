@@ -7,6 +7,7 @@ import { type CityProject, type DistrictId } from "@/lib/districts";
 import { hoverState, type CityTarget } from "@/lib/hover-state";
 import { isCityTarget, listenToPointer, pointerState } from "@/lib/pointer-state";
 import { BOOKING_EVENT, VILLA_TOGGLE_EVENT } from "@/lib/estate-state";
+import { EXCHANGE_CALL_EVENT } from "@/lib/exchange-state";
 import { LAB_ASOF_EVENT } from "@/lib/lab-state";
 import { STUDIO_ASK_EVENT } from "@/lib/studio-state";
 import { WAVE_EVENT } from "@/lib/voice-state";
@@ -15,6 +16,7 @@ import { site } from "@content/site";
 import { ADI_POSITION } from "./city/Character";
 import { OFFCLOCK_CENTRE } from "./city/OffClock";
 import { bookingLocal, ESTATE_PORTAL_LOCAL, VILLA_LOCAL } from "./city/EstateLive";
+import { callCardLocal, EXCHANGE_PORTAL_LOCAL, PHONE_LOCAL } from "./city/ExchangeLive";
 import { LAB_RAIL_LOCAL, labCardLocal, labPortalLocal } from "./city/LabLive";
 import { blockCentre, districtToWorld } from "./city/layout";
 import { ALEX_LOCAL, studioToWorld } from "./city/StudioExtras";
@@ -25,7 +27,7 @@ import { palette } from "./palette";
 import { hiddenCards } from "./signs/SignAtlas";
 
 /** `small` targets sit inside a bigger one (the portal in the Studio, Adi on the plaza) and win whenever the ray touches them. */
-type Target = CityTarget & { box: Box3; half: number; action?: "wave" | "ask" | "villa" | "book" | "asof"; href?: string; small?: true; ringY?: number; noRing?: true };
+type Target = CityTarget & { box: Box3; half: number; action?: "wave" | "ask" | "villa" | "book" | "asof" | "call"; href?: string; small?: true; ringY?: number; noRing?: true };
 
 const box = (cx: number, cy: number, cz: number, hx: number, hy: number, hz: number) =>
   new Box3(new Vector3(cx - hx, cy - hy, cz - hz), new Vector3(cx + hx, cy + hy, cz + hz));
@@ -58,6 +60,7 @@ function buildTargets(projects: CityProject[], portrait: boolean): Target[] {
     { district: "studio", local: [portrait ? 1 : -1, 0.26, -1.15] },
     { district: "estate", local: [ESTATE_PORTAL_LOCAL[0], 0.26, ESTATE_PORTAL_LOCAL[2]] },
     { district: "lab", local: [labPortalLocal(portrait)[0], 0.26, labPortalLocal(portrait)[2]] },
+    { district: "exchange", local: [EXCHANGE_PORTAL_LOCAL[0], 0.26, EXCHANGE_PORTAL_LOCAL[2]] },
   ];
   for (const { district, local } of portals) {
     const live = projects.find((p) => p.district === district && p.live);
@@ -122,6 +125,30 @@ function buildTargets(projects: CityProject[], portrait: boolean): Target[] {
       box: box(c.x, c.y, c.z, 0.38, 0.26, 0.38),
       half: 0.35,
       noRing: true, // it floats; a ring on the ground would point at nothing
+    });
+  }
+  if (projects.some((p) => p.district === "exchange")) {
+    const p = districtToWorld("exchange", PHONE_LOCAL);
+    out.push({
+      id: "exchange-phone",
+      title: "The clinic's phone",
+      hint: "Click to ring it (a demo)",
+      action: "call",
+      small: true,
+      box: box(p.x, p.y, p.z, 0.26, 0.22, 0.26),
+      half: 0.3,
+      noRing: true, // it stands on a desk, not on the ground
+    });
+    const c = districtToWorld("exchange", callCardLocal(portrait));
+    out.push({
+      id: "exchange-call",
+      title: "Ring the phone",
+      hint: "Nothing is saved without a yes",
+      action: "call",
+      small: true,
+      box: box(c.x, c.y, c.z, 0.38, 0.26, 0.38),
+      half: 0.35,
+      noRing: true,
     });
   }
   // Alex, the interviewer, once the Studio has its interview set
@@ -280,6 +307,7 @@ export function CityPicker({ projects }: { projects: CityProject[] }) {
       else if (hit.action === "villa") window.dispatchEvent(new Event(VILLA_TOGGLE_EVENT));
       else if (hit.action === "book") window.dispatchEvent(new Event(BOOKING_EVENT));
       else if (hit.action === "asof") window.dispatchEvent(new Event(LAB_ASOF_EVENT));
+      else if (hit.action === "call") window.dispatchEvent(new Event(EXCHANGE_CALL_EVENT));
       else if (hit.action === "wave") window.dispatchEvent(new Event(WAVE_EVENT));
       else if (hit.flyTo) flyTo(hit.flyTo);
     };

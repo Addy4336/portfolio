@@ -5,6 +5,7 @@ import { useMemo } from "react";
 import { AdditiveBlending, Color, CylinderGeometry, InstancedBufferAttribute, InstancedBufferGeometry, PlaneGeometry, ShaderMaterial } from "three";
 import { boot } from "../boot";
 import { palette } from "../palette";
+import { EXCHANGE_SIGN_Y } from "./ExchangeLive";
 import { FxMesh, SOFT_LIGHT } from "./Glow";
 import { districtToWorld } from "./layout";
 import { OFFCLOCK_CENTRE } from "./OffClock";
@@ -70,7 +71,7 @@ const CONES = (() => {
     under("studio", 2.05, 0, 2),
     under("estate", 2.05, 0.2, 2),
     under("lab", 2.25, 0.3, 2.2),
-    under("exchange", 1.25, 0, 1.2),
+    under("exchange", EXCHANGE_SIGN_Y - 0.2, 0.1, 2),
     [px + 0.85, py + 0.87, pz - 0.25, 0.85, 0.6],
   ];
 })();
