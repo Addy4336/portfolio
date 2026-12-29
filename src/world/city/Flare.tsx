@@ -5,14 +5,14 @@ import { useEffect, useMemo, useRef } from "react";
 import { Group, InstancedMesh, Mesh, MeshBasicMaterial, Object3D, SphereGeometry } from "three";
 import { FLARE_EVENT } from "@/lib/signal";
 import { palette } from "../palette";
-import { HQ_TOP } from "./HQ";
+import { TOWER } from "./layout";
 
 const SPARKS = 28;
 const RISE = 0.9; // seconds climbing
 const LIFE = 2.6; // seconds in total
 
 /**
- * Contact's signal flare: a lime light climbs from the HQ beacon, then bursts
+ * Contact's signal flare: a lime light climbs from the radio tower, then bursts
  * into a ring and a shower of sparks over the city.
  */
 export function Flare() {
@@ -57,8 +57,8 @@ export function Flare() {
     const t = started.current < 0 ? -1 : performance.now() / 1000 - started.current;
     g.visible = t >= 0 && t < LIFE;
     if (!g.visible) return;
-    const base = HQ_TOP + 0.9;
-    const peak = base + 4.2;
+    const base = TOWER.top;
+    const peak = base + 0.5; // low enough to stay in the Contact shot, on phones too
     const rise = Math.min(1, t / RISE);
     const y = base + (peak - base) * (1 - Math.pow(1 - rise, 3));
     if (head.current) {
@@ -68,7 +68,7 @@ export function Flare() {
     const burst = Math.max(0, (t - RISE) / (LIFE - RISE));
     if (ring.current) {
       ring.current.position.y = peak;
-      ring.current.scale.setScalar(0.001 + burst * 4.5);
+      ring.current.scale.setScalar(0.001 + burst * 3);
       ringMat.opacity = t < RISE ? 0 : (1 - burst) * 0.9;
     }
     const s = sparks.current;
@@ -76,7 +76,7 @@ export function Flare() {
       sparkMat.opacity = t < RISE ? 0 : 1 - burst;
       for (let i = 0; i < SPARKS; i++) {
         const [dx, dy, dz, speed] = dirs[i];
-        const d = burst * 3.2 * speed;
+        const d = burst * 2.4 * speed;
         dummy.position.set(dx * d, peak + dy * d - burst * burst * 2.5, dz * d);
         dummy.scale.setScalar(0.05 * (1 - burst * 0.7));
         dummy.updateMatrix();
@@ -87,7 +87,7 @@ export function Flare() {
   });
 
   return (
-    <group ref={group} visible={false}>
+    <group ref={group} position={[TOWER.x, 0, TOWER.z]} visible={false}>
       <mesh ref={head} geometry={geometry}>
         <meshBasicMaterial color={palette.signal} toneMapped={false} />
       </mesh>

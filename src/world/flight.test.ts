@@ -1,7 +1,7 @@
 import { expect, it } from "vitest";
 import { Vector3 } from "three";
 import { CAMERA_KEYS, type CameraKeyName } from "./cameraKeys";
-import { generateBuildings } from "./city/layout";
+import { generateBuildings, TOWER } from "./city/layout";
 import { lastStation, packetAt, STATIONS, type StationId } from "./city/route";
 import { flightCurve, flightEase, RIDE_END, RIDE_START, rideAt, rideWeight } from "./flight";
 
@@ -17,6 +17,8 @@ const clear = (p: Vector3) => Math.min(...buildings.map((b) => gap(p, b)));
 // the podium's width, up to the beacon: wider than the tower itself at every height
 const HQ = { x: 0, z: 0, w: 1.9, d: 1.9, h: 5.6 };
 
+const tower = { x: TOWER.x, z: TOWER.z, w: TOWER.half * 2, d: TOWER.half * 2, h: TOWER.top };
+
 const names = (Object.keys(CAMERA_KEYS) as CameraKeyName[]).filter((k) => !k.startsWith("work-"));
 const pairs = names.flatMap((a) => names.filter((b) => b !== a).map((b) => [a, b] as const));
 
@@ -27,6 +29,7 @@ it.each(["desktop", "mobile"] as const)("flies clear of HQ, the street and every
       const p = curve.getPoint(i / 50);
       expect(p.y, `${a} to ${b} height at ${i}`).toBeGreaterThanOrEqual(0.8);
       expect(gap(p, HQ), `${a} to ${b} HQ at ${i}`).toBeGreaterThan(0.3);
+      expect(gap(p, tower), `${a} to ${b} radio tower at ${i}`).toBeGreaterThan(1);
       expect(clear(p), `${a} to ${b} buildings at ${i}`).toBeGreaterThan(0.15);
     }
   }

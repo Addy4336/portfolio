@@ -3,6 +3,7 @@
 import { useFrame, useThree } from "@react-three/fiber";
 import { useEffect, useMemo, useRef } from "react";
 import { type CatmullRomCurve3, MathUtils, PerspectiveCamera, Vector3 } from "three";
+import { whoosh } from "@/lib/ambience";
 import { fx } from "@/lib/fx";
 import { FLIGHT_END_EVENT } from "@/lib/city-command";
 import { pipelineState } from "@/lib/pipeline-state";
@@ -36,7 +37,7 @@ function measureSections(): Section[] {
 }
 
 /** Shots far enough apart that a straight line between them would cut through the city. */
-const isPlace = (key: string) => key.startsWith("district-") || key === "offclock";
+const isPlace = (key: string) => key.startsWith("district-") || key === "offclock" || key === "contact";
 
 function endFlight(landed: boolean) {
   flightState.active = false;
@@ -147,6 +148,7 @@ export function CameraRig({ isMobile, still }: { isMobile: boolean; still: boole
         const start: CameraKey = { position: c.pos.toArray(), target: c.target.toArray(), fov: c.fov, frame: [c.fx, c.fy] };
         const end = pick(CAMERA_KEYS[flightState.key]);
         flight.current = { from: start, to: end, curve: flightCurve(start, end), width: size.width };
+        whoosh();
       }
       flightState.t = Math.min(1, flightState.t + delta / FLIGHT_SECONDS);
       const f = flight.current;
