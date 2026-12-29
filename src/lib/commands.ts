@@ -1,0 +1,136 @@
+import { site } from "../../content/site";
+import type { CameraKeyName } from "../world/cameraKeys";
+import { DISTRICT_NAMES, type CityProject } from "./districts";
+
+/** What the city can be asked for: a fixed list matched by words, not an AI model. */
+export type Intent =
+  | { kind: "go"; key: CameraKeyName }
+  | { kind: "act"; action: Action }
+  | { kind: "answer"; id: "work" | "location" | "pay" }
+  | { kind: "open"; target: "resume" | "email" | "quick" | "experience" | "work" }
+  | { kind: "unknown"; suggestions: readonly string[] };
+
+export type Action = "wave" | "ask" | "villa" | "book" | "asof";
+
+export const CHIPS = ["Show me the interview project", "Wave at Adi", "Is he open to work?"] as const;
+
+/** Where each action happens; the city flies there first. */
+export const ACTION_PLACE: Record<Action, CameraKeyName> = {
+  wave: "about",
+  ask: "district-studio",
+  villa: "district-estate",
+  book: "district-estate",
+  asof: "district-lab",
+};
+
+/** Ways to say each project beyond its title, with what speech recognition tends to hear instead. */
+const PROJECT_WORDS: Record<string, string[]> = {
+  interviewiq: ["interview", "interview project", "interview i q", "interview ike you", "interviewer", "studio"],
+  nexstate: ["next state", "nexus state", "necks state", "next estate", "rentals", "rental platform", "estate", "villa"],
+  policydrift: ["policy draft", "policy rift", "police drift", "policy trip", "research", "lab"],
+  vaanidesk: ["vani desk", "vanity desk", "wani desk", "funny desk", "receptionist"],
+};
+
+const FIXED: [Intent, string[]][] = [
+  [{ kind: "go", key: "hero" }, ["top", "home", "start over", "whole city"]],
+  [{ kind: "go", key: "about" }, ["hq", "headquarters", "who adi", "who aditya", "who he", "who you", "about adi", "about aditya", "about him", "about you"]],
+  [{ kind: "go", key: "pipeline" }, ["how you build", "how he builds", "how he build", "how i build", "pipeline", "transit", "station", "stations"]],
+  [{ kind: "go", key: "contact" }, ["contact", "get in touch"]],
+  [{ kind: "act", action: "wave" }, ["wave adi", "wave aditya", "wave addy", "wave eddie", "wave audi", "wave him", "wave", "say hi", "say hello"]],
+  [{ kind: "act", action: "ask" }, ["ask alex", "alex", "interview question", "ask me question"]],
+  [{ kind: "act", action: "villa" }, ["lift roof", "open roof", "raise roof", "close roof", "open villa", "close villa", "inside villa"]],
+  [{ kind: "act", action: "book" }, ["book villa", "reserve villa", "book demo villa"]],
+  [{ kind: "act", action: "asof" }, ["another date", "different date", "change date", "older rule", "other rule"]],
+  [{ kind: "answer", id: "work" }, ["open to work", "available", "available hire", "looking for job", "looking for work", "hire him", "hire you", "hire adi"]],
+  [{ kind: "answer", id: "location" }, ["where based", "where he live", "where you live", "location", "remote"]],
+  [{ kind: "answer", id: "pay" }, ["salary", "notice period", "compensation", "ctc", "how much he cost"]],
+  [{ kind: "open", target: "resume" }, ["resume", "cv", "curriculum vitae"]],
+  [{ kind: "open", target: "email" }, ["email", "e mail", "send message"]],
+  [{ kind: "open", target: "quick" }, ["30 second", "thirty second", "short version", "quick version", "hurry"]],
+  [{ kind: "open", target: "experience" }, ["experience", "work history", "slaab", "where worked"]],
+  [{ kind: "open", target: "work" }, ["projects", "portfolio", "your work", "his work"]],
+];
+
+const NOT = new Set(["not", "dont", "never", "stop"]);
+
+const words = (text: string) =>
+  text
+    .replace(/([a-z])([A-Z])/g, "$1 $2") // InterviewIQ is said as two words
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f'’]/g, "")
+    .toLowerCase()
+    .split(/[^a-z0-9]+/)
+    .filter(Boolean);
+
+/** Are these words said in this order, with at most two others between each? */
+function says(said: string[], wanted: string[]) {
+  return said.some((_, start) => {
+    let at = start;
+    return wanted.every((word, i) => {
+      const found = said.indexOf(word, at);
+      if (found < 0 || found - at > (i ? 2 : 0)) return false;
+      at = found + 1;
+      return true;
+    });
+  });
+}
+
+/** The longest phrase said wins, so "open the villa" beats "villa". */
+export function parseCommand(text: string, projects: readonly CityProject[]): Intent {
+  const said = words(text.slice(0, 200));
+  const list: [Intent, string[]][] = [...FIXED];
+  for (const p of projects) {
+    const title = words(p.title).join(" ");
+    const place: Intent = { kind: "go", key: `district-${p.district}` };
+    list.push([place, [title, title.replaceAll(" ", ""), DISTRICT_NAMES[p.district], ...(PROJECT_WORDS[p.slug] ?? [])]]);
+    if (p.district === "workshop") list.push([place, ["workshop", "side project", "side projects"]]);
+  }
+  let best: Intent = { kind: "unknown", suggestions: CHIPS };
+  let score = 0;
+  if (said.some((w) => NOT.has(w))) return best;
+  for (const [intent, phrases] of list) {
+    for (const phrase of phrases) {
+      const wanted = words(phrase);
+      const length = wanted.join("").length;
+      if (length > score && says(said, wanted)) [best, score] = [intent, length];
+    }
+  }
+  return best;
+}
+
+/** What the city says back. Every fact comes from content/. */
+export function reply(intent: Intent, projects: readonly CityProject[]): string {
+  switch (intent.kind) {
+    case "go": {
+      const here = projects.filter((p) => intent.key === `district-${p.district}`);
+      if (here.length) return here.map((p) => `${p.title}. ${p.tagline}.`).join(" ");
+      return { hero: "The whole city.", about: `HQ, where ${site.name} works.`, pipeline: "Transit: the trip every request takes.", contact: "The edge of the city. Say hello." }[
+        intent.key as "hero" | "about" | "pipeline" | "contact"
+      ];
+    }
+    case "act":
+      return {
+        wave: "Adi waves back.",
+        ask: "Alex has a question for you.",
+        villa: "Moving the villa's roof.",
+        book: "Trying the villa's dates. Ask twice and the second booking is refused.",
+        asof: "Asking about another date. The rule's answer changes with it.",
+      }[intent.action];
+    case "answer":
+      return {
+        work: `Yes. ${site.availability}. ${site.joining}.`,
+        location: `${site.location}.`,
+        pay: "That one is better by email.",
+      }[intent.id];
+    case "open":
+      return {
+        resume: "Here's the résumé.",
+        email: `Writing to ${site.email}.`,
+        quick: "The 30-second version.",
+        experience: `Where he's worked: ${site.experience.map((j) => `${j.role}, ${j.org}`).join("; ")}.`,
+        work: "Every project, one district each.",
+      }[intent.target];
+    case "unknown":
+      return "I can't do that one yet. Try one of these.";
+  }
+}
