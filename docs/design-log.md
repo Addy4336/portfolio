@@ -2,6 +2,39 @@
 
 One entry per phase: what changed, why, and what was kept on purpose. The rules are in [DESIGN.md](../DESIGN.md).
 
+## Phase 3A: ask the city (29 December 2026)
+
+Pictures: [1258x581](design/phase3a-bar-1258.webp), [1440x900](design/phase3a-bar-1440.webp), [390x844](design/phase3a-bar-390.webp)
+
+### What changed
+
+- **"Ask the city".** Type, tap a chip or press the mic; the camera flies there and a caption answers. A fixed word list, no AI model, and the bar says so.
+- **The answer shows measured times:** heard, matched, flew, answered. The four Transit stations light up as a command goes through them.
+- **The first mic press only says where the voice goes.** Listening starts with the second press.
+- **The bar keeps to the side without text,** so it never covers a card's buttons. An answer about the place on screen leaves after 5 seconds.
+- On phones it is one button, bottom right, that opens the bar.
+- "Scroll to fly in" is gone on screens under 700 px high, where it ran into the bar.
+
+### Different from the plan
+
+- Answers cover work, location and pay only. The rest are the tower's broadcasts, in 3B.
+- A mic session's three best guesses are tried in order, not only the first.
+- The camera ignores commands' station lights: its ride through Transit follows the scroll alone.
+
+### Slop check
+
+- Lime is used for the focus ring, "Start listening" and the live mic only. The bar is a plain dark field, with no glow, gradient or blur.
+- Contrast: all 53 lines pass. Buttons are at least 44 px on phones.
+- `node scripts/check-commands.mjs` covers typing, tapping, a stand-in for speech, a refused mic, the keyboard, no 3D, and a phone.
+
+### Acceptance review
+
+A fresh reviewer said ready after six fixes. All six are done: the listening clock now starts after the permission prompt, "close the villa" no longer opens
+it, four phrases that got a wrong answer are right, a command waits for a city that is still loading, and focus and announcements
+work by keyboard. Kept: "Stop listening" cancels instead of using what was heard so far.
+
+**Not proven yet:** a real voice. It needs Adi's laptop, an Android phone and an iPhone.
+
 ## Phase 2C: the page layer (28 December 2026)
 
 Done: everything that needs no new package. The GSAP steps (one shared clock and four scroll scenes) wait for Adi's yes.

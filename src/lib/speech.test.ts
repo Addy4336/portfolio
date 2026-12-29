@@ -5,6 +5,7 @@ type Handler = ((e: unknown) => void) | null;
 class Fake {
   static made: Fake[] = [];
   static available?: () => Promise<string>;
+  onstart: Handler = null;
   onresult: Handler = null;
   onerror: Handler = null;
   onend: Handler = null;
@@ -68,10 +69,22 @@ describe("listenOnce", () => {
     vi.useFakeTimers();
     browser({ SpeechRecognition: Fake });
     const heard = expect(listen()).rejects.toThrow("no-speech");
+    Fake.made[0].onstart?.({});
     vi.advanceTimersByTime(5900);
     expect(Fake.made[0].stop).not.toHaveBeenCalled();
     vi.advanceTimersByTime(200);
     await heard;
+  });
+  it("doesn't count the time spent answering the permission prompt", async () => {
+    vi.useFakeTimers();
+    browser({ SpeechRecognition: Fake });
+    const heard = listen();
+    vi.advanceTimersByTime(12_000);
+    expect(Fake.made[0].stop).not.toHaveBeenCalled();
+    Fake.made[0].onstart?.({});
+    vi.advanceTimersByTime(2000);
+    Fake.made[0].hear("wave at Adi");
+    expect((await heard).ms).toBeCloseTo(2000, -1);
   });
   it("gives up when the browser never ends", async () => {
     vi.useFakeTimers();
@@ -79,6 +92,7 @@ describe("listenOnce", () => {
     const heard = expect(listen()).rejects.toThrow("no-speech");
     Fake.made[0].stop.mockImplementation(() => undefined);
     Fake.made[0].abort.mockImplementation(() => undefined);
+    Fake.made[0].onstart?.({});
     vi.advanceTimersByTime(9000);
     await heard;
     expect(Fake.made[0].abort).toHaveBeenCalled();

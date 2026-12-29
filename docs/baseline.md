@@ -217,6 +217,15 @@ without. One earlier first scroll, in a new browser, averaged 42.9; the pass rig
 
 First load 145.0 KB, unchanged. Loaded later: 314.5 KB (311.5 before). To make room, the toolbox and About's facts are now sent as plain HTML, without script.
 
+## Phase 3A: commands
+
+`?tier=1`, a local build, one run each: main paint 0.78 s at 390x844 and 0.48 s at 1258x581, no layout shift on load, slowest press 64 ms.
+Matching a command takes about 1 ms and a flight 1.8 s.
+
+First load **144.4 KB** (145.0 before): the sound code now loads after the page, which more than pays for the bar's 0.2 KB. Loaded later: 328.4 KB (314.5 before).
+
+`check-flights` failed once in three runs of the same build, then passed 18 of 18 twice. It drives a visible Chrome window, so leave the laptop alone while it runs.
+
 ## Bundle
 
 First load 145.0 KB, unchanged. Loaded later: 309.5 KB (303.4 before).

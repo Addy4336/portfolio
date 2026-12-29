@@ -15,7 +15,7 @@ const FAKE_SPEECH = `
   window.__started = 0; window.__waves = 0;
   addEventListener("adi:wave", () => __waves++);
   window.SpeechRecognition = class {
-    start() { __started++; setTimeout(() => { const s = window.__speech; s.error ? this.onerror({ error: s.error }) : this.onresult({ results: [s.map((transcript) => ({ transcript }))] }); this.onend?.(); }, 300); }
+    start() { __started++; this.onstart?.(); setTimeout(() => { const s = window.__speech; s.error ? this.onerror({ error: s.error }) : this.onresult({ results: [s.map((transcript) => ({ transcript }))] }); this.onend?.(); }, 300); }
     stop() { this.onend?.(); } abort() { this.onend?.(); }
   };
   SpeechRecognition.available = async () => "unavailable";`;
@@ -55,7 +55,7 @@ await withChrome({ width: 1258, height: 581 }, async (page) => {
   check(await flying(), "typed: the camera takes off");
   check((await says("InterviewIQ.")) && (await at()) === "district-studio", "typed: it lands at the Studio and says so");
   const log = await page.evaluate(`${bar}.querySelector(".font-mono").textContent`);
-  check(/matched [\d.]+ ms · flew 1\.[89] s · answered \d/.test(log) || /matched .* flew .* answered/.test(log), `the log shows measured times (${log})`);
+  check(/^matched [\d.]+ ms · flew (1\.[89]|2\.\d) s · answered [\d.]+ ms$/.test(log), `the log shows measured times (${log})`);
 
   await page.evaluate(`window.scrollTo({ top: 0, behavior: "instant" })`);
   await key("Escape", 27);
@@ -72,6 +72,10 @@ await withChrome({ width: 1258, height: 581 }, async (page) => {
   await press("Start listening");
   check((await says("NexState.")) && (await at()) === "district-estate", "spoken: a second guess still finds the Estate");
   check(/^heard/.test(await page.evaluate(`${bar}.querySelector(".font-mono").textContent`)), "spoken: the log starts with how long it listened");
+  check(await page.evaluate(`${bar}.contains(document.activeElement)`), "spoken: the focus stays in the bar");
+  await key("Escape", 27);
+  await sleep(200);
+  check((await page.evaluate("document.activeElement.tagName")) === "INPUT" && (await page.evaluate(`!${bar}.querySelector('[aria-label="Close"]').offsetParent`)), "Escape closes it and gives the focus back to the input");
   await page.evaluate(`window.__speech = { error: "not-allowed" }`);
   await press("Ask by voice");
   check(await says("The mic is blocked"), "a refused mic says so");
@@ -91,7 +95,7 @@ await withChrome({ width: 1258, height: 581 }, async (page) => {
   await type("go to the lab");
   await flying();
   await page.send("Input.dispatchMouseEvent", { type: "mouseWheel", x: 300, y: 200, deltaX: 0, deltaY: 100 });
-  check(await says("You took over"), "scrolling takes over, and it says so");
+  check(await says("The flight was stopped"), "scrolling takes over, and it says so");
 
   await type("order a pizza");
   check((await says("I can't do that one yet")) && (await page.evaluate(`!!${button("Wave at Adi")}`)), "an unknown command is honest and offers examples");

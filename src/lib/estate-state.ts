@@ -7,7 +7,7 @@
 /** The villa's cutaway: `open` is the goal, `amount` eases towards it (0 shut, 1 roof lifted). */
 export const villa = { open: false, amount: 0 };
 
-/** Fired on window to open or close the villa's roof. */
+/** Fired on window to move the villa's roof. `detail` true opens it, false closes it; without one it switches. */
 export const VILLA_TOGGLE_EVENT = "estate:villa";
 
 /**

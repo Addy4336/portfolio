@@ -84,7 +84,7 @@ export function CameraRig({ isMobile, still }: { isMobile: boolean; still: boole
     for (const name of inputs) window.addEventListener(name, takeOver, { capture: true, passive: true });
     return () => {
       for (const name of inputs) window.removeEventListener(name, takeOver, { capture: true });
-      flightState.active = false;
+      if (flightState.active) endFlight(false);
       ro.disconnect();
       window.clearInterval(timer);
     };

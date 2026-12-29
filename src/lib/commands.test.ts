@@ -10,7 +10,7 @@ const studio: Intent = { kind: "go", key: "district-studio" };
 const estate: Intent = { kind: "go", key: "district-estate" };
 const lab: Intent = { kind: "go", key: "district-lab" };
 const workshop: Intent = { kind: "go", key: "district-workshop" };
-const act = (action: "wave" | "ask" | "villa" | "book" | "asof"): Intent => ({ kind: "act", action });
+const act = (action: "wave" | "ask" | "villa" | "shut" | "book" | "asof"): Intent => ({ kind: "act", action });
 const answer = (id: "work" | "location" | "pay"): Intent => ({ kind: "answer", id });
 const open = (target: "resume" | "email" | "quick" | "experience" | "work"): Intent => ({ kind: "open", target });
 
@@ -45,9 +45,22 @@ const PHRASES: [string, Intent][] = [
   ["give me an interview question", act("ask")],
   ["lift the roof", act("villa")],
   ["open up the villa", act("villa")],
+  ["close the villa", act("shut")],
+  ["close the roof", act("shut")],
   ["book me the villa", act("book")],
   ["ask as of another date", act("asof")],
+  // easily mistaken for something else
+  ["is the villa available", estate],
+  ["is VaaniDesk available", workshop],
+  ["what is the location of the villa", estate],
+  ["show me the 3D home tour", estate],
+  ["can I interview him", { kind: "go", key: "contact" }],
+  ["I'd like to interview you", { kind: "go", key: "contact" }],
+  ["schedule an interview with Adi", { kind: "go", key: "contact" }],
+  ["what interview app did you build", studio],
   // answers and pages
+  ["is he available", answer("work")],
+  ["what's your location", answer("location")],
   ["Is he open to work?", answer("work")],
   ["are you available for hire", answer("work")],
   ["where is he based?", answer("location")],

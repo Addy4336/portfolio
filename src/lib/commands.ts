@@ -10,7 +10,7 @@ export type Intent =
   | { kind: "open"; target: "resume" | "email" | "quick" | "experience" | "work" }
   | { kind: "unknown"; suggestions: readonly string[] };
 
-export type Action = "wave" | "ask" | "villa" | "book" | "asof";
+export type Action = "wave" | "ask" | "villa" | "shut" | "book" | "asof";
 
 export const CHIPS = ["Show me the interview project", "Wave at Adi", "Is he open to work?"] as const;
 
@@ -19,6 +19,7 @@ export const ACTION_PLACE: Record<Action, CameraKeyName> = {
   wave: "about",
   ask: "district-studio",
   villa: "district-estate",
+  shut: "district-estate",
   book: "district-estate",
   asof: "district-lab",
 };
@@ -26,7 +27,7 @@ export const ACTION_PLACE: Record<Action, CameraKeyName> = {
 /** Ways to say each project beyond its title, with what speech recognition tends to hear instead. */
 const PROJECT_WORDS: Record<string, string[]> = {
   interviewiq: ["interview", "interview project", "interview i q", "interview ike you", "interviewer", "studio"],
-  nexstate: ["next state", "nexus state", "necks state", "next estate", "rentals", "rental platform", "estate", "villa"],
+  nexstate: ["next state", "nexus state", "necks state", "next estate", "rentals", "rental platform", "estate", "villa", "home tour", "house tour", "location villa"],
   policydrift: ["policy draft", "policy rift", "police drift", "policy trip", "research", "lab"],
   vaanidesk: ["vani desk", "vanity desk", "wani desk", "funny desk", "receptionist"],
 };
@@ -35,14 +36,15 @@ const FIXED: [Intent, string[]][] = [
   [{ kind: "go", key: "hero" }, ["top", "home", "start over", "whole city"]],
   [{ kind: "go", key: "about" }, ["hq", "headquarters", "who adi", "who aditya", "who he", "who you", "about adi", "about aditya", "about him", "about you"]],
   [{ kind: "go", key: "pipeline" }, ["how you build", "how he builds", "how he build", "how i build", "pipeline", "transit", "station", "stations"]],
-  [{ kind: "go", key: "contact" }, ["contact", "get in touch"]],
+  [{ kind: "go", key: "contact" }, ["contact", "get in touch", "interview him", "interview adi", "interview aditya", "i interview you", "to interview you", "schedule interview", "schedule call", "book call"]],
   [{ kind: "act", action: "wave" }, ["wave adi", "wave aditya", "wave addy", "wave eddie", "wave audi", "wave him", "wave", "say hi", "say hello"]],
   [{ kind: "act", action: "ask" }, ["ask alex", "alex", "interview question", "ask me question"]],
-  [{ kind: "act", action: "villa" }, ["lift roof", "open roof", "raise roof", "close roof", "open villa", "close villa", "inside villa"]],
+  [{ kind: "act", action: "villa" }, ["lift roof", "open roof", "raise roof", "open villa", "inside villa"]],
+  [{ kind: "act", action: "shut" }, ["close roof", "shut roof", "lower roof", "close villa", "shut villa"]],
   [{ kind: "act", action: "book" }, ["book villa", "reserve villa", "book demo villa"]],
   [{ kind: "act", action: "asof" }, ["another date", "different date", "change date", "older rule", "other rule"]],
-  [{ kind: "answer", id: "work" }, ["open to work", "available", "available hire", "looking for job", "looking for work", "hire him", "hire you", "hire adi"]],
-  [{ kind: "answer", id: "location" }, ["where based", "where he live", "where you live", "location", "remote"]],
+  [{ kind: "answer", id: "work" }, ["open to work", "he available", "you available", "adi available", "aditya available", "available hire", "available work", "looking for job", "looking for work", "hire him", "hire you", "hire adi"]],
+  [{ kind: "answer", id: "location" }, ["where based", "where he live", "where you live", "his location", "your location", "adi location", "remote"]],
   [{ kind: "answer", id: "pay" }, ["salary", "notice period", "compensation", "ctc", "how much he cost"]],
   [{ kind: "open", target: "resume" }, ["resume", "cv", "curriculum vitae"]],
   [{ kind: "open", target: "email" }, ["email", "e mail", "send message"]],
@@ -112,7 +114,8 @@ export function reply(intent: Intent, projects: readonly CityProject[]): string 
       return {
         wave: "Adi waves back.",
         ask: "Alex has a question for you.",
-        villa: "Moving the villa's roof.",
+        villa: "The villa's roof is off. Look inside.",
+        shut: "The villa's roof is back on.",
         book: "Trying the villa's dates. Ask twice and the second booking is refused.",
         asof: "Asking about another date. The rule's answer changes with it.",
       }[intent.action];

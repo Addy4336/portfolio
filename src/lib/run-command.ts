@@ -9,12 +9,13 @@ import { LAB_ASOF_EVENT } from "./lab-state";
 import { STUDIO_ASK_EVENT } from "./studio-state";
 import { WAVE_EVENT } from "./voice-state";
 
-const ACTION_EVENT: Record<Action, string> = {
-  wave: WAVE_EVENT,
-  ask: STUDIO_ASK_EVENT,
-  villa: VILLA_TOGGLE_EVENT,
-  book: BOOKING_EVENT,
-  asof: LAB_ASOF_EVENT,
+const ACTION_EVENT: Record<Action, () => Event> = {
+  wave: () => new Event(WAVE_EVENT),
+  ask: () => new Event(STUDIO_ASK_EVENT),
+  villa: () => new CustomEvent(VILLA_TOGGLE_EVENT, { detail: true }),
+  shut: () => new CustomEvent(VILLA_TOGGLE_EVENT, { detail: false }),
+  book: () => new Event(BOOKING_EVENT),
+  asof: () => new Event(LAB_ASOF_EVENT),
 };
 
 /** What the last command did. `times` are measured, in milliseconds, in the order of the four stations. */
@@ -36,12 +37,16 @@ function placeName(key: CameraKeyName) {
   return { hero: "the skyline", about: "HQ", pipeline: "Transit", contact: "the edge of the city" }[key as string] ?? "it";
 }
 
+const cityReady = () => document.querySelector<HTMLElement>(".stage-canvas")?.dataset.ready === "true";
+/** Tier 0 is the still picture; until the device has been checked there is no tier at all. */
+const cityComing = () => !cityReady() && document.documentElement.dataset.tier !== "0";
+
 /** Goes to a section. Resolves true on arrival, false if the visitor took over; `city` says whether the 3D is there. */
 function travel(key: CameraKeyName): { city: boolean; arrived: Promise<boolean> } {
   const el = document.querySelector<HTMLElement>(`[data-cam="${key}"]`);
   const box = el?.getBoundingClientRect();
   const here = !!box && box.top < innerHeight / 2 && box.bottom > innerHeight / 2;
-  const city = document.querySelector<HTMLElement>(".stage-canvas")?.dataset.ready === "true";
+  const city = cityReady();
   if (!el || here) return { city, arrived: Promise.resolve(true) };
   const detail: GoDetail = { key, flying: false };
   const taken = city && !window.dispatchEvent(new CustomEvent(GO_EVENT, { detail, cancelable: true }));
@@ -50,15 +55,8 @@ function travel(key: CameraKeyName): { city: boolean; arrived: Promise<boolean> 
   return {
     city: true,
     arrived: new Promise((resolve) => {
-      // a hidden tab stops drawing, and with it the flight
-      const timer = setTimeout(() => done(false), 6000);
-      const onEnd = (e: Event) => done((e as CustomEvent<boolean>).detail);
-      const done = (landed: boolean) => {
-        clearTimeout(timer);
-        window.removeEventListener(FLIGHT_END_EVENT, onEnd);
-        resolve(landed);
-      };
-      window.addEventListener(FLIGHT_END_EVENT, onEnd);
+      // every flight ends in this event, even if the city goes away; in a hidden tab it waits with the flight
+      window.addEventListener(FLIGHT_END_EVENT, (e) => resolve((e as CustomEvent<boolean>).detail), { once: true });
     }),
   };
 }
@@ -104,6 +102,17 @@ export async function runCommand(texts: string[], { projects, show, visit }: Too
 
   if (intent.kind === "go" || intent.kind === "act") {
     commandState.stage = 2;
+    // phones only start loading the city on the first touch, which may be this very command
+    if (intent.kind === "act" && cityComing()) {
+      show({ said, text: "The city is still loading. One moment.", times: [...times] });
+      const asked = performance.now();
+      while (cityComing() && performance.now() - asked < 15_000) {
+        await new Promise((r) => setTimeout(r, 200));
+        if (!current()) return;
+      }
+      if (cityComing()) return say("The city is taking a while to load. Ask again in a moment.");
+      times.push(["loaded", performance.now() - asked]);
+    }
     const key = intent.kind === "go" ? intent.key : ACTION_PLACE[intent.action];
     const leaving = performance.now();
     const { city, arrived } = travel(key);
@@ -111,11 +120,11 @@ export async function runCommand(texts: string[], { projects, show, visit }: Too
     const landed = await arrived;
     if (!current()) return;
     const took = performance.now() - leaving;
-    if (took > 50) times.push([landed ? "flew" : "flew, then you took over", took]);
-    if (!landed) return say("You took over, so I stopped there.");
+    if (took > 50) times.push([landed ? "flew" : "flew part of the way", took]);
+    if (!landed) return say("The flight was stopped, so I left it there.");
     if (intent.kind === "act") {
       if (!city) return say("That one needs the 3D city, which isn't running here. This is where it happens.");
-      window.dispatchEvent(new Event(ACTION_EVENT[intent.action]));
+      window.dispatchEvent(ACTION_EVENT[intent.action]());
     }
     return say(reply(intent, projects));
   }

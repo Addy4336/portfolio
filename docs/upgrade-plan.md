@@ -572,12 +572,12 @@ export function listenOnce(opts: { phrases: string[]; signal: AbortSignal }): Pr
 - **Transit becomes real.** During a command, Listen, Think, Act and Speak light up from measured times: speech time, match time, flight time, answer time. The log shows them. Scroll drives Transit the rest of the time.
 
 **Acceptance, 3A**
-- [ ] "Show me the interview project" typed, tapped and spoken all fly to the Studio.
-- [ ] Tests cover 40 or more phrases, including misheard ones and ten that must return `unknown`.
+- [x] "Show me the interview project" typed, tapped and spoken (with a stand-in for the mic) all fly to the Studio.
+- [x] Tests cover 40 or more phrases, including misheard ones and ten that must return `unknown`.
 - [ ] Spoken commands work in Chrome on your laptop, Chrome on Android and Safari on an iPhone.
-- [ ] No permission prompt before a press. Refusing the mic leaves the typed bar working.
-- [ ] The bar works by keyboard alone, and answers are announced to screen readers.
-- [ ] Tier 0: the same commands scroll the page, with no 3D.
+- [x] No permission prompt before a press. Refusing the mic leaves the typed bar working.
+- [x] The bar works by keyboard alone, and answers are announced to screen readers.
+- [x] Tier 0: the same commands scroll the page, with no 3D.
 
 ### 3B. The radio tower, in your voice
 

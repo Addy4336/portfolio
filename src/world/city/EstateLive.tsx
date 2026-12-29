@@ -140,9 +140,9 @@ export function EstateLive({ project, shared }: { project: CityProject; shared: 
   const auto = useRef({ touched: false, nextFlip: 2.5 });
 
   useEffect(() => {
-    const onToggle = () => {
+    const onToggle = (e: Event) => {
       auto.current.touched = true;
-      villa.open = !villa.open;
+      villa.open = (e as CustomEvent<boolean | null>).detail ?? !villa.open;
       chirp();
     };
     const onBook = () => {

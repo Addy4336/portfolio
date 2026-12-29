@@ -17,10 +17,12 @@ export function SoundToggle() {
     return () => loaded?.stopAmbience();
   }, []);
 
-  const toggle = () => {
-    if (!sound) return;
-    if (on) sound.stopAmbience();
-    else sound.startAmbience();
+  const toggle = async () => {
+    const ready = sound ?? (await import("@/lib/ambience").catch(() => undefined)); // pressed very early, or the first try failed
+    if (!ready) return;
+    setSound(ready);
+    if (on) ready.stopAmbience();
+    else ready.startAmbience();
     setOn(!on);
   };
 

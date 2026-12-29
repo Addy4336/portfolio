@@ -38,6 +38,7 @@ export function CommandBar({ projects }: { projects: CityProject[] }) {
   const input = useRef<HTMLInputElement>(null);
   const opener = useRef<HTMLButtonElement>(null);
   const agreed = useRef(false);
+  const returning = useRef(false);
   const listening = useRef<AbortController | null>(null);
 
   useEffect(() => {
@@ -89,12 +90,26 @@ export function CommandBar({ projects }: { projects: CityProject[] }) {
     return () => clearTimeout(timer);
   }, [turn, open]);
 
+  /** For when the button that has the focus is about to go. The panel is only there once drawn. */
+  const focusPanel = () => requestAnimationFrame(() => panel.current?.focus({ preventScroll: true }));
+  /** Closes for a keyboard: the focus goes back to where the bar was opened from. */
+  const closeToBar = () => {
+    close();
+    requestAnimationFrame(() => {
+      if (opener.current?.offsetParent) return opener.current.focus();
+      returning.current = true; // the input opens the bar when it is focused
+      input.current?.focus();
+      returning.current = false;
+    });
+  };
+
   const run = (texts: string[], listened?: number) => {
     listening.current?.abort();
     setMic("idle");
     setOpen(false);
-    // the chip or button that was pressed is about to go; a phone's keyboard should too
-    if (document.activeElement !== input.current || window.matchMedia("(pointer: coarse)").matches) panel.current?.focus({ preventScroll: true });
+    // A phone's keyboard goes away; a laptop's cursor stays, ready for the next command.
+    const typing = document.activeElement === input.current && !window.matchMedia("(pointer: coarse)").matches;
+    if (!typing) focusPanel();
     return runCommand(texts, { projects, show: setTurn, visit: router.push }, listened);
   };
 
@@ -111,6 +126,7 @@ export function CommandBar({ projects }: { projects: CityProject[] }) {
     setTurn(null);
     // the first press only says where the voice goes
     if (!agreed.current && mic !== "asking") return setMic("asking");
+    if (!agreed.current) focusPanel();
     agreed.current = true;
     setMic("on");
     const current = newTurn(0);
@@ -154,21 +170,23 @@ export function CommandBar({ projects }: { projects: CityProject[] }) {
       className={`pointer-events-none fixed inset-x-0 bottom-0 z-40 flex flex-col items-end gap-2 px-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] *:pointer-events-auto md:px-8 print:hidden ${left ? "md:items-start" : ""}`}
       onKeyDown={(e) => {
         if (e.key !== "Escape" || !shown) return;
-        close();
-        // the phone bar is gone, so its button gets the focus back
-        requestAnimationFrame(() => opener.current?.offsetParent && opener.current.focus());
+        closeToBar();
       }}
       onBlur={(e) => {
         // tabbing out closes it; a press that focuses nothing (Safari's buttons) does not
         if (e.relatedTarget && !root.current?.contains(e.relatedTarget as Node)) setOpen(false);
       }}
     >
+      {/* Always on the page: a live region that appears together with its text is often not read out. */}
+      <p role="status" className="sr-only">
+        {turn?.text ?? (mic === "on" ? "Listening." : mic === "asking" && mode !== "none" ? PRIVACY[mode] : "")}
+      </p>
       <div
         ref={panel}
         tabIndex={-1}
-        className={`relative w-full max-w-md rounded-2xl md:max-w-[min(28rem,46vw)] border border-line bg-void p-4 outline-none! ${shown ? "" : "invisible absolute"}`}
+        className={`relative w-full max-w-md rounded-2xl md:max-w-[min(28rem,46vw)] border border-line bg-void p-4 outline-none! ${shown ? "" : "hidden"}`}
       >
-        <div role="status">
+        <div>
           {turn && (
             <>
               {turn.said && <p className="text-sm text-paper-dim">“{turn.said}”</p>}
@@ -199,7 +217,7 @@ export function CommandBar({ projects }: { projects: CityProject[] }) {
           </p>
         )}
         {mic === "idle" && (!turn || turn.unknown) && <div className="mt-3">{chips}</div>}
-        <button type="button" onClick={close} aria-label="Close" className="absolute right-0 top-0 grid size-11 place-items-center text-paper-dim hover:text-paper">
+        <button type="button" onClick={(e) => (e.detail ? close() : closeToBar())} aria-label="Close" className="absolute right-0 top-0 grid size-11 place-items-center text-paper-dim hover:text-paper">
           <X size={16} aria-hidden />
         </button>
       </div>
@@ -213,7 +231,7 @@ export function CommandBar({ projects }: { projects: CityProject[] }) {
             ref={input}
             value={text}
             onChange={(e) => setText(e.target.value)}
-            onFocus={() => setOpen(true)}
+            onFocus={() => !returning.current && setOpen(true)}
             maxLength={200}
             enterKeyHint="go"
             autoComplete="off"

@@ -5,6 +5,7 @@ type Recognition = {
   maxAlternatives: number;
   processLocally?: boolean;
   phrases?: unknown[];
+  onstart: (() => void) | null;
   onresult: ((e: { results: ArrayLike<ArrayLike<{ transcript: string }>> }) => void) | null;
   onerror: ((e: { error: string }) => void) | null;
   onend: (() => void) | null;
@@ -60,14 +61,19 @@ export function listenOnce({ phrases, signal, mode }: { phrases: string[]; signa
       if (Phrase && "phrases" in speech) speech.phrases = phrases.map((p) => new Phrase(p, 3));
     }
 
-    const started = performance.now();
-    const timers = [
-      setTimeout(() => speech.stop(), LISTEN_MS),
-      setTimeout(() => {
-        fail("no-speech");
-        speech.abort();
-      }, LISTEN_MS + FINISH_MS),
-    ];
+    let started = performance.now();
+    let timers: ReturnType<typeof setTimeout>[] = [];
+    // The clock starts when it really listens: the first time, the visitor answers a permission prompt before that.
+    speech.onstart = () => {
+      started = performance.now();
+      timers = [
+        setTimeout(() => speech.stop(), LISTEN_MS),
+        setTimeout(() => {
+          fail("no-speech");
+          speech.abort();
+        }, LISTEN_MS + FINISH_MS),
+      ];
+    };
     const onAbort = () => {
       fail("aborted");
       speech.abort();
