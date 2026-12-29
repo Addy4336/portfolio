@@ -1,4 +1,5 @@
 import { site } from "@content/site";
+import { CommandBarSlot } from "@/components/CommandBarSlot";
 import { assignDistricts } from "@/lib/districts";
 import { getProjects } from "@/lib/projects";
 import type { Project } from "@/lib/project-schema";
@@ -27,6 +28,7 @@ function readoutsFor(projects: Project[]): Readout[] {
 
 export default function Home() {
   const projects = getProjects();
+  const city = assignDistricts(projects);
   return (
     <main>
       <Hero projects={projects} />
@@ -36,7 +38,7 @@ export default function Home() {
       <Experience jobs={site.experience} schools={site.education} />
       <Pipeline stages={site.pipeline} />
       <Toolbox tools={site.toolbox} />
-      <Work projects={projects} city={assignDistricts(projects)} />
+      <Work projects={projects} city={city} />
       <OffClock items={site.offClock} />
       <Contact
         name={site.name}
@@ -47,6 +49,7 @@ export default function Home() {
         resume={site.resume}
         links={site.links}
       />
+      <CommandBarSlot projects={city} />
     </main>
   );
 }

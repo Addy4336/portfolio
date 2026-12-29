@@ -4,6 +4,7 @@ import { useFrame, useThree } from "@react-three/fiber";
 import { useEffect, useMemo, useRef } from "react";
 import { type CatmullRomCurve3, MathUtils, PerspectiveCamera, Vector3 } from "three";
 import { fx } from "@/lib/fx";
+import { FLIGHT_END_EVENT } from "@/lib/city-command";
 import { pipelineState } from "@/lib/pipeline-state";
 import { reach, tickWake } from "@/lib/wake-state";
 import { listenToPointer, pointerState } from "@/lib/pointer-state";
@@ -36,6 +37,11 @@ function measureSections(): Section[] {
 
 /** Shots far enough apart that a straight line between them would cut through the city. */
 const isPlace = (key: string) => key.startsWith("district-") || key === "offclock";
+
+function endFlight(landed: boolean) {
+  flightState.active = false;
+  window.dispatchEvent(new CustomEvent(FLIGHT_END_EVENT, { detail: landed }));
+}
 
 const MAX_BANK = MathUtils.degToRad(3);
 const FLIGHT_WIDEN = 6;
@@ -72,7 +78,7 @@ export function CameraRig({ isMobile, still }: { isMobile: boolean; still: boole
     const inputs = ["wheel", "pointerdown", "keydown", "popstate"] as const;
     const takeOver = () => {
       if (!flightState.active) return;
-      flightState.active = false;
+      endFlight(false);
       grip.current = 0;
     };
     for (const name of inputs) window.addEventListener(name, takeOver, { capture: true, passive: true });
@@ -158,7 +164,7 @@ export function CameraRig({ isMobile, still }: { isMobile: boolean; still: boole
         bank = arc * MAX_BANK * Math.max(-1, Math.min(1, turnBetween(f.from, f.to)));
       }
       // a new width moves every section, so the page target is stale (height alone changes as phone toolbars slide)
-      if (flightState.t >= 1 || f?.width !== size.width) flightState.active = false;
+      if (flightState.t >= 1 || f?.width !== size.width) endFlight(flightState.t >= 1);
     }
 
     // slow idle drift around the city, plus a little cursor parallax

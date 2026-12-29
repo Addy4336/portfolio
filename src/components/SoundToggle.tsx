@@ -2,16 +2,25 @@
 
 import { Volume2, VolumeX } from "lucide-react";
 import { useEffect, useState } from "react";
-import { startAmbience, stopAmbience } from "@/lib/ambience";
+
+type Sound = typeof import("@/lib/ambience");
 
 export function SoundToggle() {
   const [on, setOn] = useState(false);
 
-  useEffect(() => () => stopAmbience(), []);
+  // Ready before any press (iPhones only allow sound inside one), but not part of the first download.
+  const [sound, setSound] = useState<Sound>();
+
+  useEffect(() => {
+    let loaded: Sound | undefined;
+    import("@/lib/ambience").then((m) => setSound((loaded = m))).catch(() => {}); // the site is fine silent
+    return () => loaded?.stopAmbience();
+  }, []);
 
   const toggle = () => {
-    if (on) stopAmbience();
-    else startAmbience();
+    if (!sound) return;
+    if (on) sound.stopAmbience();
+    else sound.startAmbience();
     setOn(!on);
   };
 

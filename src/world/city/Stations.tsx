@@ -11,6 +11,7 @@ import {
   MeshBasicMaterial,
   MeshLambertMaterial,
 } from "three";
+import { commandState } from "@/lib/city-command";
 import { pipelineState } from "@/lib/pipeline-state";
 import { boot } from "../boot";
 import { StaticBatch } from "../StaticBatch";
@@ -266,7 +267,9 @@ export function Stations() {
     for (const id of Object.keys(activation) as StationId[]) {
       // Brain stays lit through the act leg too: it's waiting on the tool.
       const lit = LEG_STATION[leg] === id || (leg === 2 && id === "brain");
-      const target = lit ? pipelineState.presence * (id === "brain" && leg === 2 ? 0.5 : 1) : 0;
+      const trip = lit ? pipelineState.presence * (id === "brain" && leg === 2 ? 0.5 : 1) : 0;
+      // a command lights each station it has been through
+      const target = LEG_STATION.indexOf(id) <= commandState.stage ? 1 : trip;
       activation[id] += (target - activation[id]) * k;
     }
     if (root.current) root.current.scale.y = Math.max(0.001, Math.min(1, (boot.value - 0.3) / 0.5));

@@ -10,6 +10,7 @@ import { BOOKING_EVENT, VILLA_TOGGLE_EVENT } from "@/lib/estate-state";
 import { LAB_ASOF_EVENT } from "@/lib/lab-state";
 import { STUDIO_ASK_EVENT } from "@/lib/studio-state";
 import { WAVE_EVENT } from "@/lib/voice-state";
+import { GO_EVENT, type GoDetail } from "@/lib/city-command";
 import { site } from "@content/site";
 import { ADI_POSITION } from "./city/Character";
 import { OFFCLOCK_CENTRE } from "./city/OffClock";
@@ -18,7 +19,7 @@ import { LAB_RAIL_LOCAL, labCardLocal, labPortalLocal } from "./city/LabLive";
 import { blockCentre, districtToWorld } from "./city/layout";
 import { ALEX_LOCAL, studioToWorld } from "./city/StudioExtras";
 import { boot } from "./boot";
-import { flyTo } from "./flight";
+import { flightState, flyTo } from "./flight";
 import { lamp } from "./lamp";
 import { palette } from "./palette";
 import { hiddenCards } from "./signs/SignAtlas";
@@ -287,8 +288,17 @@ export function CityPicker({ projects }: { projects: CityProject[] }) {
       else if (hit.action === "wave") window.dispatchEvent(new Event(WAVE_EVENT));
       else if (hit.flyTo) flyTo(hit.flyTo);
     };
+    // typed and spoken commands (see CommandBar.tsx)
+    const onGo = (e: Event) => {
+      const { detail } = e as CustomEvent<GoDetail>;
+      e.preventDefault();
+      flyTo(detail.key);
+      detail.flying = flightState.active;
+    };
     window.addEventListener("click", onClick);
+    window.addEventListener(GO_EVENT, onGo);
     return () => {
+      window.removeEventListener(GO_EVENT, onGo);
       window.removeEventListener("click", onClick);
       hoverState.target = null;
       delete document.documentElement.dataset.cityHover;

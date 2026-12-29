@@ -37,6 +37,7 @@ export function About({ story, children }: Props) {
       ref={track}
       id="about"
       data-cam="about"
+      data-text-right
       data-cam-hold="0.82"
       aria-labelledby="about-title"
       className="relative md:min-h-[240svh]"

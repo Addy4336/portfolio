@@ -12,7 +12,7 @@ export function Hero({ projects }: { projects: Project[] }) {
     <section
       data-cam="hero"
       aria-labelledby="hero-title"
-      className="hero-vignette relative flex min-h-svh flex-col justify-end px-4 pb-10 pt-28 sm:px-8 md:justify-center md:pb-16"
+      className="hero-vignette relative flex min-h-svh flex-col justify-end px-4 pb-18 pt-28 sm:px-8 md:justify-center md:pb-16"
     >
       <div className="mx-auto w-full max-w-7xl">
         <div className="max-w-2xl">
@@ -67,7 +67,7 @@ export function Hero({ projects }: { projects: Project[] }) {
           </div>
         </div>
       </div>
-      <p className="fly-cue pointer-events-none absolute bottom-6 left-1/2 hidden -translate-x-1/2 items-center gap-3 text-sm text-paper-dim md:flex">
+      <p className="fly-cue pointer-events-none absolute bottom-20 left-1/2 hidden -translate-x-1/2 items-center gap-3 text-sm text-paper-dim md:flex [@media(max-height:700px)]:md:hidden">
         <span className="scroll-cue" aria-hidden />
         Scroll to fly in
       </p>

@@ -122,7 +122,7 @@ function ProjectPanel({ project, district }: { project: Project; district: Distr
 function DistrictSection({ id, children }: { id: DistrictId; children: React.ReactNode }) {
   const right = TEXT_SIDE[id] === "right";
   return (
-    <section id={`district-${id}`} data-cam={`district-${id}`} data-cam-hold="0.6" className="relative min-h-[125svh]">
+    <section id={`district-${id}`} data-cam={`district-${id}`} data-cam-hold="0.6" data-text-right={right || undefined} className="relative min-h-[125svh]">
       <div className="sticky top-0 flex min-h-svh items-end px-4 pb-4 pt-24 max-md:has-[details[open]]:static sm:px-8 md:items-center md:pb-0 [@media(max-height:700px)]:md:pt-18">
         <div className="mx-auto w-full max-w-7xl">
           <div className={`md:w-[min(32rem,44vw)] [@media(max-height:700px)]:md:w-[min(35rem,44vw)] ${right ? "md:ml-auto" : ""}`}>{children}</div>
