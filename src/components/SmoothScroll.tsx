@@ -1,10 +1,32 @@
 "use client";
 
-import { useEffect } from "react";
 import type Lenis from "lenis";
+import { usePathname } from "next/navigation";
+import { useEffect, useState } from "react";
 import { scrollState } from "../lib/scroll-state";
+import { CITY_TIER_EVENT } from "../world/boot";
+
+type ScenesModule = typeof import("./Scenes");
 
 let lenis: Lenis | null = null;
+let scenes: ScenesModule | null = null;
+/** Stops whatever is running Lenis: its own loop at first, GSAP's ticker once that is here. */
+let stopClock = () => {};
+
+function startClock() {
+  stopClock();
+  stopClock = () => {};
+  if (!lenis) return;
+  if (scenes) {
+    stopClock = scenes.joinClock(lenis);
+    return;
+  }
+  let frame = requestAnimationFrame(function loop(time) {
+    lenis?.raf(time);
+    frame = requestAnimationFrame(loop);
+  });
+  stopClock = () => cancelAnimationFrame(frame);
+}
 
 /**
  * Scrolls to an element or y offset, smoothly when Lenis is running.
@@ -33,12 +55,40 @@ export function stopScroll() {
 }
 
 /**
- * Lenis smooth scrolling, loaded after first paint and running on its own
- * animation loop. Every scroll effect on the site reads the native scroll
- * position, so the page works the same before Lenis arrives and for people
- * who prefer reduced motion (who never get it).
+ * Lenis smooth scrolling and the GSAP scenes, both loaded after first paint
+ * and sharing one clock. Every scroll effect on the site reads the native
+ * scroll position, so the page works the same before they arrive, if they
+ * never do, and for people who prefer reduced motion (who never get them).
  */
 export function SmoothScroll() {
+  const home = usePathname() === "/";
+  const [Scenes, setScenes] = useState<ScenesModule["default"]>();
+
+  // GSAP waits for the device tier: a page showing the still image (tier 0) never downloads it.
+  useEffect(() => {
+    if (!home || Scenes || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    let cancelled = false;
+    const load = () => {
+      const { tier } = document.documentElement.dataset;
+      if (!tier || tier === "0") return;
+      window.removeEventListener(CITY_TIER_EVENT, load);
+      import("./Scenes")
+        .then((m) => {
+          if (cancelled) return;
+          scenes = m;
+          startClock();
+          setScenes(() => m.default);
+        })
+        .catch(() => {}); // Lenis keeps its own loop
+    };
+    window.addEventListener(CITY_TIER_EVENT, load);
+    load();
+    return () => {
+      cancelled = true;
+      window.removeEventListener(CITY_TIER_EVENT, load);
+    };
+  }, [home, Scenes]);
+
   useEffect(() => {
     const updateFromNative = () => {
       const max = document.documentElement.scrollHeight - window.innerHeight;
@@ -61,14 +111,17 @@ export function SmoothScroll() {
     import("lenis").then(({ default: LenisCtor }) => {
       if (cancelled) return;
       window.removeEventListener("scroll", updateFromNative);
-      const instance = new LenisCtor({ autoRaf: true, anchors: true, lerp: 0.1 });
+      const instance = new LenisCtor({ autoRaf: false, anchors: true, lerp: 0.1 });
       lenis = instance;
+      startClock();
       const off = instance.on("scroll", (l) => {
         scrollState.progress = l.progress;
         scrollState.velocity = l.velocity;
       });
       cleanup = () => {
         off();
+        stopClock();
+        stopClock = () => {};
         instance.destroy();
         lenis = null;
       };
@@ -81,5 +134,5 @@ export function SmoothScroll() {
     };
   }, []);
 
-  return null;
+  return home && Scenes ? <Scenes /> : null;
 }
