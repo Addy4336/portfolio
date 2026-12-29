@@ -599,9 +599,9 @@ export function listenOnce(opts: { phrases: string[]; signal: AbortSignal }): Pr
 **Free tools:** Web Audio API, your mic, Audacity or `ffmpeg`.
 
 **Acceptance, 3B**
-- [ ] No audio plays before a click, and every line has captions.
+- [x] No audio plays before a click, and every line has captions.
 - [ ] Works on iPhone Safari and Android Chrome with sound on and off.
-- [ ] A command never waits for audio. The flight starts at once.
+- [x] A command never waits for audio. The flight starts at once.
 - [ ] Record the third reel: you speak, the city goes.
 
 **Risks**

@@ -2,6 +2,37 @@
 
 One entry per phase: what changed, why, and what was kept on purpose. The rules are in [DESIGN.md](../DESIGN.md).
 
+## Phase 3B: the radio tower, and four scroll scenes (30 December 2026)
+
+Pictures: [1258x581](design/phase3b-tower-1258.webp), [390x844](design/phase3b-tower-390.webp)
+
+### What changed
+
+- **A radio tower** on its own rock north of the city, drawn in code. It is what Contact looks at. Click it and it answers "What are you looking for?".
+- **Ten broadcasts** (the plan's eight, plus NexState and VaaniDesk) and 17 short replies, as captions. Broadcasts arrive word by word.
+- **Your voice is a file away.** Save `public/tower/<name>.mp3` and the next build finds it. Scripts and steps are in [recording.md](recording.md). Until then there is no play button at all.
+- **Sound that reacts:** the city dips under a voice, sounds muffled inside a case study, and air rushes past on a flight. The tower's rings follow the voice.
+- **Four scroll scenes** with GSAP: About's last sentence lights up word by word, Experience's line draws itself, each project card assembles once, and the city dims behind Contact.
+
+### Fixed on the way
+
+- The four district names piled up behind the tower at Contact. They fade out there.
+- The lit words in About looked like selected text. Now a thin warm light sits under each word.
+- From the review: Escape stops a broadcast from anywhere, captions wait up to 2 s for a recording to load, the tower goes quiet while the next clip loads, and a command opens no audio channel while the sound is off.
+
+### Decided without Adi
+
+- "What was the hardest bug?" tells the story of the lab card that redrew itself on every frame. **Adi should confirm it is the story to tell.** Its facts, and those of "How was this city built?", come from this repo's docs, not from `content/`.
+
+### Slop check
+
+- Lime appears on the tower only while it speaks. At rest its light is a slow warm white.
+- Contrast: all 52 lines pass, with the tower behind the text too.
+
+### Not checked
+
+- A real iPhone and a real Android phone, with sound on and off. The recordings themselves.
+
 ## VaaniDesk's own district: the Call Exchange (30 December 2026)
 
 Pictures: [1258x581](design/exchange-1258.webp), [390x844](design/exchange-390.webp)

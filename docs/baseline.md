@@ -230,6 +230,15 @@ First load **144.4 KB** (145.0 before): the sound code now loads after the page,
 
 VaaniDesk's own district adds 9 draw calls to the hero (68 to 77), all in the Districts group. Its film is a silent 381 KB loop, fetched only near the district.
 
+## Phase 3B: the tower and the scroll scenes
+
+`node scripts/page-cost.mjs <url> scenes 4`, 16 loads in alternating order: the four scroll scenes cost **0.22 ms a frame** (limit 2 ms), about 58 fps with and without.
+A run of 4 loads said 1.95 ms because of one slow first load. Use 4 rounds.
+
+The tower adds 3 meshes: hero 69 to 70 draw calls, Contact 87 to 82 because it now looks from the north.
+
+First load **144.8 KB** of 145. The next thing on the first page has to push something else out. Loaded later: 382.0 KB (330.5 before).
+
 ## Bundle
 
 First load 145.0 KB, unchanged. Loaded later: 309.5 KB (303.4 before).
