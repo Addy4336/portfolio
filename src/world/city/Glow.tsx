@@ -22,6 +22,7 @@ import { framing } from "../cameraKeys";
 import { palette } from "../palette";
 import { wideShot } from "../signs/layout";
 import { ESTATE_PORTAL_LOCAL } from "./EstateLive";
+import { EXCHANGE_PORTAL_LOCAL, EXCHANGE_SIGN_Y } from "./ExchangeLive";
 import { HQ_TOP } from "./HQ";
 import { labPortalLocal } from "./LabLive";
 import { districtToWorld, type BlockId } from "./layout";
@@ -60,13 +61,17 @@ function cityLights(projects: CityProject[], portrait: boolean): Light[] {
     { at: at("estate", [-0.1, 0.45, -0.5]), size: [2.7, 1.6], color: WARM, strength: 0.4, block: "estate" },
     { at: at("lab", [0, 0.3, -0.1]), size: [2.6, 0.8], color: palette.signal, strength: 0.28, block: "lab" },
     { at: at("lab", [0, 0.95, 0.4]), size: [2.4, 1.6], color: palette.paper, strength: 0.14, block: "lab" },
+    // the reception window and the film on its roof
+    { at: at("exchange", [0, 0.45, -0.6]), size: [2.7, 1.5], color: WARM, strength: 0.38, block: "exchange" },
+    { at: at("exchange", [0.05, 1.53, 0]), size: [2.4, 1.7], color: palette.paper, strength: 0.14, block: "exchange" },
     ...gate("studio", [side, 0.04, -1.15]),
     ...gate("estate", ESTATE_PORTAL_LOCAL),
     ...gate("lab", labPortalLocal(portrait)),
+    ...gate("exchange", EXCHANGE_PORTAL_LOCAL),
     name("studio", 2.25),
     name("estate", 2.25, 0.2),
     name("lab", 2.45, 0.3),
-    name("exchange", 1.45),
+    name("exchange", EXCHANGE_SIGN_Y, 0.1),
     { at: [STATIONS.brain[0], 1.12, STATIONS.brain[1]], size: [2.4, 2.4], color: palette.violet, strength: 0.6, block: "east" },
     { at: [STATIONS.hands[0], 0.6, STATIONS.hands[1]], size: [2.2, 0.9], color: palette.signal, strength: 0.18, block: "south" },
     { at: [STATIONS.voice[0], 0.8, STATIONS.voice[1]], size: [1.6, 1.9], color: palette.signal, strength: 0.18, block: "west" },
