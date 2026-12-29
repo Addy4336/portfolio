@@ -135,7 +135,7 @@ function City({
 }) {
   // Generic filler everywhere except HQ and the four project districts.
   const buildings = useMemo(
-    () => [...generateBuildings(["hq", "studio", "estate", "lab", "workshop"]), ...hqBuildings],
+    () => [...generateBuildings(["hq", "studio", "estate", "lab", "exchange"]), ...hqBuildings],
     [],
   );
   // Mount the city in stages, each as a separate (interruptible) transition,

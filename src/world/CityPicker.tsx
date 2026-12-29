@@ -3,7 +3,7 @@
 import { useFrame, useThree } from "@react-three/fiber";
 import { useEffect, useMemo, useRef } from "react";
 import { Box3, Mesh, MeshBasicMaterial, Raycaster, RingGeometry, Vector2, Vector3 } from "three";
-import { DISTRICT_NAMES, pickableDistricts, type CityProject, type DistrictId } from "@/lib/districts";
+import { type CityProject, type DistrictId } from "@/lib/districts";
 import { hoverState, type CityTarget } from "@/lib/hover-state";
 import { isCityTarget, listenToPointer, pointerState } from "@/lib/pointer-state";
 import { BOOKING_EVENT, VILLA_TOGGLE_EVENT } from "@/lib/estate-state";
@@ -40,18 +40,13 @@ const DISTRICT_HINT: Record<string, string> = {
 /** Every pickable thing is just a box; the ray is tested against each once per frame. */
 function buildTargets(projects: CityProject[], portrait: boolean): Target[] {
   const out: Target[] = [];
-  for (const id of pickableDistricts(projects)) {
+  for (const p of projects) {
+    const id = p.district;
     const [x, z] = blockCentre(id);
-    const first = projects.find((p) => p.district === id);
     out.push({
       id,
-      title: id === "workshop" ? DISTRICT_NAMES.workshop : (first?.title ?? DISTRICT_NAMES[id]),
-      hint:
-        id === "workshop"
-          ? "Side projects · fly in"
-          : first
-            ? (DISTRICT_HINT[first.status] ?? "Fly in")
-            : DISTRICT_NAMES[id],
+      title: p.title,
+      hint: DISTRICT_HINT[p.status] ?? "Fly in",
       flyTo: `district-${id}`,
       box: box(x, 1.1, z, 1.6, 1.3, 1.6),
       half: 1.6,

@@ -1,19 +1,19 @@
 import type { Project } from "./project-schema";
 
 /** The four corner blocks that hold projects. */
-export type DistrictId = "studio" | "estate" | "lab" | "workshop";
+export type DistrictId = "studio" | "estate" | "lab" | "exchange";
 
 export const DISTRICT_NAMES: Record<DistrictId, string> = {
   studio: "Interview Studio",
   estate: "Estate Quarter",
   lab: "Research Lab",
-  workshop: "Workshop Row",
+  exchange: "Call Exchange",
 };
 
 /** What the 3D city needs to know about a project (serialisable, no MDX). */
 export type CityProject = Pick<
   Project,
-  "slug" | "title" | "tagline" | "status" | "progress" | "progressNote" | "category" | "accent"
+  "slug" | "title" | "tagline" | "status" | "progress" | "progressNote" | "accent"
 > & {
   district: DistrictId;
   /** Where the building's "try it" portal leads, if the project is live. */
@@ -22,65 +22,35 @@ export type CityProject = Pick<
   screen?: { poster: string; board: string };
 };
 
-const FLAGSHIP_DISTRICTS: DistrictId[] = ["studio", "estate", "lab"];
-
-/** Plots available on Workshop Row (its 3 × 3 cells). */
-export const WORKSHOP_PLOTS = 9;
+const DISTRICTS = Object.keys(DISTRICT_NAMES) as DistrictId[];
 
 /**
- * Puts every project in a district. Flagship projects keep the district they
- * ask for when it's free; `auto` (or a taken district) gets the next free
- * flagship district; anything left over, and every side project, goes to a
- * kiosk on Workshop Row, in `order`.
+ * Gives every project its own district: the one it asks for, or with `auto`
+ * the next free one. The city has four, so a fifth project stops the build.
  */
 export function assignDistricts(projects: Project[]): CityProject[] {
+  // Named districts first, so an `auto` project never takes one.
   const taken = new Set<DistrictId>();
-  const out: CityProject[] = [];
-  const toCity = (p: Project, district: DistrictId): CityProject => ({
-    slug: p.slug,
-    title: p.title,
-    tagline: p.tagline,
-    status: p.status,
-    progress: p.progress,
-    progressNote: p.progressNote,
-    category: p.category,
-    accent: p.accent,
-    district,
-    live: p.links.live,
-    screen: p.video?.board ? { poster: p.video.boardPoster ?? p.video.poster, board: p.video.board } : undefined,
+  for (const { slug, district } of projects) {
+    if (district === "auto") continue;
+    if (taken.has(district)) throw new Error(`content/projects/${slug}.mdx: the ${DISTRICT_NAMES[district]} already has a project`);
+    taken.add(district);
+  }
+  return projects.map((p) => {
+    const district = p.district === "auto" ? DISTRICTS.find((d) => !taken.has(d)) : p.district;
+    if (!district) throw new Error(`content/projects/${p.slug}.mdx: all ${DISTRICTS.length} districts are taken`);
+    taken.add(district);
+    return {
+      slug: p.slug,
+      title: p.title,
+      tagline: p.tagline,
+      status: p.status,
+      progress: p.progress,
+      progressNote: p.progressNote,
+      accent: p.accent,
+      district,
+      live: p.links.live,
+      screen: p.video?.board ? { poster: p.video.boardPoster ?? p.video.poster, board: p.video.board } : undefined,
+    };
   });
-
-  const flagship = projects.filter((p) => p.category === "flagship");
-  // Explicit requests first, so an `auto` project never steals a named district.
-  for (const p of flagship) {
-    const wanted = p.district;
-    if (wanted !== "auto" && wanted !== "workshop" && !taken.has(wanted)) {
-      taken.add(wanted);
-      out.push(toCity(p, wanted));
-    }
-  }
-  for (const p of flagship) {
-    if (out.some((c) => c.slug === p.slug)) continue;
-    const free = FLAGSHIP_DISTRICTS.find((d) => !taken.has(d));
-    if (free) {
-      taken.add(free);
-      out.push(toCity(p, free));
-    } else {
-      out.push(toCity(p, "workshop"));
-    }
-  }
-  for (const p of projects.filter((p) => p.category === "side")) out.push(toCity(p, "workshop"));
-
-  // Keep the original project order.
-  const order = new Map(projects.map((p, i) => [p.slug, i]));
-  return out.sort((a, b) => order.get(a.slug)! - order.get(b.slug)!);
-}
-
-/**
- * Districts the city lets you click to fly to. Workshop Row has no page
- * section until there is a side project, so it is only clickable then.
- */
-export function pickableDistricts(city: Pick<CityProject, "district">[]): DistrictId[] {
-  const hasWorkshop = city.some((c) => c.district === "workshop");
-  return ["studio", "estate", "lab", ...(hasWorkshop ? (["workshop"] as const) : [])];
 }

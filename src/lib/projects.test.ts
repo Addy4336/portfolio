@@ -7,7 +7,7 @@ tagline: A demo project
 summary: Short summary.
 status: live
 progress: 1
-category: side
+proof: One checkable fact.
 year: 2026
 role: Solo
 stack: [TypeScript]
@@ -51,12 +51,6 @@ describe("content/projects", () => {
     const projects = getProjects();
     expect(projects.length).toBeGreaterThan(0);
     expect(new Set(projects.map((p) => p.slug)).size).toBe(projects.length);
-  });
-
-  it("every flagship project has a proof point for /quick/", () => {
-    const flagships = getProjects().filter((p) => p.category === "flagship");
-    expect(flagships.length).toBeGreaterThan(0);
-    expect(flagships.filter((p) => !p.proof).map((p) => p.slug)).toEqual([]);
   });
 
   it("is sorted by order", () => {

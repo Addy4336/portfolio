@@ -31,8 +31,8 @@ tagline: One line for the sign on its building
 summary: Two or three sentences for the panel on the home page.
 status: live            # live | building | research | idea
 progress: 1             # 0–1; low values show the building under scaffolding
-category: side          # flagship gets a district, side gets a kiosk
-district: auto          # studio | estate | lab | workshop | auto
+proof: One checkable fact, for the 30-second page.
+district: auto          # studio | estate | lab | exchange | auto; one project each
 year: 2026
 role: Solo build
 stack: [Python, FastAPI]

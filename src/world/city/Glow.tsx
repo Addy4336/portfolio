@@ -66,7 +66,7 @@ function cityLights(projects: CityProject[], portrait: boolean): Light[] {
     name("studio", 2.25),
     name("estate", 2.25, 0.2),
     name("lab", 2.45, 0.3),
-    name("workshop", 1.45),
+    name("exchange", 1.45),
     { at: [STATIONS.brain[0], 1.12, STATIONS.brain[1]], size: [2.4, 2.4], color: palette.violet, strength: 0.6, block: "east" },
     { at: [STATIONS.hands[0], 0.6, STATIONS.hands[1]], size: [2.2, 0.9], color: palette.signal, strength: 0.18, block: "south" },
     { at: [STATIONS.voice[0], 0.8, STATIONS.voice[1]], size: [1.6, 1.9], color: palette.signal, strength: 0.18, block: "west" },

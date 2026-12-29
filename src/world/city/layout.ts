@@ -14,14 +14,14 @@ import { Vector3 } from "three";
 export const STREETS = [-6, -2, 2, 6] as const;
 export const ISLAND_HALF = 7.4;
 
-export type BlockId = "hq" | "studio" | "estate" | "lab" | "workshop" | "north" | "east" | "south" | "west";
+export type BlockId = "hq" | "studio" | "estate" | "lab" | "exchange" | "north" | "east" | "south" | "west";
 
 /** Block centres in block coordinates (−1, 0, 1) → id. z− is "north" (far from the default camera). */
 export const BLOCKS: Record<BlockId, [number, number]> = {
   hq: [0, 0],
   estate: [-1, -1],
   studio: [1, -1],
-  workshop: [-1, 1],
+  exchange: [-1, 1],
   lab: [1, 1],
   north: [0, -1],
   east: [1, 0],

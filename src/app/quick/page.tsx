@@ -35,7 +35,7 @@ function PaperUrl({ href }: { href: string }) {
 
 /** Everything a recruiter needs, on one screen and one printed page. No 3D here (see Stage). */
 export default function QuickPage() {
-  const projects = getProjects().filter((p) => p.category === "flagship");
+  const projects = getProjects();
   const [job] = site.experience;
   const [school] = site.education;
 

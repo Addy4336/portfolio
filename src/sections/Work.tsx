@@ -2,7 +2,7 @@ import { ArrowUpRight, CodeXml, Globe } from "lucide-react";
 import Link from "next/link";
 import { MoreToggle } from "@/components/MoreToggle";
 import { StackLine } from "@/components/StackLine";
-import { DISTRICT_NAMES, WORKSHOP_PLOTS, type CityProject, type DistrictId } from "@/lib/districts";
+import { DISTRICT_NAMES, type CityProject, type DistrictId } from "@/lib/districts";
 import { statusLabel, type Project } from "@/lib/project-schema";
 
 type Props = { projects: Project[]; city: CityProject[] };
@@ -12,10 +12,10 @@ const TEXT_SIDE: Record<DistrictId, "left" | "right"> = {
   studio: "left",
   estate: "right",
   lab: "left",
-  workshop: "right",
+  exchange: "right",
 };
 
-const DISTRICT_ORDER: DistrictId[] = ["studio", "estate", "lab"];
+const DISTRICT_ORDER: DistrictId[] = ["studio", "estate", "lab", "exchange"];
 
 function Status({ project }: { project: Project }) {
   return (
@@ -138,8 +138,6 @@ export function Work({ projects, city }: Props) {
   const inDistrict = (d: DistrictId) =>
     city.filter((c) => c.district === d).map((c) => bySlug.get(c.slug)!);
   const flagships = DISTRICT_ORDER.flatMap((d) => inDistrict(d).map((p) => ({ p, d })));
-  const side = inDistrict("workshop");
-  const free = Math.max(0, WORKSHOP_PLOTS - side.length);
 
   return (
     <div id="work">
@@ -160,34 +158,6 @@ export function Work({ projects, city }: Props) {
           <ProjectPanel project={p} district={d} />
         </DistrictSection>
       ))}
-
-      {side.length > 0 && (
-      <DistrictSection id="workshop">
-        <FileTab>{DISTRICT_NAMES.workshop}</FileTab>
-        <div className={FILE}>
-          <h3 className="font-display text-3xl font-semibold tracking-tight">Side projects</h3>
-          <ul className="mt-5 divide-y divide-line border-y border-line">
-            {side.map((p) => (
-              <li key={p.slug}>
-                <Link
-                  href={`/work/${p.slug}/`}
-                  className="flex items-baseline justify-between gap-4 py-3 hover:text-signal"
-                >
-                  <span>
-                    <span className="font-display">{p.title}</span>
-                    <span className="mt-0.5 block text-sm text-paper-dim">{p.tagline}</span>
-                  </span>
-                  <span className="shrink-0 text-[13px] text-paper-dim">{statusLabel[p.status]}</span>
-                </Link>
-              </li>
-            ))}
-          </ul>
-          <p className="mt-5 text-sm text-paper-dim">
-            {free} plot{free === 1 ? "" : "s"} free
-          </p>
-        </div>
-      </DistrictSection>
-      )}
     </div>
   );
 }

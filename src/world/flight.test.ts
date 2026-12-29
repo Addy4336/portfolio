@@ -5,7 +5,7 @@ import { generateBuildings } from "./city/layout";
 import { lastStation, packetAt, STATIONS, type StationId } from "./city/route";
 import { flightCurve, flightEase, RIDE_END, RIDE_START, rideAt, rideWeight } from "./flight";
 
-const buildings = generateBuildings(["hq", "studio", "estate", "lab", "workshop"]);
+const buildings = generateBuildings(["hq", "studio", "estate", "lab", "exchange"]);
 /** Distance from the outside of a box standing on the street (0 = inside or touching). */
 const gap = (p: Vector3, b: { x: number; z: number; w: number; d: number; y?: number; h: number }) =>
   Math.hypot(

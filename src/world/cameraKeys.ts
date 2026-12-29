@@ -58,7 +58,7 @@ export const CAMERA_KEYS = {
   "district-studio": districtShot(4, -4, 0.1, "left", 0.19),
   "district-estate": districtShot(-4, -4, 0.1, "right", 0.19),
   "district-lab": districtShot(4, 4, 0.5, "left", 0.19),
-  "district-workshop": districtShot(-4, 4, 0, "right"),
+  "district-exchange": districtShot(-4, 4, 0, "right"),
   // The little park island west of the city (OffClock.tsx), text on the left.
   offclock: {
     desktop: { position: [-7.6, 2.9, 1.6], target: [-11, 0.75, -3], fov: 40, frame: [-0.2, 0.02] },
@@ -73,7 +73,7 @@ export const CAMERA_KEYS = {
   "work-studio": districtShot(4, -4, 0.1, "left"),
   "work-estate": districtShot(-4, -4, 0.1, "left"),
   "work-lab": districtShot(4, 4, 0.5, "left"),
-  "work-workshop": districtShot(-4, 4, 0, "left"),
+  "work-exchange": districtShot(-4, 4, 0, "left"),
 } satisfies Record<string, CameraShot>;
 
 /** Which of the two shots the camera is using, set by CameraRig on every frame. Tablets and phones held sideways use the phone ones. */

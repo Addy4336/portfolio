@@ -5,6 +5,7 @@ import { commandState, FLIGHT_END_EVENT, GO_EVENT, type GoDetail } from "./city-
 import { ACTION_PLACE, parseCommand, reply, type Action, type Intent } from "./commands";
 import { DISTRICT_NAMES, type CityProject, type DistrictId } from "./districts";
 import { BOOKING_EVENT, VILLA_TOGGLE_EVENT } from "./estate-state";
+import { EXCHANGE_CALL_EVENT } from "./exchange-state";
 import { LAB_ASOF_EVENT } from "./lab-state";
 import { STUDIO_ASK_EVENT } from "./studio-state";
 import { WAVE_EVENT } from "./voice-state";
@@ -16,6 +17,7 @@ const ACTION_EVENT: Record<Action, () => Event> = {
   shut: () => new CustomEvent(VILLA_TOGGLE_EVENT, { detail: false }),
   book: () => new Event(BOOKING_EVENT),
   asof: () => new Event(LAB_ASOF_EVENT),
+  call: () => new Event(EXCHANGE_CALL_EVENT),
 };
 
 /** What the last command did. `times` are measured, in milliseconds, in the order of the four stations. */
@@ -33,7 +35,7 @@ export type Turn = {
 const painted = () => new Promise((r) => requestAnimationFrame(() => setTimeout(r)));
 
 function placeName(key: CameraKeyName) {
-  if (key.startsWith("district-")) return `the ${DISTRICT_NAMES[key.slice(9) as DistrictId]}`.replace("the Workshop", "Workshop");
+  if (key.startsWith("district-")) return `the ${DISTRICT_NAMES[key.slice(9) as DistrictId]}`;
   return { hero: "the skyline", about: "HQ", pipeline: "Transit", contact: "the edge of the city" }[key as string] ?? "it";
 }
 

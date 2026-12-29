@@ -1,18 +1,14 @@
 "use client";
 
 import { useFrame, useThree } from "@react-three/fiber";
-import { useLayoutEffect, useMemo, useRef } from "react";
+import { useMemo, useRef } from "react";
 import {
   AdditiveBlending,
-  BoxGeometry,
   Group,
-  InstancedMesh,
   MeshBasicMaterial,
   MeshLambertMaterial,
-  Object3D,
-  SphereGeometry,
 } from "three";
-import { DISTRICT_NAMES, WORKSHOP_PLOTS, type CityProject, type DistrictId } from "@/lib/districts";
+import { DISTRICT_NAMES, type CityProject, type DistrictId } from "@/lib/districts";
 import { boot } from "../boot";
 import { palette } from "../palette";
 import { blockCentre } from "./layout";
@@ -303,110 +299,20 @@ function Lab({ project, mats }: { project?: CityProject; mats: Mats }) {
   );
 }
 
-const OUTLINE_EDGES: [number, number, number, number][] = [
-  [0, -0.33, 0.62, 0.012],
-  [0, 0.33, 0.62, 0.012],
-  [-0.31, 0, 0.012, 0.66],
-  [0.31, 0, 0.012, 0.66],
-];
-
-/**
- * The empty Workshop plots: a post with a blinking light and a lime outline
- * each. Three instanced meshes for all of them (up to 9 plots would otherwise
- * be 54 draw calls).
- */
-function FreePlots({ plots, mats }: { plots: [number, number][]; mats: Mats }) {
-  const poles = useRef<InstancedMesh>(null);
-  const dots = useRef<InstancedMesh>(null);
-  const edges = useRef<InstancedMesh>(null);
-  const geo = useMemo(() => ({ box: new BoxGeometry(1, 1, 1), dot: new SphereGeometry(0.03, 8, 6) }), []);
-  const outline = useMemo(
-    () => new MeshBasicMaterial({ color: palette.signal, toneMapped: false, transparent: true, opacity: 0.35 }),
-    [],
-  );
-  const dummy = useMemo(() => new Object3D(), []);
-
-  useLayoutEffect(() => {
-    const p = poles.current;
-    const e = edges.current;
-    if (!p || !e) return;
-    plots.forEach(([x, z], i) => {
-      dummy.position.set(x, 0.25, z);
-      dummy.scale.set(0.025, 0.42, 0.025);
-      dummy.updateMatrix();
-      p.setMatrixAt(i, dummy.matrix);
-      OUTLINE_EDGES.forEach(([ox, oz, w, d], k) => {
-        dummy.position.set(x + ox, 0.045, z + oz);
-        dummy.scale.set(w, 0.006, d);
-        dummy.updateMatrix();
-        e.setMatrixAt(i * OUTLINE_EDGES.length + k, dummy.matrix);
-      });
-    });
-    p.instanceMatrix.needsUpdate = true;
-    e.instanceMatrix.needsUpdate = true;
-    p.computeBoundingSphere();
-    e.computeBoundingSphere();
-  }, [plots, dummy]);
-
-  useFrame(({ clock }) => {
-    const d = dots.current;
-    if (!d) return;
-    plots.forEach(([x, z], i) => {
-      const on = Math.sin(clock.elapsedTime * 2.4 + i) > -0.2;
-      dummy.position.set(x, 0.48, z);
-      dummy.scale.setScalar(on ? 1 : 0.0001);
-      dummy.updateMatrix();
-      d.setMatrixAt(i, dummy.matrix);
-    });
-    d.instanceMatrix.needsUpdate = true;
-  });
-
-  if (!plots.length) return null;
-  return (
-    <group>
-      <instancedMesh ref={poles} args={[geo.box, mats.dark, plots.length]} />
-      <instancedMesh ref={dots} args={[geo.dot, mats.lime, plots.length]} frustumCulled={false} />
-      <instancedMesh ref={edges} args={[geo.box, outline, plots.length * OUTLINE_EDGES.length]} />
-    </group>
-  );
-}
-
-/** Side projects: one kiosk per project; the free plots wait with "coming soon" posts. */
-function Workshop({ projects, mats }: { projects: CityProject[]; mats: Mats }) {
-  const plots = useMemo(
-    () => [-1, 0, 1].flatMap((j) => [-1, 0, 1].map((i) => [i * 0.95, j * 0.95] as [number, number])),
-    [],
-  );
-  const kiosks = projects.slice(0, WORKSHOP_PLOTS);
+/** VaaniDesk: the call exchange. shortcut: only the bare building, replaced by ExchangeLive in the next commit. */
+function Exchange({ project, mats }: { project?: CityProject; mats: Mats }) {
   return (
     <group>
       <mesh position-y={0.02} material={mats.slab}>
         <boxGeometry args={[2.9, 0.04, 2.9]} />
       </mesh>
-      {kiosks.map((p, k) => {
-        const [x, z] = plots[k];
-        const accent = p.accent ?? palette.signal;
-        return (
-          <group key={p.slug} position={[x, 0, z]}>
-            <mesh position-y={0.17} material={mats.body}>
-              <boxGeometry args={[0.56, 0.3, 0.46]} />
-            </mesh>
-            <mesh position={[0, 0.38, -0.12]} rotation-x={0.35}>
-              <boxGeometry args={[0.62, 0.025, 0.36]} />
-              <meshBasicMaterial color={accent} toneMapped={false} />
-            </mesh>
-            <Sign lines={["kiosk", p.title]} width={0.7} position={[0, 0.72, 0]} accent={accent} />
-          </group>
-        );
-      })}
-      <FreePlots plots={plots.slice(kiosks.length)} mats={mats} />
+      <mesh position-y={0.55} material={mats.body}>
+        <boxGeometry args={[1.9, 1.1, 1.3]} />
+      </mesh>
       <NameSign
-        district={DISTRICT_NAMES.workshop}
+        district={DISTRICT_NAMES.exchange}
         plateAt={[0, 1.9, 0.9]}
-        lines={[
-          DISTRICT_NAMES.workshop,
-          kiosks.length ? `${kiosks.length} side project${kiosks.length > 1 ? "s" : ""}` : "Plots free",
-        ]}
+        lines={[DISTRICT_NAMES.exchange, project?.title ?? ""]}
         position={[0, 1.45, 0]}
       />
     </group>
@@ -449,8 +355,8 @@ export function Districts({ projects }: { projects: CityProject[] }) {
           );
         })()}
       </DistrictFrame>
-      <DistrictFrame id="workshop">
-        <Workshop projects={projects.filter((p) => p.district === "workshop")} mats={mats} />
+      <DistrictFrame id="exchange">
+        <Exchange project={one("exchange")} mats={mats} />
       </DistrictFrame>
       </StaticBatch>
     </group>

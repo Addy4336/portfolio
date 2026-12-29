@@ -10,7 +10,7 @@ export type Intent =
   | { kind: "open"; target: "resume" | "email" | "quick" | "experience" | "work" }
   | { kind: "unknown"; suggestions: readonly string[] };
 
-export type Action = "wave" | "ask" | "villa" | "shut" | "book" | "asof";
+export type Action = "wave" | "ask" | "villa" | "shut" | "book" | "asof" | "call";
 
 export const CHIPS = ["Show me the interview project", "Wave at Adi", "Is he open to work?"] as const;
 
@@ -22,6 +22,7 @@ export const ACTION_PLACE: Record<Action, CameraKeyName> = {
   shut: "district-estate",
   book: "district-estate",
   asof: "district-lab",
+  call: "district-exchange",
 };
 
 /** Ways to say each project beyond its title, with what speech recognition tends to hear instead. */
@@ -29,7 +30,7 @@ const PROJECT_WORDS: Record<string, string[]> = {
   interviewiq: ["interview", "interview project", "interview i q", "interview ike you", "interviewer", "studio"],
   nexstate: ["next state", "nexus state", "necks state", "next estate", "rentals", "rental platform", "estate", "villa", "home tour", "house tour", "location villa"],
   policydrift: ["policy draft", "policy rift", "police drift", "policy trip", "research", "lab"],
-  vaanidesk: ["vani desk", "vanity desk", "wani desk", "funny desk", "receptionist"],
+  vaanidesk: ["vani desk", "vanity desk", "wani desk", "funny desk", "receptionist", "phone agent", "exchange"],
 };
 
 const FIXED: [Intent, string[]][] = [
@@ -43,6 +44,7 @@ const FIXED: [Intent, string[]][] = [
   [{ kind: "act", action: "shut" }, ["close roof", "shut roof", "lower roof", "close villa", "shut villa"]],
   [{ kind: "act", action: "book" }, ["book villa", "reserve villa", "book demo villa"]],
   [{ kind: "act", action: "asof" }, ["another date", "different date", "change date", "older rule", "other rule"]],
+  [{ kind: "act", action: "call" }, ["ring phone", "ring clinic", "call clinic", "call receptionist", "call vaani desk", "call vani desk", "answer phone", "pick up phone"]],
   [{ kind: "answer", id: "work" }, ["open to work", "he available", "you available", "adi available", "aditya available", "available hire", "available work", "looking for job", "looking for work", "hire him", "hire you", "hire adi"]],
   [{ kind: "answer", id: "location" }, ["where based", "where he live", "where you live", "his location", "your location", "adi location", "remote"]],
   [{ kind: "answer", id: "pay" }, ["salary", "notice period", "compensation", "ctc", "how much he cost"]],
@@ -50,7 +52,7 @@ const FIXED: [Intent, string[]][] = [
   [{ kind: "open", target: "email" }, ["email", "e mail", "send message"]],
   [{ kind: "open", target: "quick" }, ["30 second", "thirty second", "short version", "quick version", "hurry"]],
   [{ kind: "open", target: "experience" }, ["experience", "work history", "slaab", "where worked"]],
-  [{ kind: "open", target: "work" }, ["projects", "portfolio", "your work", "his work"]],
+  [{ kind: "open", target: "work" }, ["projects", "portfolio", "side projects", "your work", "his work"]],
 ];
 
 const NOT = new Set(["not", "dont", "never", "stop"]);
@@ -85,7 +87,6 @@ export function parseCommand(text: string, projects: readonly CityProject[]): In
     const title = words(p.title).join(" ");
     const place: Intent = { kind: "go", key: `district-${p.district}` };
     list.push([place, [title, title.replaceAll(" ", ""), DISTRICT_NAMES[p.district], ...(PROJECT_WORDS[p.slug] ?? [])]]);
-    if (p.district === "workshop") list.push([place, ["workshop", "side project", "side projects"]]);
   }
   let best: Intent = { kind: "unknown", suggestions: CHIPS };
   let score = 0;
@@ -117,6 +118,7 @@ export function reply(intent: Intent, projects: readonly CityProject[]): string 
         villa: "The villa's roof is off. Look inside.",
         shut: "The villa's roof is back on.",
         book: "Trying the villa's dates. Ask twice and the second booking is refused.",
+        call: "The clinic's phone is ringing. VaaniDesk picks up.",
         asof: "Asking about another date. The rule's answer changes with it.",
       }[intent.action];
     case "answer":

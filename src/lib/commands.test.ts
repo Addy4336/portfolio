@@ -9,8 +9,8 @@ const parse = (text: string) => parseCommand(text, projects);
 const studio: Intent = { kind: "go", key: "district-studio" };
 const estate: Intent = { kind: "go", key: "district-estate" };
 const lab: Intent = { kind: "go", key: "district-lab" };
-const workshop: Intent = { kind: "go", key: "district-workshop" };
-const act = (action: "wave" | "ask" | "villa" | "shut" | "book" | "asof"): Intent => ({ kind: "act", action });
+const exchange: Intent = { kind: "go", key: "district-exchange" };
+const act = (action: "wave" | "ask" | "villa" | "shut" | "book" | "asof" | "call"): Intent => ({ kind: "act", action });
 const answer = (id: "work" | "location" | "pay"): Intent => ({ kind: "answer", id });
 const open = (target: "resume" | "email" | "quick" | "experience" | "work"): Intent => ({ kind: "open", target });
 
@@ -27,10 +27,10 @@ const PHRASES: [string, Intent][] = [
   ["show me the villa", estate],
   ["PolicyDrift", lab],
   ["take me to the research lab", lab],
-  ["show me VaaniDesk", workshop],
-  ["the phone receptionist", workshop],
-  ["workshop row", workshop],
-  ["side projects", workshop],
+  ["show me VaaniDesk", exchange],
+  ["the phone receptionist", exchange],
+  ["the call exchange", exchange],
+  ["side projects", open("work")],
   ["how do you build", { kind: "go", key: "pipeline" }],
   ["show me the stations", { kind: "go", key: "pipeline" }],
   ["who is Adi?", { kind: "go", key: "about" }],
@@ -49,9 +49,11 @@ const PHRASES: [string, Intent][] = [
   ["close the roof", act("shut")],
   ["book me the villa", act("book")],
   ["ask as of another date", act("asof")],
+  ["ring the phone", act("call")],
+  ["call the clinic", act("call")],
   // easily mistaken for something else
   ["is the villa available", estate],
-  ["is VaaniDesk available", workshop],
+  ["is VaaniDesk available", exchange],
   ["what is the location of the villa", estate],
   ["show me the 3D home tour", estate],
   ["can I interview him", { kind: "go", key: "contact" }],
@@ -79,8 +81,8 @@ const PHRASES: [string, Intent][] = [
   ["show me necks state", estate],
   ["policy draft", lab],
   ["take me to police drift", lab],
-  ["show me vani desk", workshop],
-  ["vanity desk", workshop],
+  ["show me vani desk", exchange],
+  ["vanity desk", exchange],
   ["wave at Eddie", act("wave")],
   ["wave it Audi", act("wave")],
   ["show me the resume a", open("resume")],
@@ -123,9 +125,8 @@ describe("parseCommand", () => {
   });
 
   it("only offers what the city has", () => {
-    const empty = projects.filter((p) => p.district !== "workshop");
+    const empty = projects.filter((p) => p.district !== "exchange");
     expect(parseCommand("show me VaaniDesk", empty).kind).toBe("unknown");
-    expect(parseCommand("side projects", empty)).toEqual(open("work")); // never a flight to an empty row
   });
 
   it("copes with a very long paste", () => {

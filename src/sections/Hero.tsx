@@ -5,7 +5,7 @@ import { CityStatus } from "@/components/CityStatus";
 import type { Project } from "@/lib/project-schema";
 
 export function Hero({ projects }: { projects: Project[] }) {
-  const districts = projects.filter((p) => p.category === "flagship").length;
+  const districts = projects.length;
   const live = projects.filter((p) => p.status === "live").length;
 
   return (
