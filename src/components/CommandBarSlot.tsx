@@ -3,7 +3,8 @@
 import { useEffect, useState, type ComponentType } from "react";
 import type { CityProject } from "@/lib/districts";
 
-type Props = { projects: CityProject[] };
+/** `recorded`: the tower recordings that exist, with their length in seconds. */
+type Props = { projects: CityProject[]; recorded: Record<string, number> };
 
 /** Loads "Ask the city" after the page is up, so it is never part of the first download. */
 export function CommandBarSlot(props: Props) {

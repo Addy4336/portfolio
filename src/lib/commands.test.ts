@@ -1,4 +1,6 @@
+import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
+import { broadcasts, lines, type Broadcast } from "../../content/tower";
 import { assignDistricts } from "./districts";
 import { getProjects } from "./projects";
 import { CHIPS, parseCommand, reply, type Intent } from "./commands";
@@ -11,7 +13,7 @@ const estate: Intent = { kind: "go", key: "district-estate" };
 const lab: Intent = { kind: "go", key: "district-lab" };
 const exchange: Intent = { kind: "go", key: "district-exchange" };
 const act = (action: "wave" | "ask" | "villa" | "shut" | "book" | "asof" | "call"): Intent => ({ kind: "act", action });
-const answer = (id: "work" | "location" | "pay"): Intent => ({ kind: "answer", id });
+const answer = (id: "work" | "location" | "pay" | Broadcast["id"]): Intent => ({ kind: "answer", id });
 const open = (target: "resume" | "email" | "quick" | "experience" | "work"): Intent => ({ kind: "open", target });
 
 const PHRASES: [string, Intent][] = [
@@ -20,7 +22,7 @@ const PHRASES: [string, Intent][] = [
   ["InterviewIQ", studio],
   ["take me to interview iq please", studio],
   ["fly to the Interview Studio", studio],
-  ["what is InterviewIQ?", studio],
+  ["what is InterviewIQ?", answer("interviewiq")],
   ["show me NexState", estate],
   ["go to the estate quarter", estate],
   ["the rentals platform", estate],
@@ -33,7 +35,7 @@ const PHRASES: [string, Intent][] = [
   ["side projects", open("work")],
   ["how do you build", { kind: "go", key: "pipeline" }],
   ["show me the stations", { kind: "go", key: "pipeline" }],
-  ["who is Adi?", { kind: "go", key: "about" }],
+  ["who is Adi?", answer("who")],
   ["tell me about Aditya", { kind: "go", key: "about" }],
   ["take me to HQ", { kind: "go", key: "about" }],
   ["contact", { kind: "go", key: "contact" }],
@@ -88,6 +90,18 @@ const PHRASES: [string, Intent][] = [
   ["show me the resume a", open("resume")],
 ];
 
+/** The tower's broadcasts: at least three ways to ask, and what speech recognition makes of them. */
+const CASTS: Record<Broadcast["id"], string[]> = {
+  who: ["who are you", "who is Aditya Mishra", "introduce yourself", "who's Adi", "who is Eddie", "who is Audi"],
+  interviewiq: ["tell me about InterviewIQ", "what does interview iq do", "explain InterviewIQ", "what is interview I Q", "what is interview ike you"],
+  "voice-pipeline": ["how does the voice agent work", "explain your voice pipeline", "how do your voice agents work", "how does your boys pipeline work", "voice pipe line"],
+  "hardest-bug": ["what's the worst bug you had", "tell me about a tricky bug", "toughest bug", "what was the hardest bag", "what was the hottest bug"],
+  "free-tiers": ["why do you use free tiers", "why build on a free tier", "why is everything free", "why free tears", "why free tires"],
+  policydrift: ["tell me about PolicyDrift", "what does policy drift measure", "explain PolicyDrift", "what is policy draft about", "what is police drift"],
+  "looking-for": ["what is he looking for", "what kind of role do you want", "what job do you want", "what are you looking four", "what's your next role"],
+  "this-city": ["how did you build this city", "how is this site made", "how did you make this", "how was the city build", "how was this city billed"],
+};
+
 const UNKNOWN = [
   "",
   "   ",
@@ -110,6 +124,10 @@ const UNKNOWN = [
 describe("parseCommand", () => {
   it.each(PHRASES)("%s", (text, intent) => expect(parse(text)).toEqual(intent));
 
+  it.each(broadcasts.flatMap((b) => [b.question, ...CASTS[b.id]].map((text) => [text, b.id] as const)))("%s -> %s", (text, id) =>
+    expect(parse(text)).toEqual(answer(id)),
+  );
+
   it.each(UNKNOWN)("does not pretend to know: %j", (text) => {
     const intent = parse(text);
     expect(intent.kind).toBe("unknown");
@@ -127,6 +145,7 @@ describe("parseCommand", () => {
   it("only offers what the city has", () => {
     const empty = projects.filter((p) => p.district !== "exchange");
     expect(parseCommand("show me VaaniDesk", empty).kind).toBe("unknown");
+    expect(parseCommand("explain PolicyDrift", projects.filter((p) => p.district !== "lab")).kind).toBe("unknown");
   });
 
   it("copes with a very long paste", () => {
@@ -143,5 +162,22 @@ describe("reply", () => {
   it("answers from content/, and leaves pay to email", () => {
     expect(reply({ kind: "answer", id: "work" }, projects)).toContain("Open to AI engineering roles");
     expect(reply({ kind: "answer", id: "pay" }, projects)).toMatch(/email/i);
+  });
+});
+
+describe("the tower", () => {
+  it.each(broadcasts.map((b) => [b.id, b] as const))("%s takes 10 to 20 seconds and is plainly worded", (_, b) => {
+    const count = b.answer.split(/\s+/).length;
+    expect(count).toBeGreaterThanOrEqual(28);
+    expect(count).toBeLessThanOrEqual(50);
+    expect(b.answer).not.toMatch(/\u2014|passionate/i);
+    expect(reply(answer(b.id), projects)).toBe(b.answer);
+  });
+  it("has every script and file name in the recording guide", () => {
+    const guide = readFileSync("docs/recording.md", "utf8");
+    for (const [id, words] of Object.entries(lines)) {
+      expect(guide).toContain(`${id}.mp3`);
+      expect(guide).toContain(words);
+    }
   });
 });
