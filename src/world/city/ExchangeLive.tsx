@@ -22,6 +22,7 @@ import { call, EXCHANGE_CALL_EVENT, resetCall, ringPhone, tickCall, type CallSte
 import { palette } from "../palette";
 import { SignBoard, type Board } from "../signs/SignAtlas";
 import { LivePortal } from "./LivePortal";
+import { Scaffold } from "./Scaffold";
 import { NameSign } from "./Sign";
 import { VideoScreen } from "./VideoScreen";
 
@@ -249,6 +250,9 @@ export function ExchangeLive({ project, shared }: { project: CityProject; shared
         </group>
         <mesh ref={arcs} position={[0, 0.17, -0.16]} geometry={shapes.arcs} material={mats.live} visible={false} userData={{ dynamic: true }} />
       </group>
+
+      {/* in progress: the back corner is still being built, as the page says */}
+      {project.progress < 1 && <Scaffold width={0.5} depth={0.6} height={1.25} position={[-0.92, 0.04, 0.44]} />}
 
       {/* lines in from the street */}
       {POLES.map((x) => (
