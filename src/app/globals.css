@@ -318,12 +318,14 @@ html:is([data-fx*="star"], [data-fx*="all"]) .star-border > i::before {
 }
 
 /* ---- Scroll scenes (src/components/Scenes.tsx): both stay unseen unless GSAP brings them up ---- */
-/* A lit window behind each word of the closing sentence. The text itself never changes. */
+/* A warm light under each word of the closing sentence. A lit box behind the word looked like selected text. */
 [data-window] {
   position: absolute;
-  inset: 0.02em -0.05em;
+  inset: auto 0.28em -0.14em 0; /* the word's own trailing space stays dark */
+  height: 2px;
   opacity: 0;
-  background: rgb(255 190 120 / 0.24);
+  background: rgb(255 200 135);
+  box-shadow: 0 0 10px 1px rgb(255 180 100 / 0.55);
 }
 /* The city around "Send a signal" dims, but stays in view. */
 [data-quiet] {

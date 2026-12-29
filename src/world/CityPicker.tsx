@@ -18,7 +18,7 @@ import { OFFCLOCK_CENTRE } from "./city/OffClock";
 import { bookingLocal, ESTATE_PORTAL_LOCAL, VILLA_LOCAL } from "./city/EstateLive";
 import { callCardLocal, EXCHANGE_PORTAL_LOCAL, PHONE_LOCAL } from "./city/ExchangeLive";
 import { LAB_RAIL_LOCAL, labCardLocal, labPortalLocal } from "./city/LabLive";
-import { blockCentre, districtToWorld } from "./city/layout";
+import { blockCentre, districtToWorld, TOWER } from "./city/layout";
 import { ALEX_LOCAL, studioToWorld } from "./city/StudioExtras";
 import { boot } from "./boot";
 import { flightState, flyTo } from "./flight";
@@ -188,6 +188,15 @@ function buildTargets(projects: CityProject[], portrait: boolean): Target[] {
       half: 1.2,
     });
   }
+  out.push({
+    id: "tower",
+    title: "Radio tower",
+    hint: "Get in touch",
+    flyTo: "contact",
+    box: box(TOWER.x, TOWER.top / 2, TOWER.z, 0.8, TOWER.top / 2, 0.8),
+    half: TOWER.half,
+    ringY: TOWER.base + 0.05,
+  });
   const [ax, , az] = ADI_POSITION;
   out.push({
     id: "adi",

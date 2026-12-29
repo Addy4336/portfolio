@@ -22,6 +22,7 @@ import {
   type WebGLRenderer,
 } from "three";
 import { framing } from "../cameraKeys";
+import { TOWER } from "../city/layout";
 import { createShelves, plateWidth, readable, wideShot, type Spot } from "./layout";
 
 const SIZE = 2048;
@@ -261,7 +262,8 @@ export function SignAtlas({ children }: { children: ReactNode }) {
       let w = b.width * tmp.scale.x;
       let opacity: number;
       if (b.kind === "plate") {
-        opacity = wide;
+        // from behind the radio tower (Contact) the four names would pile up on each other
+        opacity = wide * Math.min(1, Math.max(0, (camera.position.z - TOWER.z) / 3));
         // no names behind the page's text: on a phone it starts below this line, and held sideways it is on the left
         if (framing.phone) opacity *= Math.min(1, Math.max(0, (y - 0.37) / 0.02));
         if (framing.phone && vw > vh && x < 0.1) opacity = 0;
