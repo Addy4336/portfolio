@@ -7,7 +7,7 @@ Every third-party asset used on the site, with its source and licence.
 | Library | Licence |
 | --- | --- |
 | Next.js, React | MIT |
-| three.js, @react-three/fiber, @react-three/drei, @react-three/postprocessing, postprocessing | MIT |
+| three.js, @react-three/fiber, @react-three/postprocessing, postprocessing | MIT |
 | @pmndrs/detect-gpu | MIT |
 | Lenis | MIT |
 | GSAP (with ScrollTrigger), @gsap/react | [Standard "no charge" licence](https://gsap.com/standard-license), © GreenSock |

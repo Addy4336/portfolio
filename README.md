@@ -55,11 +55,12 @@ That's it: the home page, the city and `/work/<slug>/` pick it up automatically.
 
 ```
 content/projects/   one .mdx per project
-src/app/            routes: home, work/[slug]
+src/app/            routes: home, quick (the 30-second page), work/[slug]
 src/world/          the 3D city (loaded lazily, after first paint)
 src/components/     shared UI (smooth scroll, …)
 src/lib/            content loader + schema, device tiers, scroll state, motion loader
-scripts/            build helpers (benchmark copy, bundle report)
+content/tower.ts    what the city answers; your recordings go in public/tower/ (docs/recording.md)
+scripts/            checks, measurements, screenshots and clips
 ```
 
 ## Performance rules
@@ -83,7 +84,11 @@ npm run build && npm run preview   # in one terminal
 node scripts/shoot.mjs              # headless-Chrome screenshots into .shots/
 SHOTS=hero-desktop,bench-t1 node scripts/shoot.mjs           # some shots, plus a GPU bench
 SHOTS=og,still-desktop,still-phone node scripts/shoot.mjs    # re-render share image + stills
+node scripts/check-doors.mjs                                 # every scripts/check-*.mjs prints PASS or FAIL
+FFMPEG=path/to/ffmpeg node scripts/film.mjs ride ride.mp4    # a vertical clip: arrival, ride or flight
 ```
+
+Real phones have their own list: [docs/phone-test.md](docs/phone-test.md).
 
 ## Edit your details
 

@@ -7,7 +7,7 @@ import { detectTier, type Tier, type TierResult } from "@/lib/tier";
 import { CITY_STANDBY_EVENT, CITY_TIER_EVENT, tellPage, type CityTierDetail } from "./boot";
 import { CityBoundary } from "./CityBoundary";
 
-// The whole 3D stack (three, R3F, drei, postprocessing) lives behind this one
+// The whole 3D stack (three, R3F, postprocessing) lives behind this one
 // import, so it is never part of the first page load. Both the early prefetch
 // and the lazy component go through it, so the bundler emits a single chunk.
 const loadScene = () => import("./Scene");

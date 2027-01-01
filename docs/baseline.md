@@ -239,6 +239,24 @@ The tower adds 3 meshes: hero 69 to 70 draw calls, Contact 87 to 82 because it n
 
 First load **144.8 KB** of 145. The next thing on the first page has to push something else out. Loaded later: 382.0 KB (330.5 before).
 
+## Phase 4: smooth edges and pacing
+
+**Smooth edges** (SMAA on the finished picture; tier 1 had none before). Milliseconds a frame at 1258x581, the scene alone, then as visitors see it:
+
+| View | Tier 1 | Tier 2, with bloom |
+|---|---|---|
+| Hero | 5.45 → 6.86 | 5.87 → 10.85 |
+| Studio | 6.96 → 7.86 | 6.58 → 10.26 |
+| About | 9.42 → 10.47 | 6.86 → 10.86 |
+| Contact | 7.36 → 8.88 | 5.32 → 8.35 |
+
+So 0.9 to 1.5 ms on tier 1. The graphics card's own smoothing (MSAA) would have cost 4 to 6.5 ms.
+
+**Pacing** (`node scripts/check-pace.mjs`): 60 frames a second in use, 30 after ten quiet seconds, 60 again on the first touch, none in a hidden tab.
+A phone that falls behind gives up sharpness first, then passers-by, and starts at that level next time. A browser capped at 30 gets its sharpness back.
+
+**Films:** NexState's demo went from 3.2 to 1.9 MB and VaaniDesk's from 4.2 to 2.9 MB. No demo is fetched before someone presses play.
+
 ## Bundle
 
 First load 145.0 KB, unchanged. Loaded later: 309.5 KB (303.4 before).
