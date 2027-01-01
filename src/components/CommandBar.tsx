@@ -50,14 +50,15 @@ export function CommandBar({ projects, recorded }: { projects: CityProject[]; re
     const hero = document.querySelector('[data-cam="hero"]');
     const io = new IntersectionObserver(([e]) => setAtTop(e.isIntersecting), { threshold: 0.6 });
     if (hero) io.observe(hero);
-    // On wide screens the bar keeps to the side the section's text is not on, so it never covers a card's buttons.
+    // On wide screens the bar keeps to the side the text is not on, judged just above the bar: that is the text it could cover.
+    // shortcut: 10% up is right to about 1080 px tall; on taller windows use pixels (about 100) and redo it on resize.
     const under = new Set<Element>();
     const sides = new IntersectionObserver(
       (entries) => {
         for (const e of entries) under[e.isIntersecting ? "add" : "delete"](e.target);
         setLeft(under.size > 0);
       },
-      { rootMargin: "-50% 0px" },
+      { rootMargin: "-90% 0px -10%" },
     );
     document.querySelectorAll("[data-text-right]").forEach((section) => sides.observe(section));
     return () => {
@@ -200,7 +201,7 @@ export function CommandBar({ projects, recorded }: { projects: CityProject[]; re
       data-ui
       role="region"
       aria-label="Ask the city"
-      className={`pointer-events-none fixed inset-x-0 bottom-0 z-40 flex flex-col items-end gap-2 px-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] *:pointer-events-auto md:px-8 print:hidden ${left ? "md:items-start" : ""}`}
+      className={`pointer-events-none fixed inset-x-0 bottom-0 z-50 flex flex-col items-end gap-2 px-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] *:pointer-events-auto desk:px-8 print:hidden ${left ? "desk:items-start" : ""}`}
       onBlur={(e) => {
         // tabbing out closes it; a press that focuses nothing (Safari's buttons) does not
         if (e.relatedTarget && !root.current?.contains(e.relatedTarget as Node)) setOpen(false);
@@ -213,7 +214,7 @@ export function CommandBar({ projects, recorded }: { projects: CityProject[]; re
       <div
         ref={panel}
         tabIndex={-1}
-        className={`relative w-full max-w-md rounded-2xl md:max-w-[min(28rem,46vw)] border border-line bg-void p-4 outline-none! ${shown ? "" : "hidden"}`}
+        className={`relative w-full max-w-md rounded-2xl desk:max-w-[min(28rem,46vw)] border border-line bg-void p-4 outline-none! ${shown ? "" : "hidden"}`}
       >
         <div>
           {turn && (
@@ -257,10 +258,10 @@ export function CommandBar({ projects, recorded }: { projects: CityProject[]; re
         </button>
       </div>
 
-      <div className={`w-full items-center gap-2 md:flex md:w-auto ${shown ? "flex" : "hidden"}`}>
+      <div className={`w-full items-center gap-2 desk:flex desk:w-auto ${shown ? "flex" : "hidden"}`}>
         <form
           onSubmit={submit}
-          className="flex w-full items-center gap-1 rounded-full border border-line bg-void p-1 pl-5 outline-signal has-[input:focus-visible]:outline-2 md:w-80"
+          className="flex w-full items-center gap-1 rounded-full border border-line bg-void p-1 pl-5 outline-signal has-[input:focus-visible]:outline-2 desk:w-80"
         >
           <input
             ref={input}
@@ -291,14 +292,17 @@ export function CommandBar({ projects, recorded }: { projects: CityProject[]; re
         {atTop && !shown && <div className="hidden lg:block">{chips}</div>}
       </div>
 
-      <button
-        ref={opener}
-        type="button"
-        onClick={() => setOpen(true)}
-        className={`min-h-11 rounded-full border border-line bg-void px-4 text-sm text-paper md:hidden ${shown ? "hidden" : ""}`}
-      >
-        Ask the city
-      </button>
+      {/* Phones: it sits in the header's free space, left of its buttons, so it is always there and never over the page. */}
+      <div className="fixed right-28 top-2.5 sm:right-32 md:right-62.5 desk:hidden">
+        <button
+          ref={opener}
+          type="button"
+          onClick={() => setOpen(true)}
+          className={`min-h-11 rounded-full border border-line bg-void px-3 text-sm whitespace-nowrap text-paper ${shown ? "hidden" : ""}`}
+        >
+          Ask<span className="max-[389px]:sr-only"> the city</span>
+        </button>
+      </div>
     </div>
   );
 }
