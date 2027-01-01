@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 
-type Props = { src: string; poster: string; seconds?: number; title: string; aspect?: number };
+type Props = { src: string; poster: string; posterAlt: string; seconds?: number; title: string; aspect?: number };
 
 const start = (el: HTMLVideoElement | null) => {
   el?.focus();
@@ -10,14 +10,14 @@ const start = (el: HTMLVideoElement | null) => {
 };
 
 /** The demo's poster with a play button over it. The clip isn't in the page, so nothing of it downloads, until that is pressed. */
-export function DemoVideo({ src, poster, seconds, title, aspect = 1904 / 880 }: Props) {
+export function DemoVideo({ src, poster, posterAlt, seconds, title, aspect = 1904 / 880 }: Props) {
   const [playing, setPlaying] = useState(false);
   const video = { src, poster, controls: true, playsInline: true, preload: "none", "aria-label": `${title} demo`, className: "absolute inset-0 size-full bg-void" } as const;
 
   return (
     <div className="relative" style={{ aspectRatio: aspect }}>
       {/* eslint-disable-next-line @next/next/no-img-element -- static export, no image optimiser */}
-      <img data-hero-shot="" src={poster} alt="" className="absolute inset-0 size-full object-cover object-top" />
+      <img data-hero-shot="" src={poster} alt={posterAlt} className="absolute inset-0 size-full object-cover object-top" />
       {playing ? (
         <video {...video} ref={start} />
       ) : (

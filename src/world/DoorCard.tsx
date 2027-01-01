@@ -65,11 +65,11 @@ export function DoorCard({ projects }: { projects: CityProject[] }) {
         onClick={(e) => e.target === e.currentTarget && e.currentTarget.close()}
         className="m-0 size-full max-h-none max-w-none place-items-center overflow-y-auto overscroll-contain bg-[color-mix(in_oklab,var(--violet)_24%,var(--void))] p-4 text-paper opacity-0 transition-[opacity,overlay,display] transition-discrete duration-200 ease-out backdrop:hidden open:grid open:opacity-100 starting:open:opacity-0"
       >
-        {project?.still && (
+        {project && (
           // picture above the words; beside them in a low, wide window
           <div className="grid w-full max-w-2xl items-center overflow-hidden rounded-3xl border border-line bg-void [@media(max-height:760px)_and_(min-width:600px)]:max-w-4xl [@media(max-height:760px)_and_(min-width:600px)]:grid-cols-[1.35fr_1fr]">
             {/* eslint-disable-next-line @next/next/no-img-element -- static export, no image optimiser */}
-            <img src={project.still.src} alt="" style={{ aspectRatio: project.still.aspect }} className="w-full" />
+            {project.still && <img src={project.still.src} alt="" style={{ aspectRatio: project.still.aspect }} className="w-full" />}
             <div className="p-5 sm:p-7">
               <h2 id="door-title" className="font-display text-2xl font-semibold tracking-tight sm:text-3xl">{project.title}</h2>
               <p className="mt-2 text-lg leading-snug">{project.tagline}</p>

@@ -43,6 +43,8 @@ export const projectSchema = z.object({
     .object({
       src: z.string().startsWith("/"),
       poster: z.string().startsWith("/"),
+      /** What the poster shows, for someone who can't see it. */
+      posterAlt: z.string().min(1),
       board: z.string().startsWith("/").optional(),
       /** Still for the board loop, when it is cropped differently from `poster`. */
       boardPoster: z.string().startsWith("/").optional(),

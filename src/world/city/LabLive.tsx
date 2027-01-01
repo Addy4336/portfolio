@@ -226,7 +226,7 @@ const drawAnswer = (ctx: CanvasRenderingContext2D) => drawCard(ctx, lab.asOf);
  * scaffolding: the research paper is waiting for independent review.
  */
 export function LabLive({ project, shared }: { project: CityProject; shared: SharedMats }) {
-  const portrait = useThree((t) => phoneView(t.size));
+  const portrait = useThree(phoneView);
   const mats = useMemo(
     () => ({
       deck: new MeshLambertMaterial({ color: "#2b3352" }),

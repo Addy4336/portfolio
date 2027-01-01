@@ -8,7 +8,7 @@ import { createGovernor, levelsFor } from "@/lib/governor";
 import { wakeAll } from "@/lib/wake-state";
 import "./vignette";
 import TargetCursor from "../bits/TargetCursor";
-import { Bench } from "./Bench";
+import { Bench, FrameRate } from "./Bench";
 import { boot, BOOT_SECONDS, FALL_SECONDS, CITY_READY_EVENT, tellPage, type CityReadyDetail } from "./boot";
 import { CameraRig } from "./CameraRig";
 import { CityPicker } from "./CityPicker";
@@ -116,11 +116,11 @@ function BootClock({ agents, still, onReady }: { agents: number; still: boolean;
 }
 
 /** Gives up sharpness, agents and effects, in that order, while the city can't keep up (see governor.ts). */
-function Governor({ levels, start, onLevel }: { levels: number; start: number; onLevel: (level: number) => void }) {
+function Governor({ levels, start, resting, onLevel }: { levels: number; start: number; resting: boolean; onLevel: (level: number) => void }) {
   const [govern] = useState(() => createGovernor(levels, start));
   const level = useRef(start);
   useFrame((_, delta) => {
-    if (boot.value < 1) return;
+    if (resting || boot.value < 1) return; // a resting city is slow on purpose
     const next = govern(delta);
     if (next === level.current) return;
     level.current = next;
@@ -153,19 +153,22 @@ function useResting(on: boolean) {
   return resting;
 }
 
-/** Draws 30 frames a second while the page rests. */
-function SlowLoop() {
+/**
+ * Phones: asks for every frame, and for 30 a second while the page rests. Changing `frameloop` instead
+ * would set the city's clock back to zero, and everything timed by it would stand still until it caught up.
+ */
+function PhoneLoop({ resting }: { resting: boolean }) {
   const invalidate = useThree((s) => s.invalidate);
   useEffect(() => {
     let last = 0;
     let frame = requestAnimationFrame(function loop(now) {
       frame = requestAnimationFrame(loop);
-      if (now - last < 30) return;
+      if (resting && boot.value >= 1 && now - last < 30) return;
       last = now;
       invalidate();
     });
     return () => cancelAnimationFrame(frame);
-  }, [invalidate]);
+  }, [invalidate, resting]);
   return null;
 }
 
@@ -232,7 +235,10 @@ const LAST_STAGE = 3;
 export default function Scene({ tier, isMobile, gpu = 2, projects, onReady, onContextLost }: SceneProps) {
   // The tier is fixed for the session; the governor moves between its levels.
   const quality = QUALITY[tier];
-  const levels = useMemo(() => levelsFor(isMobile ? PHONE_DPR : quality.dpr), [isMobile, quality]);
+  const levels = useMemo(() => {
+    const [low, high] = isMobile ? PHONE_DPR : quality.dpr;
+    return levelsFor([low, Math.max(low, Math.min(high, window.devicePixelRatio))]); // never sharper than the screen
+  }, [isMobile, quality]);
   const [benching] = useState(() => new URLSearchParams(window.location.search).has("bench")); // timings need a level that stays put
   const [start] = useState(() => {
     const sharp = isMobile && gpu < 2 ? 1 : window.devicePixelRatio;
@@ -244,9 +250,9 @@ export default function Scene({ tier, isMobile, gpu = 2, projects, onReady, onCo
   const onLevel = useCallback(
     (next: number) => {
       setLevel(next);
-      rememberLevel(tier, next);
+      rememberLevel(tier, levels.length, next);
     },
-    [tier],
+    [tier, levels],
   );
   const resting = useResting(isMobile);
   // Nothing renders until the whole city is mounted and every shader has
@@ -274,7 +280,7 @@ export default function Scene({ tier, isMobile, gpu = 2, projects, onReady, onCo
     <Canvas
       flat
       dpr={now.dpr}
-      frameloop={compiled ? (resting ? "demand" : "always") : "never"}
+      frameloop={compiled ? (isMobile ? "demand" : "always") : "never"} // phones are paced by PhoneLoop
       gl={{ antialias: false, powerPreference: "high-performance" }} // edges are smoothed in SmoothEdges and Effects
       camera={{ position: [14, 11, 15], fov: 30, near: 0.1, far: 120 }}
       onCreated={({ gl }) => {
@@ -299,13 +305,15 @@ export default function Scene({ tier, isMobile, gpu = 2, projects, onReady, onCo
       <BootClock agents={walking} still={still} onReady={onReady} />
       <ContextGuard onLost={onContextLost} />
       <Bench />
-      {resting ? <SlowLoop /> : !benching && <Governor levels={levels.length} start={level} onLevel={onLevel} />}
+      <FrameRate />
+      {isMobile && <PhoneLoop resting={resting} />}
+      {!benching && <Governor levels={levels.length} start={start} resting={resting} onLevel={onLevel} />}
       {bloom ? (
         <Suspense fallback={null}>
           <Effects />
         </Suspense>
       ) : (
-        fx.smooth && (now.effects || quality.bloom) && <SmoothEdges />
+        fx.smooth && <SmoothEdges />
       )}
     </Canvas>
     </>

@@ -45,7 +45,7 @@ export default async function WorkPage({ params }: { params: Promise<Params> }) 
   ];
 
   const shot = project.video ? (
-    <DemoVideo src={project.video.src} poster={project.video.poster} seconds={project.video.seconds} title={project.title} aspect={project.video.aspect} />
+    <DemoVideo src={project.video.src} poster={project.video.poster} posterAlt={project.video.posterAlt} seconds={project.video.seconds} title={project.title} aspect={project.video.aspect} />
   ) : project.cover ? (
     // eslint-disable-next-line @next/next/no-img-element -- static export, no image optimiser
     <img data-hero-shot="" src={project.cover} alt={project.coverAlt ?? ""} className="w-full object-cover object-top" style={{ aspectRatio: project.coverAspect ?? 16 / 9 }} />
@@ -61,7 +61,7 @@ export default async function WorkPage({ params }: { params: Promise<Params> }) 
           <div>
             <Link
               href={`/#district-${district}`}
-              className="inline-flex items-center gap-2 text-sm text-paper hover:underline"
+              className="inline-flex items-center gap-2 text-sm text-paper hover:underline pointer-coarse:-my-3 pointer-coarse:min-h-11"
             >
               <ArrowLeft size={14} aria-hidden /> Back to the city
             </Link>

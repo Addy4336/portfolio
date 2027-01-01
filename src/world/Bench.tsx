@@ -1,7 +1,7 @@
 "use client";
 
-import { useThree } from "@react-three/fiber";
-import { useEffect } from "react";
+import { useFrame, useThree } from "@react-three/fiber";
+import { useEffect, useRef, useState } from "react";
 import { Matrix4, type PerspectiveCamera } from "three";
 import { fx, type Fx } from "@/lib/fx";
 import { frameStats, type FrameStats } from "@/lib/frame-stats";
@@ -24,6 +24,28 @@ declare global {
     __cityCamera?: () => { position: number[]; quaternion: number[]; fov: number; view: number[]; time: number; flying: boolean };
     __cityFps?: (seconds?: number) => Promise<FrameStats>;
   }
+}
+
+/** With `?fps` in the URL, writes the frame rate and the sharpness in a corner, so a real phone can be judged by eye. */
+export function FrameRate() {
+  const [box] = useState(() => (new URLSearchParams(window.location.search).has("fps") ? document.createElement("output") : null));
+  const count = useRef({ frames: 0, since: 0 });
+  useEffect(() => {
+    if (!box) return;
+    box.style.cssText = "position:fixed;left:8px;bottom:8px;z-index:99;padding:4px 8px;background:#000;color:#fff;font:16px monospace";
+    document.body.append(box);
+    return () => box.remove();
+  }, [box]);
+  useFrame(({ clock, gl }) => {
+    if (!box) return;
+    const c = count.current;
+    c.frames++;
+    const seconds = clock.elapsedTime - c.since;
+    if (seconds < 1) return;
+    box.value = `${Math.round(c.frames / seconds)} fps, sharpness ${gl.getPixelRatio()}`;
+    Object.assign(c, { frames: 0, since: clock.elapsedTime });
+  });
+  return null;
 }
 
 /**

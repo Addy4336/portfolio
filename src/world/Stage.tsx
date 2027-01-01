@@ -3,7 +3,7 @@
 import { usePathname } from "next/navigation";
 import { lazy, Suspense, useCallback, useEffect, useState, type ReactNode } from "react";
 import type { CityProject } from "@/lib/districts";
-import { detectTier, type Tier, type TierResult } from "@/lib/tier";
+import { askedTier, detectTier, type Tier, type TierResult } from "@/lib/tier";
 import { CITY_STANDBY_EVENT, CITY_TIER_EVENT, tellPage, type CityTierDetail } from "./boot";
 import { CityBoundary } from "./CityBoundary";
 
@@ -63,6 +63,7 @@ function afterFirstPaint(cb: () => void) {
 /** Tells the page (CSS and the hero status) which tier it's on. */
 function announceTier(tier: Tier) {
   document.documentElement.dataset.tier = String(tier);
+  document.documentElement.toggleAttribute("data-off", askedTier() === "0"); // turned off by hand, so it can be turned on again
   document.documentElement.dataset.fx = new URLSearchParams(location.search).get("fx") ?? ""; // ?fx=star is CSS only
   tellPage(new CustomEvent<CityTierDetail>(CITY_TIER_EVENT, { detail: { tier } }));
 }
@@ -101,8 +102,7 @@ function CityStage({ projects, children }: Props) {
       const saveData = (navigator as Navigator & { connection?: { saveData?: boolean } })
         .connection?.saveData;
       const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-      const forcedStatic = new URLSearchParams(window.location.search).get("tier") === "0";
-      if (!saveData && !reduced && !forcedStatic) void loadScene();
+      if (!saveData && !reduced && askedTier() !== "0") void loadScene();
 
       detectTier().then((result) => {
         if (cancelled) return;
@@ -115,7 +115,7 @@ function CityStage({ projects, children }: Props) {
     // or key press: the hero reads instantly and the 3D work never competes
     // with the first paint on a slow CPU. Desktops start it right after paint.
     const touchFirst = window.matchMedia("(pointer: coarse)").matches;
-    const forced = new URLSearchParams(window.location.search).has("tier");
+    const forced = askedTier();
     const intents = ["touchstart", "pointerdown", "wheel", "scroll", "keydown"] as const;
     const onIntent = () => {
       intents.forEach((type) => window.removeEventListener(type, onIntent));

@@ -6,7 +6,7 @@
  *   1  light city: phones and integrated GPUs
  *   2  full city
  *   3  full city, sharper and busier
- * `?tier=N` in the URL forces a tier, for testing (1 to 3 still need WebGL2).
+ * `?tier=N` in the URL forces a tier (1 to 3 still need WebGL2), and `?tier=0` is how visitors turn the city off.
  */
 export type Tier = 0 | 1 | 2 | 3;
 
@@ -41,8 +41,19 @@ function hasWebGL2(): boolean {
   }
 }
 
+/** The `?tier=` in the URL, or the last one this tab was given: links around the site don't carry it along. */
+export function askedTier(): string | null {
+  const asked = new URLSearchParams(window.location.search).get("tier");
+  try {
+    if (asked) sessionStorage.setItem("tier", asked);
+    return asked ?? sessionStorage.getItem("tier");
+  } catch {
+    return asked; // storage can be blocked
+  }
+}
+
 export async function detectTier(): Promise<TierResult> {
-  const forced = new URLSearchParams(window.location.search).get("tier");
+  const forced = askedTier();
   const isMobile = window.matchMedia("(pointer: coarse)").matches;
   if (forced !== null && /^[0-3]$/.test(forced)) {
     if (forced !== "0" && !hasWebGL2()) return { tier: 0, isMobile, reason: "no WebGL2" };

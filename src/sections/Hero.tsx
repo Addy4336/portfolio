@@ -12,7 +12,7 @@ export function Hero({ projects }: { projects: Project[] }) {
     <section
       data-cam="hero"
       aria-labelledby="hero-title"
-      className="hero-vignette relative flex min-h-svh flex-col justify-end px-4 pb-18 pt-28 sm:px-8 md:pb-24 beside:justify-center beside:pb-16 low:pb-6 low:pt-20"
+      className="hero-vignette relative flex min-h-svh flex-col justify-end px-4 pb-8 pt-28 sm:px-8 md:pb-24 beside:justify-center beside:pb-16 low:pb-6 low:pt-20"
     >
       <div className="mx-auto w-full max-w-7xl">
         <div className="max-w-2xl">
@@ -61,7 +61,7 @@ export function Hero({ projects }: { projects: Project[] }) {
           >
             In a hurry? The 30-second version
           </Link>
-          <div className="mt-4 max-w-md sm:mt-6 [@media(max-height:860px)]:md:hidden">
+          <div className="mt-4 max-w-md sm:mt-6 [@media(max-height:700px)]:hidden [@media(max-height:860px)]:md:hidden">
             <CityStatus districts={districts} live={live} />
           </div>
         </div>

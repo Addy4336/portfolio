@@ -45,8 +45,8 @@ export function Pipeline({ stages }: Props) {
     const update = () => {
       frame = 0;
       const rect = el.getBoundingClientRect();
-      const range = Math.max(1, rect.height - window.innerHeight);
-      const s = -rect.top / range;
+      const range = rect.height - window.innerHeight;
+      const s = range > window.innerHeight ? -rect.top / range : -1; // a low window lists the stops (low: below), so there is no trip to ride
       pipelineState.progress = toProgress(s);
       pipelineState.presence = clamp(Math.min((s + 0.1) / 0.1, (1.12 - s) / 0.1));
       const next = s < -0.02 ? -1 : Math.min(PIPELINE_STAGES - 1, Math.floor(pipelineState.progress));
@@ -91,12 +91,12 @@ export function Pipeline({ stages }: Props) {
       data-cam="pipeline"
       data-cam-hold="0.85"
       aria-labelledby="pipeline-title"
-      className="relative min-h-[330svh]"
+      className="relative min-h-[330svh] low:min-h-0"
     >
-      <div className="sticky top-0 flex min-h-svh items-end px-4 pb-8 pt-24 sm:px-8 md:pb-24 beside:items-center beside:pb-0 [@media(max-height:820px)]:md:pt-18">
+      <div className="sticky top-0 flex min-h-svh items-end px-4 pb-8 pt-24 sm:px-8 md:pb-24 beside:items-center beside:pb-0 [@media(max-height:820px)]:md:pt-18 low:static low:min-h-0 low:py-12">
         <div className="mx-auto w-full max-w-7xl">
           <div className="mx-auto max-w-2xl beside:mx-0 beside:w-[min(31rem,44vw)] beside:max-w-none">
-            <h2 id="pipeline-title" className="font-display text-3xl font-semibold tracking-tight sm:text-4xl low:text-xl">
+            <h2 id="pipeline-title" className="font-display text-3xl font-semibold tracking-tight sm:text-4xl">
               Every request takes the same trip.
             </h2>
             <p className="mt-4 hidden max-w-md leading-relaxed text-paper-dim md:block [@media(max-height:820px)]:md:hidden">
@@ -106,13 +106,13 @@ export function Pipeline({ stages }: Props) {
             </p>
 
             <div className="mt-5 border border-line bg-void/90">
-              <div className="flex items-end justify-between gap-4 px-4 pt-4">
+              <div className="flex items-end justify-between gap-4 px-4 pt-4 low:hidden">
                 <Board text={current.title} width={width} />
                 <p className="whitespace-nowrap text-sm text-paper-dim">{current.station} station</p>
               </div>
 
               {/* the line and its four stops */}
-              <ol className="mt-3 grid grid-cols-4 px-1">
+              <ol className="mt-3 grid grid-cols-4 px-1 low:hidden">
                 {stages.map((stage, i) => (
                   <li key={stage.id} className="relative">
                     {i > 0 && (
@@ -139,11 +139,12 @@ export function Pipeline({ stages }: Props) {
               </ol>
 
               {/* All four explanations share one cell, so the board keeps its height as they change. */}
-              <div className="grid px-4 pb-4 pt-2">
-                {stages.map((stage) => (
-                  <div key={stage.id} className={`[grid-area:1/1] ${stage === current ? "" : "invisible"}`}>
+              <div className="grid px-4 pb-4 pt-2 low:gap-5 low:pt-4">
+                {stages.map((stage, i) => (
+                  <div key={stage.id} className={`[grid-area:1/1] low:visible low:[grid-area:auto] ${stage === current ? "" : "invisible"}`}>
+                    <p className="hidden font-medium low:block">{i + 1} {stage.title}</p>
                     <p className="text-[15px] leading-relaxed text-paper">{stage.body}</p>
-                    <p className="mt-2 text-sm text-paper-dim low:hidden">
+                    <p className="mt-2 text-sm text-paper-dim">
                       <span className="sr-only">Stack: </span>
                       {stage.stack.join(", ")}
                     </p>
@@ -172,13 +173,13 @@ const PlainBoard: typeof SplitFlapText = ({ text, width }) => (
 /** The example request's log: one line per stage, revealed as the trip progresses. */
 function RequestLog({ stages, active, onPlay }: { stages: readonly Stage[]; active: number; onPlay: () => void }) {
   return (
-    <div className="border-t border-line px-4 py-3 font-mono text-[13px] leading-relaxed low:hidden">
+    <div className="border-t border-line px-4 py-3 font-mono text-[13px] leading-relaxed">
       <div className="mb-1.5 flex items-center justify-between gap-3">
         <p className="font-sans text-paper-dim">Example request</p>
         <button
           type="button"
           onClick={onPlay}
-          className="inline-flex items-center gap-1.5 rounded-full pointer-coarse:min-h-11 border border-line px-3 py-1 font-sans text-[13px] text-paper hover:border-signal hover:text-signal"
+          className="inline-flex items-center gap-1.5 rounded-full low:hidden pointer-coarse:min-h-11 border border-line px-3 py-1 font-sans text-[13px] text-paper hover:border-signal hover:text-signal"
         >
           <svg viewBox="0 0 10 12" aria-hidden className="w-2 fill-current">
             <path d="M0 0l10 6-10 6z" />
@@ -190,7 +191,7 @@ function RequestLog({ stages, active, onPlay }: { stages: readonly Stage[]; acti
         {stages.map((stage, i) => (
           <li
             key={stage.id}
-            className={`transition-opacity duration-300 md:truncate ${
+            className={`transition-opacity duration-300 md:truncate low:block low:opacity-100 ${
               i < active ? "text-paper-dim" : i === active ? "text-paper" : "opacity-0"
             } ${i === active ? "" : "max-md:hidden"}`}
           >

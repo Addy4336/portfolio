@@ -137,7 +137,7 @@ export function EstateLive({ project, shared }: { project: CityProject; shared: 
     return { hinge, roof, slats: merge(slats), glassX: UX - W2 / 4, front };
   }, []);
 
-  const portrait = useThree((t) => phoneView(t.size));
+  const portrait = useThree(phoneView);
   const lidRef = useRef<Group>(null);
   const blindRef = useRef<Group>(null);
   const auto = useRef({ touched: false, nextFlip: 2.5 });

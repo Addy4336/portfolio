@@ -47,7 +47,7 @@ export function BackToTop() {
     <button
       type="button"
       onClick={() => scrollToTarget(0)}
-      className="inline-flex items-center gap-2 text-sm text-paper hover:text-signal"
+      className="inline-flex min-h-11 items-center gap-2 text-sm text-paper hover:text-signal"
     >
       Back to top <ArrowUp size={14} aria-hidden />
     </button>

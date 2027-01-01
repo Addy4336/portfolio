@@ -96,7 +96,7 @@ const ASLEEP = 0.45;
  * bloom get less of it, so the two don't add up to a haze.
  */
 export function Glow({ projects, bloom, still }: { projects: CityProject[]; bloom: boolean; still: boolean }) {
-  const portrait = useThree((s) => phoneView(s.size));
+  const portrait = useThree(phoneView);
   const { lights, geometry, material, strength } = useMemo(() => {
     const lights = cityLights(projects, portrait);
     const geometry = new InstancedBufferGeometry().copy(new PlaneGeometry(1, 1) as unknown as InstancedBufferGeometry);

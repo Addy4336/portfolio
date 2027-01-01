@@ -176,7 +176,7 @@ const ROUTE: [number, number, number, number][] = [
  * stands on a table in front of the real thing. A tree with fairy lights, a lamp, and Adi on a bench behind it.
  */
 export function Park({ project, buildings }: { project?: CityProject; buildings: Building[] }) {
-  const portrait = useThree((s) => phoneView(s.size));
+  const small = useThree((s) => phoneView() || s.size.height <= 500); // a phone, upright or sideways
   const root = useRef<Group>(null);
   const fairy = useRef<InstancedMesh>(null);
   const spot = useMemo(() => new Matrix4(), []);
@@ -365,7 +365,7 @@ export function Park({ project, buildings }: { project?: CityProject; buildings:
           />
         )}
         {/* too small to read on a phone */}
-        {!portrait && (
+        {!small && (
           <>
             <mesh position={[mx - 0.34, 0.34, mz + 1.3]} material={mats.metal}>
               <boxGeometry args={[0.03, 0.68, 0.03]} />

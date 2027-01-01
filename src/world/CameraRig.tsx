@@ -26,6 +26,8 @@ const smoothstep = (a: number, b: number, x: number) => {
  * `data-cam-hold`). Re-run on resize / content changes.
  */
 function measureSections(): Section[] {
+  const heading = document.querySelector("h1");
+  framing.heading = heading ? heading.getBoundingClientRect().top + window.scrollY : Infinity;
   return [...document.querySelectorAll<HTMLElement>("[data-cam]")]
     .map((el) => {
       const shot = CAMERA_KEYS[el.dataset.cam as keyof typeof CAMERA_KEYS];
@@ -96,7 +98,7 @@ export function CameraRig({ isMobile, still }: { isMobile: boolean; still: boole
   }, []);
 
   useFrame(({ clock }, delta) => {
-    const portrait = phoneView(size);
+    const portrait = phoneView();
     framing.phone = portrait;
     const pick = (shot: CameraShot): CameraKey => (portrait ? shot.mobile : shot.desktop);
     // Beside the text a place needs the width of a 16:10 window, and a little more as the text takes a bigger share.

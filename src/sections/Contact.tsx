@@ -14,7 +14,7 @@ type Props = {
 /** Contact: the camera looks at the radio tower; reaching out fires a flare from it. */
 export function Contact({ name, availability, location, joining, email, resume, links }: Props) {
   const linkClass =
-    "inline-flex items-center gap-2 rounded-full border border-line bg-void/70 px-4 py-2 text-sm text-paper hover:border-paper/40";
+    "inline-flex items-center gap-2 rounded-full border border-line bg-void/70 px-4 py-2 pointer-coarse:min-h-11 text-sm text-paper hover:border-paper/40";
 
   return (
     <>
@@ -73,6 +73,12 @@ export function Contact({ name, availability, location, joining, email, resume, 
               Too much motion?{" "}
               <a href="?tier=0" className="text-paper underline underline-offset-4">
                 Turn the moving city off
+              </a>
+            </span>
+            <span className="city-on mt-2 hidden">
+              The city is standing still.{" "}
+              <a href="?tier=auto" className="text-paper underline underline-offset-4">
+                Turn it back on
               </a>
             </span>
           </p>

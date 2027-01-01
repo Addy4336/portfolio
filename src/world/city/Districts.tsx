@@ -58,7 +58,7 @@ const pct = (p: number) => `${Math.round(p * 100)}% built`;
 function Studio({ project, mats }: { project?: CityProject; mats: Mats }) {
   // Props sit on the free side of the building: right of it beside the text panel on
   // desktop, left of it on a portrait phone (where the panel is below instead).
-  const side = useThree((t) => phoneView(t.size)) ? 1 : -1;
+  const side = useThree(phoneView) ? 1 : -1;
   const rings = useRef<Group>(null);
   const ringMats = useMemo(
     () => [0, 1, 2].map(() => new MeshBasicMaterial({ color: palette.signal, toneMapped: false, transparent: true, depthWrite: false })),

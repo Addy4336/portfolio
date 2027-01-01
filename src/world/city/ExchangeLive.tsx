@@ -81,7 +81,7 @@ function wire(from: Vector3, to: Vector3, sag: number) {
  * someone rings it, the phone rings by itself now and then.
  */
 export function ExchangeLive({ project, shared }: { project: CityProject; shared: SharedMats }) {
-  const portrait = useThree((t) => phoneView(t.size));
+  const portrait = useThree(phoneView);
   const mats = useMemo(
     () => ({
       wall: new MeshLambertMaterial({ color: "#cfcabd", emissive: "#2c2519" }),

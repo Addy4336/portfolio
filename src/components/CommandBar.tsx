@@ -201,7 +201,7 @@ export function CommandBar({ projects, recorded }: { projects: CityProject[]; re
       data-ui
       role="region"
       aria-label="Ask the city"
-      className={`pointer-events-none fixed inset-x-0 bottom-0 z-50 flex flex-col items-end gap-2 px-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] *:pointer-events-auto desk:px-8 print:hidden ${left ? "desk:items-start" : ""}`}
+      className={`pointer-events-none fixed inset-x-0 bottom-0 z-50 flex flex-col items-end gap-2 px-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] *:pointer-events-auto desk:beside:px-8 print:hidden ${left ? "desk:beside:items-start" : ""}`}
       onBlur={(e) => {
         // tabbing out closes it; a press that focuses nothing (Safari's buttons) does not
         if (e.relatedTarget && !root.current?.contains(e.relatedTarget as Node)) setOpen(false);
@@ -214,7 +214,7 @@ export function CommandBar({ projects, recorded }: { projects: CityProject[]; re
       <div
         ref={panel}
         tabIndex={-1}
-        className={`relative w-full max-w-md rounded-2xl desk:max-w-[min(28rem,46vw)] border border-line bg-void p-4 outline-none! ${shown ? "" : "hidden"}`}
+        className={`relative w-full max-w-md rounded-2xl desk:beside:max-w-[min(28rem,46vw)] border border-line bg-void p-4 outline-none! ${shown ? "" : "hidden"}`}
       >
         <div>
           {turn && (
@@ -258,10 +258,10 @@ export function CommandBar({ projects, recorded }: { projects: CityProject[]; re
         </button>
       </div>
 
-      <div className={`w-full items-center gap-2 desk:flex desk:w-auto ${shown ? "flex" : "hidden"}`}>
+      <div className={`w-full items-center gap-2 desk:beside:flex desk:beside:w-auto ${shown ? "flex" : "hidden"}`}>
         <form
           onSubmit={submit}
-          className="flex w-full items-center gap-1 rounded-full border border-line bg-void p-1 pl-5 outline-signal has-[input:focus-visible]:outline-2 desk:w-80"
+          className="flex w-full items-center gap-1 rounded-full border border-line bg-void p-1 pl-5 outline-signal has-[input:focus-visible]:outline-2 desk:beside:w-80"
         >
           <input
             ref={input}
@@ -292,13 +292,13 @@ export function CommandBar({ projects, recorded }: { projects: CityProject[]; re
         {atTop && !shown && <div className="hidden lg:block">{chips}</div>}
       </div>
 
-      {/* Phones: it sits in the header's free space, left of its buttons, so it is always there and never over the page. */}
-      <div className="fixed right-28 top-2.5 sm:right-32 md:right-62.5 desk:hidden">
+      {/* With the text under the city it sits in the header's free space, left of its buttons, so it is always there and never over the page. */}
+      <div className="pointer-events-none! fixed inset-x-4 top-2.5 mx-auto flex max-w-7xl justify-end pr-24 sm:inset-x-8 md:pr-54.5 desk:beside:hidden">
         <button
           ref={opener}
           type="button"
           onClick={() => setOpen(true)}
-          className={`min-h-11 rounded-full border border-line bg-void px-3 text-sm whitespace-nowrap text-paper ${shown ? "hidden" : ""}`}
+          className={`pointer-events-auto min-h-11 rounded-full border border-line bg-void px-3 text-sm whitespace-nowrap text-paper ${shown ? "hidden" : ""}`}
         >
           Ask<span className="max-[389px]:sr-only"> the city</span>
         </button>

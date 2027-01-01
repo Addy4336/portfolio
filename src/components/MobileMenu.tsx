@@ -39,7 +39,7 @@ export function MobileMenu({ items }: { items: Item[] }) {
   return (
     <div
       ref={root}
-      className="lg:hidden"
+      className="lg:beside:hidden"
       onBlur={(e) => {
         // tabbing past the last item closes the menu
         if (open && !root.current?.contains(e.relatedTarget as Node | null)) setOpen(false);

@@ -9,6 +9,16 @@ function visit(search: string, webgl2: boolean) {
 
 afterEach(() => vi.unstubAllGlobals());
 
+it("a city that was turned off stays off on the next page, until it is turned on again", async () => {
+  const kept = new Map<string, string>();
+  vi.stubGlobal("sessionStorage", { getItem: (k: string) => kept.get(k) ?? null, setItem: (k: string, v: string) => kept.set(k, v) });
+  const asked = async (search: string) => (await visit(search, true)).reason;
+  expect(await asked("?tier=0")).toBe("forced by ?tier");
+  expect(await asked("")).toBe("forced by ?tier");
+  expect(await asked("?tier=auto")).not.toBe("forced by ?tier");
+  expect(await asked("")).not.toBe("forced by ?tier");
+});
+
 describe("a forced ?tier", () => {
   it.each(["1", "2", "3"])("?tier=%s falls back to 0 without WebGL2", async (n) => {
     expect((await visit(`?tier=${n}`, false)).tier).toBe(0);

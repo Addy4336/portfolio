@@ -99,10 +99,13 @@ export const CAMERA_KEYS = {
   "work-park": workShot(PARK_SHOT, [-0.2, 0.07]), // so does its sign
 } satisfies Record<string, CameraShot>;
 
-/** Whether the page puts its text under the city instead of beside it: a phone, or any upright window. The page's side of it is `beside:` in globals.css. */
-export const phoneView = ({ width, height }: { width: number; height: number }) => width < 768 || width / height < 0.9;
+/** When the page's text sits beside the city: the very question `beside:` asks in globals.css, so the page and the camera agree to the pixel. */
+export const BESIDE = "(min-width: 768px) and (min-aspect-ratio: 9/10)";
+let beside: MediaQueryList | undefined;
+/** Otherwise it sits under the city: a phone, or any upright window. */
+export const phoneView = () => !(beside ??= window.matchMedia(BESIDE)).matches;
 
-/** Which of the two shots the camera is using, set by CameraRig on every frame. */
-export const framing = { phone: false };
+/** Set by CameraRig: which of the two shots is in use, and how far down the page its first heading starts. */
+export const framing = { phone: false, heading: Infinity };
 
 export type CameraKeyName = keyof typeof CAMERA_KEYS;

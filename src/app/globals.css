@@ -268,14 +268,19 @@ html[data-tier="0"] .stage-grid {
   scale: 0.97;
 }
 
-/* The header's two round buttons are 40px wide; a finger gets 48. */
-header button {
+/* The header's buttons and links are 24 to 40px tall; a finger gets 44 or more. */
+header :is(a, button):not(#mobile-menu *) {
   position: relative;
 }
 header button::after {
   content: "";
   position: absolute;
   inset: -4px;
+}
+header a:not(#mobile-menu *)::before {
+  content: "";
+  position: absolute;
+  inset: -10px 0;
 }
 
 /* ---- The main button's star border: a light that circles it three times, then rests ---- */
@@ -525,6 +530,10 @@ html[data-tier="0"] .city-off,
 body:has(.quick-page) .city-off,
 html[data-tier="0"] .fly-cue {
   display: none;
+}
+/* The way back, for someone who turned it off. */
+html[data-off] .city-on {
+  display: block;
 }
 
 /* Over a building in the 3D city the bare page behind the text is clickable. */

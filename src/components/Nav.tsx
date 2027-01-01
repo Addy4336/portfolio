@@ -32,12 +32,12 @@ export function Nav() {
       >
         <Link href="/" className="group flex min-w-0 items-center gap-2.5 whitespace-nowrap" aria-label={`${site.name}, home`}>
           <span className="size-2 shrink-0 rounded-full bg-signal" />
-          <span className="truncate font-display text-base font-semibold lowercase tracking-tight sm:text-lg">
+          <span className="truncate font-display text-base font-semibold lowercase tracking-tight max-[349px]:text-sm sm:text-lg">
             {site.name}
           </span>
         </Link>
 
-        <ul className="hidden items-center gap-1 rounded-full border border-line bg-void/70 p-1 lg:flex">
+        <ul className="hidden items-center gap-1 rounded-full border border-line bg-void/70 p-1 lg:beside:flex">
           {links.map((link) => (
             <li key={link.href}>
               <Link

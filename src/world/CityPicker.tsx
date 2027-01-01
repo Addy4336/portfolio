@@ -229,7 +229,7 @@ function buildTargets(projects: CityProject[], portrait: boolean): Target[] {
  */
 export function CityPicker({ projects }: { projects: CityProject[] }) {
   const camera = useThree((s) => s.camera);
-  const portrait = useThree((s) => phoneView(s.size));
+  const portrait = useThree(phoneView);
   const targets = useMemo(() => buildTargets(projects, portrait), [projects, portrait]);
   const ray = useMemo(() => new Raycaster(), []);
   const tmp = useMemo(() => ({ ndc: new Vector2(), hit: new Vector3(), corner: new Vector3() }), []);

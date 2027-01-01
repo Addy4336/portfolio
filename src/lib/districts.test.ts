@@ -51,13 +51,13 @@ describe("assignDistricts", () => {
     const withMedia: Project = {
       ...p("iq", "studio", 1),
       links: { live: "https://example.com/" },
-      video: { src: "/v.mp4", poster: "/p.jpg", board: "/b.mp4" },
+      video: { src: "/v.mp4", poster: "/p.jpg", posterAlt: "A product", board: "/b.mp4" },
     };
     const [c] = assignDistricts([withMedia]);
     expect(c.live).toBe("https://example.com/");
     expect(c.screen).toEqual({ poster: "/p.jpg", board: "/b.mp4" });
     // a clip without a board loop gets no screen
-    const [d] = assignDistricts([{ ...withMedia, video: { src: "/v.mp4", poster: "/p.jpg" } }]);
+    const [d] = assignDistricts([{ ...withMedia, video: { src: "/v.mp4", poster: "/p.jpg", posterAlt: "A product" } }]);
     expect(d.screen).toBeUndefined();
   });
 });
