@@ -7,6 +7,7 @@ import { chirp } from "@/lib/ambience";
 import { DISTRICT_NAMES, type CityProject } from "@/lib/districts";
 import { grown, PARK_REBUILD_EVENT } from "@/lib/park-state";
 import { boot } from "../boot";
+import { phoneView } from "../cameraKeys";
 import { palette } from "../palette";
 import { SignBoard, type Board } from "../signs/SignAtlas";
 import { StaticBatch } from "../StaticBatch";
@@ -175,7 +176,7 @@ const ROUTE: [number, number, number, number][] = [
  * stands on a table in front of the real thing. A tree with fairy lights, a lamp, and Adi on a bench behind it.
  */
 export function Park({ project, buildings }: { project?: CityProject; buildings: Building[] }) {
-  const portrait = useThree((s) => s.size.width / s.size.height < 0.9);
+  const portrait = useThree((s) => phoneView(s.size));
   const root = useRef<Group>(null);
   const fairy = useRef<InstancedMesh>(null);
   const spot = useMemo(() => new Matrix4(), []);

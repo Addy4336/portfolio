@@ -37,7 +37,7 @@ export function SoundToggle() {
       onClick={toggle}
       aria-pressed={on}
       aria-label={on ? "Turn city sound off" : "Turn city sound on"}
-      className="grid size-10 place-items-center rounded-full border border-line bg-void/70 text-paper transition-colors hover:border-signal hover:text-signal"
+      className="grid size-10 place-items-center rounded-full border border-line bg-void/70 text-paper hover:border-signal hover:text-signal"
     >
       {on ? <Volume2 size={17} aria-hidden /> : <VolumeX size={17} aria-hidden />}
     </button>

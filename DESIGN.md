@@ -31,7 +31,7 @@ Body text over the city needs WCAG AA contrast (4.5:1) against the brightest thi
 - Content is at most `max-w-7xl` wide, with 16px sides on phones and 32px above.
 - Pills are for things you press. The stack is a plain, comma-separated line.
 - Cards only where text sits over the moving city and needs a floor. Never a card inside a card.
-- Pressable things are at least 44px tall on touch screens.
+- Pressable things are at least 44px tall on touch screens, and a pill shrinks by 3% while it is pressed.
 - On phones, the subject of a section stays visible in the top 45% of the screen.
 
 ## Motion

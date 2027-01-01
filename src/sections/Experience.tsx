@@ -11,7 +11,7 @@ const Stop = () => (
 /** Experience and education as stops on one line, from content/site.ts (the résumé's own wording). The route scene draws the bright line (see Scenes). */
 export function Experience({ jobs, schools }: { jobs: readonly Job[]; schools: readonly School[] }) {
   return (
-    <section id="experience" aria-labelledby="experience-title" className="relative px-4 pb-24 pt-[40svh] sm:px-8 md:pt-24">
+    <section id="experience" aria-labelledby="experience-title" className="relative px-4 pb-24 pt-[40svh] sm:px-8 beside:pt-24">
       <div className="mx-auto max-w-7xl">
         <div className="relative max-w-3xl pl-8 sm:pl-12">
           <span className="absolute bottom-2 left-[7px] top-3 w-0.5 bg-paper/20" aria-hidden />

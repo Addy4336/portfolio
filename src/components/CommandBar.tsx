@@ -167,7 +167,7 @@ export function CommandBar({ projects, recorded }: { projects: CityProject[]; re
               unlock();
               void run([chip]);
             }}
-            className="min-h-11 rounded-full border border-line bg-void px-4 text-sm text-paper transition-colors hover:border-paper/40"
+            className="min-h-11 rounded-full border border-line bg-void px-4 text-sm text-paper hover:border-paper/40"
           >
             {chip}
           </button>

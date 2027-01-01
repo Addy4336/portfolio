@@ -102,7 +102,7 @@ export function TowerCaption({ text, voice, seconds, slowly }: Props) {
       </p>
       {/* after a flight the caption is about the place, not the words of the recording */}
       {!!seconds && voice && lines[voice] === text && (
-        <button type="button" onClick={press} className="mt-3 min-h-11 rounded-full border border-line px-4 text-sm text-paper transition-colors hover:border-paper/40">
+        <button type="button" onClick={press} className="mt-3 min-h-11 rounded-full border border-line px-4 text-sm text-paper hover:border-paper/40">
           {playing ? "Stop" : failed ? "It didn't play. Try again" : "Hear it"}
         </button>
       )}

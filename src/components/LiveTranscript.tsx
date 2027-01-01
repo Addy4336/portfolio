@@ -36,8 +36,8 @@ export function LiveTranscript({ paragraphs, trackRef }: Props) {
     const track = trackRef.current;
     if (!el || !track) return;
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    // phones show the whole story as plain text: a caption window there hid most of it
-    if (!window.matchMedia("(min-width: 768px)").matches) return;
+    // phones, sideways too, show the whole story as plain text: a caption window there hid most of it (`beside:` without `low:`, in globals.css)
+    if (!window.matchMedia("(min-width: 768px) and (min-aspect-ratio: 9/10) and (min-height: 501px)").matches) return;
 
     const spans = [...el.querySelectorAll<HTMLSpanElement>("[data-w]")];
     el.dataset.armed = "true";

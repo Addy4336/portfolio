@@ -19,6 +19,7 @@ import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js
 import { chirp } from "@/lib/ambience";
 import type { CityProject } from "@/lib/districts";
 import { call, EXCHANGE_CALL_EVENT, resetCall, ringPhone, tickCall, type CallStep } from "@/lib/exchange-state";
+import { phoneView } from "../cameraKeys";
 import { palette } from "../palette";
 import { SignBoard, type Board } from "../signs/SignAtlas";
 import { gateLocal } from "./layout";
@@ -80,7 +81,7 @@ function wire(from: Vector3, to: Vector3, sag: number) {
  * someone rings it, the phone rings by itself now and then.
  */
 export function ExchangeLive({ project, shared }: { project: CityProject; shared: SharedMats }) {
-  const portrait = useThree((t) => t.size.width / t.size.height < 0.9);
+  const portrait = useThree((t) => phoneView(t.size));
   const mats = useMemo(
     () => ({
       wall: new MeshLambertMaterial({ color: "#cfcabd", emissive: "#2c2519" }),

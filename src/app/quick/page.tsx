@@ -66,9 +66,9 @@ export default function QuickPage() {
                 href={site.resume}
                 target="_blank"
                 rel="noreferrer"
-                className="inline-flex min-h-11 items-center rounded-full bg-signal px-5 font-medium text-void transition-transform hover:-translate-y-0.5"
+                className="inline-flex min-h-11 items-center rounded-full bg-signal px-5 font-medium text-void hover:-translate-y-0.5"
               >
-                Résumé<span className="sr-only"> (opens in a new tab)</span>
+                Résumé
               </a>
             )}
             {site.email && <CopyEmail email={site.email} />}
@@ -83,11 +83,11 @@ export default function QuickPage() {
             )}
             <li className="flex flex-wrap gap-x-6 print:contents">
               <a href={site.links.linkedin} target="_blank" rel="noreferrer" className={`${link} py-2 print:block print:py-0`}>
-                LinkedIn<span className="sr-only print:hidden"> (opens in a new tab)</span>
+                LinkedIn
                 <PaperUrl href={site.links.linkedin} />
               </a>
               <a href={site.links.github} target="_blank" rel="noreferrer" className={`${link} py-2 print:block print:py-0`}>
-                GitHub<span className="sr-only print:hidden"> (opens in a new tab)</span>
+                GitHub
                 <PaperUrl href={site.links.github} />
               </a>
               {site.resume && (
@@ -118,7 +118,7 @@ export default function QuickPage() {
                   <p className="mt-1 flex flex-wrap gap-x-6 text-sm">
                     {p.links.live && (
                       <a href={p.links.live} target="_blank" rel="noreferrer" className={`${link} py-2 print:block print:py-0`}>
-                        Try it live<span className="sr-only print:hidden">: {p.title} (opens in a new tab)</span>
+                        Try it live<span className="sr-only print:hidden">: {p.title}</span>
                         <PaperUrl href={p.links.live} />
                       </a>
                     )}

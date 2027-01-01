@@ -12,7 +12,7 @@ export function Hero({ projects }: { projects: Project[] }) {
     <section
       data-cam="hero"
       aria-labelledby="hero-title"
-      className="hero-vignette relative flex min-h-svh flex-col justify-end px-4 pb-18 pt-28 sm:px-8 md:justify-center md:pb-16"
+      className="hero-vignette relative flex min-h-svh flex-col justify-end px-4 pb-18 pt-28 sm:px-8 md:pb-24 beside:justify-center beside:pb-16 low:pb-6 low:pt-20"
     >
       <div className="mx-auto w-full max-w-7xl">
         <div className="max-w-2xl">
@@ -32,7 +32,7 @@ export function Hero({ projects }: { projects: Project[] }) {
           <p className="mt-4 hidden max-w-md text-base leading-relaxed text-pretty text-paper-dim sm:block [@media(max-height:700px)]:hidden">
             {site.intro}
           </p>
-          <div className="mt-7 flex flex-wrap gap-2 sm:mt-8 sm:gap-3">
+          <div className="mt-7 flex flex-wrap gap-2 sm:mt-8 sm:gap-3 low:mt-5">
             <span className="star-border group relative inline-flex transition-transform hover:-translate-y-0.5">
               <i aria-hidden />
               <a
@@ -48,11 +48,10 @@ export function Hero({ projects }: { projects: Project[] }) {
                 href={site.resume}
                 target="_blank"
                 rel="noreferrer"
-                className="group inline-flex min-h-11 items-center gap-2 rounded-full border border-line bg-void/60 px-4 py-2.5 font-medium text-paper transition-colors hover:border-paper/40 sm:px-5 sm:py-3"
+                className="group inline-flex min-h-11 items-center gap-2 rounded-full border border-line bg-void/60 px-4 py-2.5 font-medium text-paper hover:border-paper/40 sm:px-5 sm:py-3"
               >
                 Résumé
                 <ArrowUpRight size={16} aria-hidden className="transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
-                <span className="sr-only"> (opens in a new tab)</span>
               </a>
             )}
           </div>
@@ -67,7 +66,7 @@ export function Hero({ projects }: { projects: Project[] }) {
           </div>
         </div>
       </div>
-      <p className="fly-cue pointer-events-none absolute bottom-20 left-1/2 hidden -translate-x-1/2 items-center gap-3 text-sm text-paper-dim md:flex [@media(max-height:700px)]:md:hidden">
+      <p className="fly-cue pointer-events-none absolute bottom-20 left-1/2 hidden -translate-x-1/2 items-center gap-3 text-sm text-paper-dim beside:flex [@media(max-height:700px)]:hidden">
         <span className="scroll-cue" aria-hidden />
         Scroll to fly in
       </p>

@@ -40,11 +40,11 @@ export function About({ story, children }: Props) {
       data-text-right
       data-cam-hold="0.82"
       aria-labelledby="about-title"
-      className="relative md:min-h-[240svh]"
+      className="relative beside:min-h-[240svh] low:min-h-0"
     >
-      <div className="flex px-4 pb-12 pt-[50svh] sm:px-8 md:sticky md:pt-24 md:top-0 md:min-h-svh md:items-center md:pb-0">
+      <div className="flex px-4 pb-12 pt-[50svh] sm:px-8 beside:sticky beside:top-0 beside:min-h-svh beside:items-center beside:pb-0 beside:pt-24 low:static low:pb-12">
         <div className="mx-auto w-full max-w-7xl">
-          <div className="md:ml-auto md:w-[min(34rem,46vw)]">
+          <div className="mx-auto max-w-2xl beside:mr-0 beside:w-[min(34rem,46vw)] beside:max-w-none">
             <button
               type="button"
               onClick={() => window.dispatchEvent(new Event(WAVE_EVENT))}

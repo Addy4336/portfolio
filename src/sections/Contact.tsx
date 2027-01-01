@@ -11,18 +11,18 @@ type Props = {
   links: { github?: string; linkedin?: string };
 };
 
-/** Contact: the camera pulls back over the whole city; reaching out fires a flare from HQ. */
+/** Contact: the camera looks at the radio tower; reaching out fires a flare from it. */
 export function Contact({ name, availability, location, joining, email, resume, links }: Props) {
   const linkClass =
-    "inline-flex items-center gap-2 rounded-full border border-line bg-void/70 px-4 py-2 text-sm text-paper transition-colors hover:border-paper/40";
+    "inline-flex items-center gap-2 rounded-full border border-line bg-void/70 px-4 py-2 text-sm text-paper hover:border-paper/40";
 
   return (
     <>
-      <section id="contact" data-cam="contact" aria-labelledby="contact-title" className="relative flex min-h-[110svh] items-end px-4 pb-16 pt-24 sm:px-8 md:items-center">
+      <section id="contact" data-cam="contact" aria-labelledby="contact-title" className="relative flex min-h-[110svh] items-end px-4 pb-16 pt-24 sm:px-8 md:pb-24 beside:items-center beside:pb-16">
         <span data-quiet="" aria-hidden />
         <div className="mx-auto w-full max-w-7xl">
           <div className="max-w-xl">
-            <h2 id="contact-title" className="font-display text-5xl font-semibold tracking-tight sm:text-7xl">
+            <h2 id="contact-title" className="font-display text-5xl font-semibold tracking-tight sm:text-7xl low:text-5xl">
               Send a signal.
             </h2>
             <p className="mt-5 max-w-md text-lg leading-relaxed text-paper-dim">
@@ -69,6 +69,12 @@ export function Contact({ name, availability, location, joining, email, resume, 
               GSAP
             </a>
             .
+            <span className="city-off mt-2 block">
+              Too much motion?{" "}
+              <a href="?tier=0" className="text-paper underline underline-offset-4">
+                Turn the moving city off
+              </a>
+            </span>
           </p>
           <BackToTop />
         </div>

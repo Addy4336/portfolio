@@ -264,9 +264,9 @@ export function SignAtlas({ children }: { children: ReactNode }) {
       if (b.kind === "plate") {
         // from behind the radio tower (Contact) the four names would pile up on each other
         opacity = wide * Math.min(1, Math.max(0, (camera.position.z - TOWER.z) / 3));
-        // no names behind the page's text: on a phone it starts below this line, and held sideways it is on the left
+        // no names behind the page's text: on a phone it starts below this line, and a small one held sideways has no room for any
         if (framing.phone) opacity *= Math.min(1, Math.max(0, (y - 0.37) / 0.02));
-        if (framing.phone && vw > vh && x < 0.1) opacity = 0;
+        if (framing.phone && vw > vh) opacity = 0;
         w = (plate / ppu) * depth;
         // a district half off the edge keeps its whole name on screen
         const edge = 1 - (plate / 2 + 12) / (vw / 2);

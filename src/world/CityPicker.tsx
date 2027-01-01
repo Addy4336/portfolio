@@ -26,6 +26,7 @@ import { boot } from "./boot";
 import { door, DOOR_REACH, openDoor } from "./door";
 import { flightState, flyTo } from "./flight";
 import { lamp } from "./lamp";
+import { phoneView } from "./cameraKeys";
 import { palette } from "./palette";
 import { hiddenCards } from "./signs/SignAtlas";
 
@@ -228,7 +229,7 @@ function buildTargets(projects: CityProject[], portrait: boolean): Target[] {
  */
 export function CityPicker({ projects }: { projects: CityProject[] }) {
   const camera = useThree((s) => s.camera);
-  const portrait = useThree((s) => s.size.width / s.size.height < 0.9);
+  const portrait = useThree((s) => phoneView(s.size));
   const targets = useMemo(() => buildTargets(projects, portrait), [projects, portrait]);
   const ray = useMemo(() => new Raycaster(), []);
   const tmp = useMemo(() => ({ ndc: new Vector2(), hit: new Vector3(), corner: new Vector3() }), []);

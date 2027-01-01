@@ -79,7 +79,7 @@ await withChrome({ args: ["--hide-scrollbars"] }, async ({ send, evaluate, waitF
     check(`${size} about lights its windows`, first.about === 0 && mid.about > 0 && mid.about < mid.windows && lit.about === lit.windows, `${first.about} > ${mid.about.toFixed(1)} > ${lit.about} of ${lit.windows}`);
 
     const r1 = await at("route-1before", "#experience", -0.8);
-    const r2 = await at("route-2during", "#experience", phone ? -0.4 : 0, phone ? 500 : 900);
+    const r2 = await at("route-2during", phone ? "[data-route]" : "#experience", phone ? -0.6 : 0, phone ? 500 : 900);
     const r3 = await at("route-3after", "#pipeline", phone ? -0.8 : -0.3, 1500);
     check(`${size} the route draws itself`, r1.route === 0 && r2.route > 0 && r2.route < 1 && r3.route === 1 && r3.stops > r2.stops, `${r1.route} > ${r2.route.toFixed(2)} > ${r3.route}, stops ${r3.stops}`);
 

@@ -49,7 +49,7 @@ function ProjectPanel({ project, district }: { project: Project; district: Distr
       <CodeXml size={15} aria-hidden /> Code
     </a>
   );
-  // Phones: a short card, with the rest behind "More". Desktop shows it all, reordered by `order`.
+  // Phones, sideways too: a short card, with the rest behind "More". Desktop shows it all, reordered by `order`.
   return (
     <article data-card="">
       <FileTab>
@@ -57,7 +57,7 @@ function ProjectPanel({ project, district }: { project: Project; district: Distr
         <span>{project.year}</span>
         <span>{DISTRICT_NAMES[district]}</span>
       </FileTab>
-      <div data-part="file" className={`${FILE} md:flex md:flex-col`}>
+      <div data-part="file" className={`${FILE} desk:flex desk:flex-col`}>
         {(project.cover ?? project.video?.poster) && (
           // width/height reserve the space, so the card never shifts as the image loads
           // eslint-disable-next-line @next/next/no-img-element -- static export, no image optimiser
@@ -68,15 +68,15 @@ function ProjectPanel({ project, district }: { project: Project; district: Distr
             height={720}
             loading="lazy"
             decoding="async"
-            className="mb-5 w-full rounded-xl border border-line object-cover object-top max-md:hidden md:order-first md:h-32 [@media(max-height:820px)]:md:hidden"
+            className="order-first mb-5 hidden h-32 w-full rounded-xl border border-line object-cover object-top beside:block [@media(max-height:820px)]:beside:hidden"
           />
         )}
         <h3 className="font-display text-3xl font-semibold tracking-tight sm:text-4xl [@media(max-height:700px)]:md:text-3xl">{project.title}</h3>
         <p className="mt-2 text-lg leading-snug text-paper">{project.tagline}</p>
-        <div data-part="actions" className="mt-6 flex flex-wrap gap-2 md:order-last [@media(max-height:700px)]:md:mt-4">
+        <div data-part="actions" className="mt-6 flex flex-wrap gap-2 desk:order-last [@media(max-height:700px)]:md:mt-4">
           <Link
             href={`/work/${project.slug}/`}
-            className="group inline-flex items-center gap-2 rounded-full bg-signal px-4 py-2 text-sm pointer-coarse:min-h-11 font-medium text-void transition-transform hover:-translate-y-0.5"
+            className="group inline-flex items-center gap-2 rounded-full bg-signal px-4 py-2 text-sm pointer-coarse:min-h-11 font-medium text-void hover:-translate-y-0.5"
           >
             {project.status === "research" || project.status === "idea" ? "Read the notes" : "Read the case study"}
             <ArrowUpRight size={15} aria-hidden />
@@ -91,10 +91,10 @@ function ProjectPanel({ project, district }: { project: Project; district: Distr
               <Globe size={15} aria-hidden /> Live
             </a>
           )}
-          {code && <span className="contents max-md:hidden">{code}</span>}
+          {code && <span className="hidden desk:contents">{code}</span>}
         </div>
         <MoreToggle about={project.title} />
-        <div className="hidden peer-open:block md:block">
+        <div className="hidden peer-open:block desk:block">
           <p className="mt-3 text-[15px] leading-relaxed text-paper-dim sm:text-base [@media(max-height:700px)]:md:text-[15px] [@media(max-height:700px)]:md:leading-normal">{project.summary}</p>
           <p className="mt-3 text-sm text-paper-dim">
             <span className="text-paper">Role</span> · {project.role}
@@ -113,7 +113,7 @@ function ProjectPanel({ project, district }: { project: Project; district: Distr
               </div>
             </div>
           )}
-          {code && <div className="mt-5 md:hidden">{code}</div>}
+          {code && <div className="mt-5 desk:hidden">{code}</div>}
         </div>
       </div>
     </article>
@@ -124,9 +124,9 @@ function DistrictSection({ id, children }: { id: DistrictId; children: React.Rea
   const right = TEXT_SIDE[id] === "right";
   return (
     <section id={`district-${id}`} data-cam={`district-${id}`} data-cam-hold="0.6" data-text-right={right || undefined} className="relative min-h-[125svh]">
-      <div className="sticky top-0 flex min-h-svh items-end px-4 pb-4 pt-24 max-md:has-[details[open]]:static sm:px-8 md:items-center md:pb-0 [@media(max-height:700px)]:md:pt-18">
+      <div className="sticky top-0 flex min-h-svh items-end px-4 pb-4 pt-24 has-[details[open]]:static sm:px-8 md:pb-24 beside:items-center beside:pb-0 [@media(max-height:700px)]:md:pt-18">
         <div className="mx-auto w-full max-w-7xl">
-          <div className={`md:w-[min(32rem,44vw)] [@media(max-height:700px)]:md:w-[min(35rem,44vw)] ${right ? "md:ml-auto" : ""}`}>{children}</div>
+          <div className={`mx-auto max-w-2xl beside:w-[min(32rem,44vw)] beside:max-w-none [@media(max-height:700px)]:beside:w-[min(35rem,44vw)] ${right ? "beside:mr-0" : "beside:ml-0"}`}>{children}</div>
         </div>
       </div>
     </section>
@@ -142,8 +142,8 @@ export function Work({ projects, city }: Props) {
 
   return (
     <div id="work">
-      <div className="px-4 pb-8 pt-[50svh] sm:px-8 md:pt-24">
-        <div className="mx-auto max-w-7xl rounded-2xl bg-void/95 p-5 md:bg-transparent md:p-0">
+      <div className="px-4 pb-8 pt-[50svh] sm:px-8 beside:pt-24">
+        <div className="mx-auto max-w-7xl rounded-2xl bg-void/95 p-5 beside:bg-transparent beside:p-0">
           <h2 className="max-w-2xl font-display text-3xl font-semibold tracking-tight sm:text-5xl">
             Every project gets its own corner of the city.
           </h2>

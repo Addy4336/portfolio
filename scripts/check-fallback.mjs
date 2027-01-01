@@ -35,6 +35,7 @@ const cases = [
         return ctx; };`,
     tier: "0",
   },
+  { name: "turned-off", ready: true, act: `document.querySelector("footer .city-off a").click()`, tier: "0" },
   // Control: nothing goes wrong, so the city must stay.
   { name: "healthy", ready: true, tier: "2" },
 ];

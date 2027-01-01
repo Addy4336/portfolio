@@ -14,6 +14,7 @@ import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js
 import { chirp } from "@/lib/ambience";
 import type { CityProject } from "@/lib/districts";
 import { booking, BOOKING_EVENT, pressBooking, tickBooking, villa, VILLA_TOGGLE_EVENT } from "@/lib/estate-state";
+import { phoneView } from "../cameraKeys";
 import { palette } from "../palette";
 import { gateLocal } from "./layout";
 import { LivePortal } from "./LivePortal";
@@ -136,7 +137,7 @@ export function EstateLive({ project, shared }: { project: CityProject; shared: 
     return { hinge, roof, slats: merge(slats), glassX: UX - W2 / 4, front };
   }, []);
 
-  const portrait = useThree((t) => t.size.width / t.size.height < 0.9);
+  const portrait = useThree((t) => phoneView(t.size));
   const lidRef = useRef<Group>(null);
   const blindRef = useRef<Group>(null);
   const auto = useRef({ touched: false, nextFlip: 2.5 });

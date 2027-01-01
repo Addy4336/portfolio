@@ -51,6 +51,9 @@ export const viewport: Viewport = {
   colorScheme: "dark",
 };
 
+const skipLink =
+  "sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[60] focus:rounded-full focus:bg-signal focus:px-4 focus:py-2 focus:text-void";
+
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html
@@ -63,11 +66,11 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         </Stage>
         <SmoothScroll />
         <div className="relative z-10">
-          <a
-            href="#main"
-            className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[60] focus:rounded-full focus:bg-signal focus:px-4 focus:py-2 focus:text-void"
-          >
+          <a href="#main" className={skipLink}>
             Skip to content
+          </a>
+          <a href="?tier=0" className={`city-off ${skipLink}`}>
+            Turn the moving city off
           </a>
           <Nav />
           <div id="main">{children}</div>

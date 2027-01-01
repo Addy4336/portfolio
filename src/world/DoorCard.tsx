@@ -76,7 +76,6 @@ export function DoorCard({ projects }: { projects: CityProject[] }) {
               <div className="mt-5 flex flex-wrap gap-2">
                 <a ref={link} href={project.live} target="_blank" rel="noopener" className="inline-flex min-h-11 items-center gap-2 rounded-full bg-signal px-5 text-sm font-medium text-void">
                   Open {project.title} <ArrowUpRight size={16} aria-hidden />
-                  <span className="sr-only"> (opens in a new tab)</span>
                 </a>
                 <button type="button" onClick={() => card.current!.close()} className="inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-full border border-line px-5 text-sm hover:border-paper/40">
                   <ArrowLeft size={15} aria-hidden /> Back to the city

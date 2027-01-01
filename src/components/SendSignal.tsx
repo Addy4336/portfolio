@@ -6,7 +6,7 @@ import { sendFlare } from "@/lib/signal";
 import { useCopyEmail } from "@/lib/use-copy-email";
 
 const button =
-  "inline-flex items-center gap-2 rounded-full bg-signal px-5 py-3 font-medium text-void transition-transform hover:-translate-y-0.5";
+  "inline-flex items-center gap-2 rounded-full bg-signal px-5 py-3 font-medium text-void hover:-translate-y-0.5";
 
 /** The parts of Contact that need JavaScript: reaching out fires a flare from the radio tower. */
 export function SendSignal({ email, linkClass }: { email: string; linkClass: string }) {

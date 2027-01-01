@@ -11,6 +11,8 @@ export type CameraKey = {
   target: [number, number, number];
   fov: number;
   frame: [number, number];
+  /** Keeps its field of view in a squarer window, where the others look wider (see CameraRig). */
+  fixed?: true;
 };
 
 export type CameraShot = { desktop: CameraKey; mobile: CameraKey };
@@ -19,7 +21,7 @@ export type CameraShot = { desktop: CameraKey; mobile: CameraKey };
  * A shot from just outside a corner district, looking back in towards HQ.
  * `textSide` is where the page text sits, so the district is framed opposite.
  */
-function districtShot(cx: number, cz: number, lift: number, textSide: "left" | "right", phoneY = 0.27, frameX = textSide === "left" ? -0.2 : 0.2): CameraShot {
+function districtShot(cx: number, cz: number, lift: number, textSide: "left" | "right", frameX = textSide === "left" ? -0.2 : 0.2): CameraShot {
   const len = Math.hypot(cx, cz);
   const ox = cx / len;
   const oz = cz / len;
@@ -34,7 +36,7 @@ function districtShot(cx: number, cz: number, lift: number, textSide: "left" | "
       position: [cx + ox * 7, 5.2 + lift, cz + oz * 7],
       target: [cx - ox * 0.3, 0.9 + lift * 0.5, cz - oz * 0.3],
       fov: 44,
-      frame: [0, phoneY],
+      frame: [0, 0.19],
     },
   };
 }
@@ -44,12 +46,13 @@ function districtShot(cx: number, cz: number, lift: number, textSide: "left" | "
  * The page lays that picture out higher in windows up to 700 px tall, so those can have a `short` frame. Where that leaves
  * no room for the sign under the header (Estate, Exchange), the sign stays behind the picture too rather than being cut in half.
  */
-function workShot(shot: CameraShot, tall: CameraKey["frame"], short = tall): CameraShot {
+function workShot(shot: CameraShot, tall = shot.desktop.frame, short = tall): CameraShot {
   const { position, target, fov } = shot.desktop;
   const desktop: CameraKey = {
     position,
     target,
     fov,
+    fixed: true, // it has to line up with the page's picture
     get frame() {
       return typeof window !== "undefined" && window.innerHeight <= 700 ? short : tall;
     },
@@ -78,10 +81,10 @@ export const CAMERA_KEYS = {
     desktop: { position: [6.4, 13, 9.6], target: [0.2, 0, 0.5], fov: 38, frame: [-0.21, 0.03] },
     mobile: { position: [12.5, 27, 17.5], target: [0, 0, 0.6], fov: 40, frame: [0, 0.29] },
   },
-  "district-studio": districtShot(4, -4, 0.1, "left", 0.19, -0.16), // leaves room for what Alex says, at the right edge
-  "district-estate": districtShot(-4, -4, 0.1, "right", 0.19),
-  "district-lab": districtShot(4, 4, 0.5, "left", 0.19),
-  "district-exchange": districtShot(-4, 4, 0, "right", 0.19),
+  "district-studio": districtShot(4, -4, 0.1, "left", -0.16), // leaves room for what Alex says, at the right edge
+  "district-estate": districtShot(-4, -4, 0.1, "right"),
+  "district-lab": districtShot(4, 4, 0.5, "left"),
+  "district-exchange": districtShot(-4, 4, 0, "right"),
   "district-park": PARK_SHOT,
   // From beyond the radio tower (RadioTower.tsx), looking back: the tower beside the text, the city behind it.
   contact: {
@@ -91,12 +94,15 @@ export const CAMERA_KEYS = {
   // Case-study pages: the same districts, always framed right of the text.
   "work-studio": workShot(districtShot(4, -4, 0.1, "left"), [-0.2, -0.1], [-0.2, 0.052]),
   "work-estate": workShot(districtShot(-4, -4, 0.1, "left"), [-0.265, -0.0715]),
-  "work-lab": districtShot(4, 4, 0.5, "left"),
+  "work-lab": workShot(districtShot(4, 4, 0.5, "left"), [-0.2, -0.025], [-0.2, 0.03]), // its two documents hide behind the picture
   "work-exchange": workShot(districtShot(-4, 4, 0, "left"), [-0.2, -0.055]),
-  "work-park": PARK_SHOT,
+  "work-park": workShot(PARK_SHOT, [-0.2, 0.07]), // so does its sign
 } satisfies Record<string, CameraShot>;
 
-/** Which of the two shots the camera is using, set by CameraRig on every frame. Tablets and phones held sideways use the phone ones. */
+/** Whether the page puts its text under the city instead of beside it: a phone, or any upright window. The page's side of it is `beside:` in globals.css. */
+export const phoneView = ({ width, height }: { width: number; height: number }) => width < 768 || width / height < 0.9;
+
+/** Which of the two shots the camera is using, set by CameraRig on every frame. */
 export const framing = { phone: false };
 
 export type CameraKeyName = keyof typeof CAMERA_KEYS;

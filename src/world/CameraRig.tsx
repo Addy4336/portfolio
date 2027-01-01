@@ -9,7 +9,7 @@ import { FLIGHT_END_EVENT } from "@/lib/city-command";
 import { pipelineState } from "@/lib/pipeline-state";
 import { reach, tickWake } from "@/lib/wake-state";
 import { listenToPointer, pointerState } from "@/lib/pointer-state";
-import { CAMERA_KEYS, framing, type CameraKey, type CameraShot } from "./cameraKeys";
+import { CAMERA_KEYS, framing, phoneView, type CameraKey, type CameraShot } from "./cameraKeys";
 import { dive } from "./door";
 import { FLIGHT_SECONDS, flightCurve, flightEase, flightState, rideAt, rideWeight, turnBetween } from "./flight";
 
@@ -96,9 +96,13 @@ export function CameraRig({ isMobile, still }: { isMobile: boolean; still: boole
   }, []);
 
   useFrame(({ clock }, delta) => {
-    const portrait = isMobile || size.width / size.height < 0.9;
+    const portrait = phoneView(size);
     framing.phone = portrait;
     const pick = (shot: CameraShot): CameraKey => (portrait ? shot.mobile : shot.desktop);
+    // Beside the text a place needs the width of a 16:10 window, and a little more as the text takes a bigger share.
+    const wider = portrait ? 1 : Math.min(1.7, Math.max(1, (1.6 * size.height) / size.width) ** 1.5);
+    const lens = ({ fov, fixed }: CameraKey) =>
+      fixed ? fov : MathUtils.radToDeg(2 * Math.atan(Math.tan(MathUtils.degToRad(fov) / 2) * wider));
 
     // Which section is the middle of the viewport in, and how far through it?
     if (sections.current[0]?.el.isConnected === false) sections.current = measureSections(); // another page has opened
@@ -129,7 +133,7 @@ export function CameraRig({ isMobile, still }: { isMobile: boolean; still: boole
       } else {
         to = from;
       }
-      if (s.key === "pipeline" && !portrait && !still && fx.ride) {
+      if (s.key === "pipeline" && !portrait && !isMobile && !still && fx.ride) {
         from = rideAt(pipelineState.progress, from);
         riding = rideWeight(pipelineState.progress);
       }
@@ -140,7 +144,7 @@ export function CameraRig({ isMobile, still }: { isMobile: boolean; still: boole
     if (around) around.getPoint(blend, tmp.pos);
     else tmp.pos.fromArray(from.position).lerp(tmp.a.fromArray(to.position), blend);
     tmp.target.fromArray(from.target).lerp(tmp.b.fromArray(to.target), blend);
-    let fov = from.fov + (to.fov - from.fov) * blend;
+    let fov = lens(from) + (lens(to) - lens(from)) * blend;
     let frameX = from.frame[0] + (to.frame[0] - from.frame[0]) * blend;
     let frameY = from.frame[1] + (to.frame[1] - from.frame[1]) * blend;
     let bank = 0;
@@ -165,7 +169,7 @@ export function CameraRig({ isMobile, still }: { isMobile: boolean; still: boole
         tmp.target.fromArray(f.from.target).lerp(tmp.b.fromArray(f.to.target), e);
         // short hops barely tilt or widen
         const arc = Math.sin(Math.PI * e) * Math.min(1, f.curve.points[0].distanceTo(f.curve.points[f.curve.points.length - 1]) / 10);
-        fov = mix(f.from.fov, f.to.fov) + arc * FLIGHT_WIDEN;
+        fov = mix(f.from.fov, lens(f.to)) + arc * FLIGHT_WIDEN;
         frameX = mix(f.from.frame[0], f.to.frame[0]);
         frameY = mix(f.from.frame[1], f.to.frame[1]);
         bank = arc * MAX_BANK * Math.max(-1, Math.min(1, turnBetween(f.from, f.to)));
@@ -222,10 +226,12 @@ export function CameraRig({ isMobile, still }: { isMobile: boolean; still: boole
     camera.position.copy(view.pos);
     camera.lookAt(view.target);
     camera.rotateZ(c.bank);
-    camera.fov = view.fov;
     const w = size.width;
     const h = size.height;
-    camera.setViewOffset(w, h, view.fx * w, view.fy * h, w, h);
+    camera.fov = view.fov;
+    // the header (64px) covers more of a low window, a phone held sideways, so the city sits lower there
+    const drop = Math.max(0, 64 / h - 0.11);
+    camera.setViewOffset(w, h, view.fx * w, (view.fy - drop) * h, w, h);
     camera.updateProjectionMatrix();
   });
 

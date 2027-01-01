@@ -43,10 +43,9 @@ export function Nav() {
               <Link
                 href={link.href}
                 {...("external" in link ? { target: "_blank", rel: "noreferrer", prefetch: false } : {})}
-                className="block rounded-full px-4 py-1.5 text-sm whitespace-nowrap text-paper-dim transition-colors hover:bg-paper/10 hover:text-paper"
+                className="block rounded-full px-4 py-1.5 text-sm whitespace-nowrap text-paper-dim hover:bg-paper/10 hover:text-paper"
               >
                 {link.label}
-                {"external" in link && <span className="sr-only"> (opens in a new tab)</span>}
               </Link>
             </li>
           ))}
@@ -56,7 +55,7 @@ export function Nav() {
           <SoundToggle />
           <Link
             href="/#contact"
-            className="hidden rounded-full border border-line bg-void/70 px-4 py-2 text-sm font-medium whitespace-nowrap text-paper transition-colors hover:border-paper/40 md:block"
+            className="hidden rounded-full border border-line bg-void/70 px-4 py-2 text-sm font-medium whitespace-nowrap text-paper hover:border-paper/40 md:block"
           >
             Get in touch
           </Link>

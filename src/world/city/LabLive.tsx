@@ -21,6 +21,7 @@ import {
   LAST_ASKED,
   versionOn,
 } from "@/lib/lab-state";
+import { phoneView } from "../cameraKeys";
 import { palette } from "../palette";
 import { gateLocal } from "./layout";
 import { LivePortal } from "./LivePortal";
@@ -225,7 +226,7 @@ const drawAnswer = (ctx: CanvasRenderingContext2D) => drawCard(ctx, lab.asOf);
  * scaffolding: the research paper is waiting for independent review.
  */
 export function LabLive({ project, shared }: { project: CityProject; shared: SharedMats }) {
-  const portrait = useThree((t) => t.size.width / t.size.height < 0.9);
+  const portrait = useThree((t) => phoneView(t.size));
   const mats = useMemo(
     () => ({
       deck: new MeshLambertMaterial({ color: "#2b3352" }),

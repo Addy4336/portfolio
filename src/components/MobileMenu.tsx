@@ -72,7 +72,6 @@ export function MobileMenu({ items }: { items: Item[] }) {
                 className="block rounded-xl px-4 py-3 text-base text-paper hover:bg-paper/10"
               >
                 {item.label}
-                <span className="sr-only"> (opens in a new tab)</span>
               </a>
             ) : (
               // a plain link: the browser jumps to the section natively (with the header's

@@ -9,7 +9,7 @@ export function CopyEmail({ email }: { email: string }) {
       <button
         type="button"
         onClick={copy}
-        className="min-h-11 rounded-full border border-line px-4 text-sm text-paper transition-colors hover:border-paper/40 print:hidden"
+        className="min-h-11 rounded-full border border-line px-4 text-sm text-paper hover:border-paper/40 print:hidden"
       >
         {copied ? "Copied" : "Copy email"}
       </button>

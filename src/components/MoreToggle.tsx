@@ -10,7 +10,7 @@ import { ChevronDown } from "lucide-react";
 export function MoreToggle({ about }: { about: string }) {
   return (
     <details
-      className="group peer md:hidden"
+      className="group peer desk:hidden"
       onToggle={(e) => {
         const card = e.currentTarget.closest("article");
         if (e.currentTarget.open && card && card.getBoundingClientRect().top < 80) card.scrollIntoView();

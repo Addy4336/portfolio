@@ -93,10 +93,10 @@ export function Pipeline({ stages }: Props) {
       aria-labelledby="pipeline-title"
       className="relative min-h-[330svh]"
     >
-      <div className="sticky top-0 flex min-h-svh items-end px-4 pb-8 pt-24 sm:px-8 md:items-center md:pb-0 [@media(max-height:820px)]:md:pt-18">
+      <div className="sticky top-0 flex min-h-svh items-end px-4 pb-8 pt-24 sm:px-8 md:pb-24 beside:items-center beside:pb-0 [@media(max-height:820px)]:md:pt-18">
         <div className="mx-auto w-full max-w-7xl">
-          <div className="md:w-[min(31rem,44vw)]">
-            <h2 id="pipeline-title" className="font-display text-3xl font-semibold tracking-tight sm:text-4xl">
+          <div className="mx-auto max-w-2xl beside:mx-0 beside:w-[min(31rem,44vw)] beside:max-w-none">
+            <h2 id="pipeline-title" className="font-display text-3xl font-semibold tracking-tight sm:text-4xl low:text-xl">
               Every request takes the same trip.
             </h2>
             <p className="mt-4 hidden max-w-md leading-relaxed text-paper-dim md:block [@media(max-height:820px)]:md:hidden">
@@ -143,7 +143,7 @@ export function Pipeline({ stages }: Props) {
                 {stages.map((stage) => (
                   <div key={stage.id} className={`[grid-area:1/1] ${stage === current ? "" : "invisible"}`}>
                     <p className="text-[15px] leading-relaxed text-paper">{stage.body}</p>
-                    <p className="mt-2 text-sm text-paper-dim">
+                    <p className="mt-2 text-sm text-paper-dim low:hidden">
                       <span className="sr-only">Stack: </span>
                       {stage.stack.join(", ")}
                     </p>
@@ -172,13 +172,13 @@ const PlainBoard: typeof SplitFlapText = ({ text, width }) => (
 /** The example request's log: one line per stage, revealed as the trip progresses. */
 function RequestLog({ stages, active, onPlay }: { stages: readonly Stage[]; active: number; onPlay: () => void }) {
   return (
-    <div className="border-t border-line px-4 py-3 font-mono text-[13px] leading-relaxed">
+    <div className="border-t border-line px-4 py-3 font-mono text-[13px] leading-relaxed low:hidden">
       <div className="mb-1.5 flex items-center justify-between gap-3">
         <p className="font-sans text-paper-dim">Example request</p>
         <button
           type="button"
           onClick={onPlay}
-          className="inline-flex items-center gap-1.5 rounded-full pointer-coarse:min-h-11 border border-line px-3 py-1 font-sans text-[13px] text-paper transition-colors hover:border-signal hover:text-signal"
+          className="inline-flex items-center gap-1.5 rounded-full pointer-coarse:min-h-11 border border-line px-3 py-1 font-sans text-[13px] text-paper hover:border-signal hover:text-signal"
         >
           <svg viewBox="0 0 10 12" aria-hidden className="w-2 fill-current">
             <path d="M0 0l10 6-10 6z" />
