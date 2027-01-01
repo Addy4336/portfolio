@@ -92,7 +92,7 @@ export function VideoScreen({
       <mesh position-z={-0.012} material={rim}>
         <boxGeometry args={[width + 0.08, height + 0.08, 0.02]} />
       </mesh>
-      <mesh position-z={0.01} material={material}>
+      <mesh name={screen.board} position-z={0.01} material={material}>
         <planeGeometry args={[width, height]} />
       </mesh>
       {[-0.42, 0.42].map((x) => (
