@@ -1,13 +1,14 @@
 // Real frame rates and render cost on this machine, for docs/baseline.md.
 //   npm run build && npm run preview, then: node scripts/measure.mjs [baseUrl] [tiers, e.g. 1,2]
 // Opens a visible Chrome window: hidden tabs don't draw real frames. Leave it in front while it runs.
+// HEADLESS=1 needs no window or screen. It uses the same graphics chip, but skips showing the frames on a screen.
 import { sleep, withChrome } from "./cdp.mjs";
 
 const BASE = process.argv[2] ?? "http://localhost:4173";
 const TIERS = (process.argv[3] ?? "1,2").split(",");
 const VIEWS = [["hero", null], ["studio", '[data-cam="district-studio"]'], ["contact", "#contact"]];
 
-await withChrome({ headless: false, args: ["--disable-features=CalculateNativeWinOcclusion"] }, async (page) => {
+await withChrome({ headless: !!process.env.HEADLESS, args: ["--disable-features=CalculateNativeWinOcclusion"] }, async (page) => {
   await page.send("Emulation.setDeviceMetricsOverride", { width: 1258, height: 581, deviceScaleFactor: 1, mobile: false });
   await page.send("Page.bringToFront");
   for (const tier of TIERS) {

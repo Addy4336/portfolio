@@ -114,21 +114,21 @@ function FrameCost({ position }: { position: [number, number, number] }) {
     ctx.fill();
     ctx.stroke();
     ctx.fillStyle = palette.signal;
-    ctx.font = '500 25px "Geist Mono", ui-monospace, monospace';
-    ctx.fillText("THIS FRAME, MEASURED", 34, 46);
+    ctx.font = '500 33px "Geist Mono", ui-monospace, monospace';
+    ctx.fillText("THIS FRAME, MEASURED", 34, 56);
     const rows: [string, string][] = [
       [calls ? String(calls) : "…", "draw calls"],
       [triangles ? `${Math.round(triangles / 1000)}k` : "…", "triangles"],
       [fps ? String(fps) : "…", "frames a second"],
     ];
     rows.forEach(([value, label], i) => {
-      const y = 108 + i * 64;
+      const y = 124 + i * 70;
       ctx.fillStyle = palette.paper;
-      ctx.font = "600 44px Unbounded, system-ui, sans-serif";
+      ctx.font = "600 48px Unbounded, system-ui, sans-serif";
       ctx.fillText(value, 34, y);
       ctx.fillStyle = "rgba(237, 234, 226, 0.78)";
-      ctx.font = "500 28px Geist, system-ui, sans-serif";
-      ctx.fillText(label, 196, y + 2);
+      ctx.font = "500 38px Geist, system-ui, sans-serif";
+      ctx.fillText(label, 204, y);
     });
   }, []);
 
@@ -156,7 +156,7 @@ function FrameCost({ position }: { position: [number, number, number] }) {
     s.counting = true;
   });
 
-  return <SignBoard handle={board} size={STATS} width={0.86} letters={28} position={position} draw={draw} />;
+  return <SignBoard handle={board} size={STATS} width={0.86} letters={38} position={position} draw={draw} />;
 }
 
 /** Where the model's table stands on the island, and its height. */

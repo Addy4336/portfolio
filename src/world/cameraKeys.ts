@@ -62,7 +62,7 @@ function workShot(shot: CameraShot, tall = shot.desktop.frame, short = tall): Ca
 
 /** From beyond the park island (Park.tsx), on the line through the model's tower and HQ: the model in front, the real city behind it. */
 const PARK_SHOT: CameraShot = {
-  desktop: { position: [-16.2, 2.6, -4.26], target: [-10.6, 1.72, -2.79], fov: 45, frame: [-0.2, 0.02] },
+  desktop: { position: [-16.2, 2.6, -4.26], target: [-10.6, 1.72, -2.79], fov: 45, frame: [-0.2, 0.055] }, // its name sign stays above the command bar
   mobile: { position: [-18.4, 3.7, -4.84], target: [-10.6, 1.5, -2.79], fov: 44, frame: [0, 0.2] },
 };
 

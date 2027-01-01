@@ -88,11 +88,12 @@ const ALL = [
   { name: "flare-desktop", path: "/?tier=2", device: desktop, scroll: ["contact", 0.05], wait: 6000, eval: "window.dispatchEvent(new Event('city:flare'))", after: 1300 },
   { name: "contact-phone", path: "/?tier=1", device: phone, scroll: ["contact", 0.05], wait: 6000 },
   // Renders of the city alone (page HTML hidden), saved into public/ for the site to use:
-  // the share image and the tier-0 stills (fx=wake turns the sleeping blocks off: stills show the whole city awake). Re-run after the city changes: SHOTS=og,still-desktop,still-phone
-  { name: "og", path: "/?tier=2", device: og, scroll: null, wait: 7000, still: { file: "public/og.jpg", format: "jpeg", quality: 88, keepHtml: true } },
-  { name: "still-desktop", path: "/?tier=2&fx=wake", device: desktop, scroll: null, wait: 7000, still: { file: "public/stills/city-desktop.webp", format: "webp", quality: 80 } },
-  { name: "still-phone", path: "/?tier=2&fx=wake", device: phone, scroll: null, wait: 7000, still: { file: "public/stills/city-phone.webp", format: "webp", quality: 78 } },
+  // the share image and the tier-0 stills (fx=wake turns the sleeping blocks off: stills show the whole city awake). bench locks the sharpness, however busy the laptop is. Re-run after the city changes: SHOTS=og,still-desktop,still-phone
+  { name: "og", path: "/?tier=2&bench", device: og, scroll: null, wait: 7000, still: { file: "public/og.jpg", format: "jpeg", quality: 88, keepHtml: true } },
+  { name: "still-desktop", path: "/?tier=2&bench&fx=wake", device: desktop, scroll: null, wait: 7000, still: { file: "public/stills/city-desktop.webp", format: "webp", quality: 80 } },
+  { name: "still-phone", path: "/?tier=2&bench&fx=wake", device: phone, scroll: null, wait: 7000, still: { file: "public/stills/city-phone.webp", format: "webp", quality: 78 } },
   // This city's own case-study picture: the wide view keeps the model clear of where the page's card would be, then the card's side is cut off.
+  // Take it with nothing else running: the board in the park shows the real frames a second.
   { name: "cover-park", path: "/?tier=2&fx=wake", device: { width: 2400, height: 900, mobile: false, scale: 1 }, scroll: ["cam:district-park", 0.05], settle: 5000, wait: 7000, still: { file: "public/projects/this-city/cover.jpg", format: "jpeg", quality: 84, clip: { x: 980, y: 52, width: 1280, height: 720, scale: 1 } } },
   // Performance: renders 120 frames back to back via the ?bench hook and prints the result.
   { name: "bench-t1", path: "/?tier=1&bench", device: desktop, scroll: null, wait: 6000, bench: true },
@@ -188,6 +189,12 @@ async function main() {
         features: [{ name: "prefers-reduced-motion", value: shot.reduced ? "reduce" : "no-preference" }],
       });
       await send("Page.navigate", { url: BASE + shot.path });
+      // the pictures the site itself uses must never show a half-loaded city
+      for (let i = 0, up = !shot.still; !up; i++) {
+        if (i === 120) throw new Error(`${shot.name}: the city never came up`);
+        await sleep(500);
+        up = (await send("Runtime.evaluate", { expression: `document.querySelector(".stage-canvas")?.dataset.ready === "true"` })).result.value;
+      }
       await sleep(shot.wait);
       if (typeof shot.scroll === "number") {
         await send("Runtime.evaluate", { expression: `window.scrollTo(0, ${shot.scroll}); window.dispatchEvent(new Event('scroll'));` });
