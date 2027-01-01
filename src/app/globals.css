@@ -345,18 +345,22 @@ html:is([data-fx*="star"], [data-fx*="all"]) .star-border > i::before {
 }
 
 /* ---- Case-study pages: one fixed shade over the city, so the text side is
-   always dark and the district stays visible, with no edges anywhere. ---- */
+   always dark and the district stays visible around the picture. ---- */
 .work-page::before {
   content: "";
   position: fixed;
   inset: 0;
   z-index: -1;
   pointer-events: none;
-  background: linear-gradient(90deg, rgb(7 8 12 / 0.9) 0%, rgb(7 8 12 / 0.65) 40%, transparent 70%);
+  background: linear-gradient(90deg, rgb(7 8 12 / 0.92) 50%, rgb(7 8 12 / 0.4) 65%, transparent 80%);
 }
 @media (max-width: 767px) {
   .work-page::before {
-    background: linear-gradient(to bottom, transparent 0%, rgb(7 8 12 / 0.7) 32%, rgb(7 8 12 / 0.9) 60%);
+    content: none;
+  }
+  /* The picture sits under the header; from its lower half on, the floor is dark and scrolls with the text. */
+  .work-hero {
+    background: linear-gradient(transparent 4rem, rgb(7 8 12 / 0.95) 13rem);
   }
 }
 
