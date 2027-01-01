@@ -264,16 +264,15 @@ export function CityPicker({ projects }: { projects: CityProject[] }) {
     tmp.ndc.set(ndcX, -ndcY);
     ray.setFromCamera(tmp.ndc, camera);
     let best: Target | null = null;
+    let bestSize = Infinity;
     let bestDist = Infinity;
     for (const t of targets) {
       if (hiddenCards.has(t.id) || (t.door && t.box.distanceToPoint(ray.ray.origin) > DOOR_REACH)) continue;
       if (!ray.ray.intersectBox(t.box, tmp.hit)) continue;
+      // the tightest small box the ray touches, or else the nearest big one: a loose box never covers the gate behind it
+      const size = t.small ? t.half : Infinity;
       const d = tmp.hit.distanceToSquared(ray.ray.origin);
-      if (best?.small && !t.small) continue;
-      if ((t.small && !best?.small) || d < bestDist) {
-        best = t;
-        bestDist = d;
-      }
+      if (!best || size < bestSize || (size === bestSize && d < bestDist)) [best, bestSize, bestDist] = [t, size, d];
     }
     return best && offered(best) ? best : null;
   };
