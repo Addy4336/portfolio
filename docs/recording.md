@@ -46,7 +46,7 @@ The words live in `content/tower.ts`. If you say something different, change the
 
 **`policydrift.mp3`** What is PolicyDrift about?
 
-> Government rules change, and an AI model can still answer from the old one. PolicyDrift measures how often that happens, across forty-two real rule changes in fourteen Indian schemes, in English, Hindi and Gujarati. The final test results are still pending.
+> It's an assistant for Indian government schemes. You ask in English, Hindi or Gujarati, and pick a date. It shows which version of the rule it used, cites the official source, and warns you when a figure needs checking.
 
 **`looking-for.mp3`** What are you looking for?
 

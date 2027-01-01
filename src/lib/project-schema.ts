@@ -29,6 +29,8 @@ export const projectSchema = z.object({
       demo: z.url().optional(),
       /** Public API docs, e.g. a Swagger page. */
       docs: z.url().optional(),
+      /** A side-by-side page that works without a model, e.g. two versions of a rule. */
+      compare: z.url().optional(),
     })
     .default({}),
   /**

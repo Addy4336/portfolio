@@ -91,6 +91,11 @@ export default async function WorkPage({ params }: { params: Promise<Params> }) 
                     <CodeXml size={15} aria-hidden /> Read the code
                   </a>
                 )}
+                {project.links.compare && (
+                  <a href={project.links.compare} target="_blank" rel="noreferrer" className="inline-flex items-center gap-2 rounded-full border border-line px-4 py-2 text-sm text-paper hover:border-paper/40">
+                    Compare rule versions
+                  </a>
+                )}
               </div>
             )}
             {project.progressNote && <p className="mt-3 text-sm text-paper">{project.progressNote}</p>}

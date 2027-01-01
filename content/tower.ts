@@ -71,11 +71,11 @@ export const broadcasts: readonly Broadcast[] = [
       "On purpose. When every token and every second of compute is rationed, you stop prompting and start engineering. InterviewIQ gets about eight thousand tokens a minute per model, so it trims the history and switches to a second model at the limit.",
   },
   {
-    // source: content/projects/policydrift.mdx, "The question", summary and progressNote
+    // source: content/projects/policydrift.mdx, summary
     id: "policydrift",
     question: "What is PolicyDrift about?",
     answer:
-      "Government rules change, and an AI model can still answer from the old one. PolicyDrift measures how often that happens, across forty-two real rule changes in fourteen Indian schemes, in English, Hindi and Gujarati. The final test results are still pending.",
+      "It's an assistant for Indian government schemes. You ask in English, Hindi or Gujarati, and pick a date. It shows which version of the rule it used, cites the official source, and warns you when a figure needs checking.",
     flyTo: "district-lab",
   },
   {

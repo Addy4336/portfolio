@@ -221,7 +221,7 @@ const drawAnswer = (ctx: CanvasRenderingContext2D) => drawCard(ctx, lab.asOf);
  * uses whichever version was in force on that date. Click the timeline or
  * the card to ask about the other side of the change. Questions in English,
  * Hindi and Gujarati orbit the archive, and a corner is still under
- * scaffolding: the pre-registered test results are being produced.
+ * scaffolding: the research paper is waiting for independent review.
  */
 export function LabLive({ project, shared }: { project: CityProject; shared: SharedMats }) {
   const portrait = useThree((t) => t.size.width / t.size.height < 0.9);
@@ -379,19 +379,19 @@ export function LabLive({ project, shared }: { project: CityProject; shared: Sha
         ))}
       </group>
 
-      {/* still being built: the confirmatory test run */}
+      {/* still being built: the paper, unpublished until it is independently reviewed */}
       <Scaffold width={0.45} depth={0.45} height={0.75} position={[0.66, 0.49, 0.72]} />
       <mesh ref={status} position={[0.66, 1.28, 0.72]} material={mats.status} userData={{ dynamic: true }}>
         <sphereGeometry args={[0.035, 10, 8]} />
       </mesh>
-      <Sign lines={["Test split", "Running"]} width={0.62} position={[0.66, 0.66, 0.06]} />
+      <Sign lines={["Paper review", "Pending"]} width={0.62} position={[0.66, 0.66, 0.06]} />
 
       {project.live && <LivePortal position={labPortalLocal(portrait)} />}
 
       <NameSign
         district="Research Lab"
         plateAt={LAB_PLATE}
-        lines={[project.progressNote ? "Research Lab · results pending" : `Research Lab · ${Math.round(project.progress * 100)}% built`, project.title]}
+        lines={[project.progress < 1 ? `Research Lab · ${Math.round(project.progress * 100)}% built` : "Research Lab", project.title]}
         position={[0, 2.45, 0.3]}
         accent={project.accent}
       />
