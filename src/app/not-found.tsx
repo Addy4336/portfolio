@@ -6,10 +6,10 @@ export const metadata = { title: "Lost agent" };
 /** 404: the city stays in the background (hero shot); a lost agent asks for directions. */
 export default function NotFound() {
   return (
-    <main className="hero-vignette relative flex min-h-svh items-center px-4 sm:px-8" data-cam="hero">
+    <main className="hero-vignette relative flex min-h-svh items-end px-4 pb-10 pt-24 sm:px-8 md:items-center md:py-0" data-cam="hero">
       <div className="mx-auto w-full max-w-7xl">
         <div className="max-w-xl">
-          <h1 className="font-display text-5xl font-semibold tracking-tight sm:text-7xl">
+          <h1 className="font-display text-4xl font-semibold tracking-tight sm:text-7xl">
             This street isn&apos;t on the map.
           </h1>
           <p className="mt-5 max-w-md text-lg leading-relaxed text-paper-dim">

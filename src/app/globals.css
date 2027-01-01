@@ -173,8 +173,11 @@ html[data-tier="0"] .stage-grid {
     pointer-events: none;
     background: linear-gradient(transparent, rgb(7 8 12 / 0.88) 7rem);
   }
+  /* Starts below the band of city that the section's top padding (40svh) leaves open. */
   #experience::before {
+    top: calc(40svh - 5rem);
     background: rgb(7 8 12 / 0.92);
+    mask-image: linear-gradient(transparent, #000 5rem, #000 calc(100% - 9rem), transparent);
   }
   /* Too narrow for a side column: Work has its own card here, and Transit the floor above. */
   #pipeline > :first-child::before,

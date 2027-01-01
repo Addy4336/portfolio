@@ -142,7 +142,7 @@ export function Work({ projects, city }: Props) {
 
   return (
     <div id="work">
-      <div className="px-4 pb-8 pt-24 sm:px-8">
+      <div className="px-4 pb-8 pt-[50svh] sm:px-8 md:pt-24">
         <div className="mx-auto max-w-7xl rounded-2xl bg-void/95 p-5 md:bg-transparent md:p-0">
           <h2 className="max-w-2xl font-display text-3xl font-semibold tracking-tight sm:text-5xl">
             Every project gets its own corner of the city.
