@@ -10,9 +10,10 @@ import { sleep, withChrome } from "./cdp.mjs";
 const [what, out, BASE = "http://localhost:4173"] = process.argv.slice(2);
 const FPS = 30;
 
-// The page's clock only moves when __step is called: timers, animation frames, CSS animations and dates with it.
+// The page's clock only moves when __step is called: timers, animation frames, CSS animations, dates and the billboards' videos with it.
 const CLOCK = `(() => {
-  const start = Date.now(), frames = new Map(), timers = new Map(), ages = new Map();
+  const start = Date.now(), frames = new Map(), timers = new Map(), ages = new Map(), playing = new Set();
+  const wait = window.setTimeout.bind(window);
   let t = 0, id = 0;
   performance.now = () => t;
   Date.now = () => start + t;
@@ -22,8 +23,19 @@ const CLOCK = `(() => {
   window.setTimeout = timer(false);
   window.setInterval = timer(true);
   window.clearTimeout = window.clearInterval = (i) => timers.delete(i);
-  window.__step = (ms) => {
+  const media = HTMLMediaElement.prototype;
+  delete HTMLVideoElement.prototype.requestVideoFrameCallback; // three.js then reads the picture on every frame
+  media.play = function () { if (!this.readyState) this.load(); playing.add(this); return Promise.resolve(); };
+  media.pause = function () { playing.delete(this); };
+  Object.defineProperty(media, "paused", { get() { return !playing.has(this); } });
+  const seek = (video, ms) => new Promise((done) => {
+    video.addEventListener("seeked", done, { once: true });
+    wait(done, 1000);
+    video.currentTime = (video.currentTime + ms / 1000) % video.duration;
+  }).then(() => video.dispatchEvent(new Event("playing")));
+  window.__step = async (ms) => {
     t += ms;
+    await Promise.all([...playing].filter((v) => v.readyState >= 2).map((v) => seek(v, ms)));
     for (const a of document.getAnimations()) {
       if (!ages.has(a)) a.pause();
       const age = (ages.get(a) ?? 0) + ms;
@@ -59,7 +71,7 @@ await withChrome({ width: view.width, height: view.height, args: ["--hide-scroll
   const { width, height, scale, cut = { x: 0, width } } = view;
   await page.send("Emulation.setDeviceMetricsOverride", { width, height, deviceScaleFactor: scale, mobile: false });
   await page.send("Page.addScriptToEvaluateOnNewDocument", { source: CLOCK });
-  const step = () => page.evaluate(`__step(${1000 / FPS}); scrollY`);
+  const step = () => page.evaluate(`__step(${1000 / FPS}).then(() => scrollY)`);
   /** Moves the page on by a number of seconds, filming each frame (or not). */
   const run = async (seconds, { film = true, until = "" } = {}) => {
     for (let i = 0; i < seconds * FPS; i++) {
