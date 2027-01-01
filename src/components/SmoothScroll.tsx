@@ -54,6 +54,9 @@ export function stopScroll() {
   lenis?.start();
 }
 
+/** Keeps the page where it is while something covers it. */
+export const holdScroll = (on: boolean) => (on ? lenis?.stop() : lenis?.start());
+
 /**
  * Lenis smooth scrolling and the GSAP scenes, both loaded after first paint
  * and sharing one clock. Every scroll effect on the site reads the native

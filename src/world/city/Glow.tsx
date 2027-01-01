@@ -21,11 +21,9 @@ import { boot } from "../boot";
 import { framing } from "../cameraKeys";
 import { palette } from "../palette";
 import { wideShot } from "../signs/layout";
-import { ESTATE_PORTAL_LOCAL } from "./EstateLive";
-import { EXCHANGE_PORTAL_LOCAL, EXCHANGE_SIGN_Y } from "./ExchangeLive";
+import { EXCHANGE_SIGN_Y } from "./ExchangeLive";
 import { HQ_TOP } from "./HQ";
-import { labPortalLocal } from "./LabLive";
-import { districtToWorld, PARK, type BlockId } from "./layout";
+import { districtToWorld, gateLocal, PARK, type BlockId } from "./layout";
 import { STATIONS } from "./route";
 
 type Light = {
@@ -44,10 +42,11 @@ const WARM = "#ffb35c";
 function cityLights(projects: CityProject[], portrait: boolean): Light[] {
   const at = (id: BlockId, local: [number, number, number]) => districtToWorld(id, local).toArray() as [number, number, number];
   const live = (id: string) => projects.some((p) => p.district === id && p.live);
-  const side = portrait ? 1 : -1;
   const { x: px, y: py, z: pz } = PARK;
-  const gate = (id: BlockId, [x, y, z]: [number, number, number]): Light[] =>
-    live(id) ? [{ at: at(id, [x, y + 0.26, z]), size: [1.5, 1.5], color: palette.violet, strength: 0.4, block: id }] : [];
+  const gates = (["studio", "estate", "lab", "exchange"] as const).filter(live).map((id): Light => {
+    const [x, y, z] = gateLocal(id, portrait);
+    return { at: at(id, [x, y + 0.26, z]), size: [1.5, 1.5], color: palette.violet, strength: 0.4, block: id };
+  });
   const name = (id: BlockId, y: number, z = 0): Light => ({ at: at(id, [0, y, z]), size: [2.8, 1.3], color: palette.signal, strength: 0.16, kind: "sign" });
   return [
     { at: [0, HQ_TOP + 0.62, 0], size: [3, 3], color: palette.signal, strength: 0.5, kind: "beacon" },
@@ -63,10 +62,7 @@ function cityLights(projects: CityProject[], portrait: boolean): Light[] {
     // the reception window and the film on its roof
     { at: at("exchange", [0, 0.45, -0.6]), size: [2.7, 1.5], color: WARM, strength: 0.38, block: "exchange" },
     { at: at("exchange", [0.05, 1.53, 0]), size: [2.4, 1.7], color: palette.paper, strength: 0.14, block: "exchange" },
-    ...gate("studio", [side, 0.04, -1.15]),
-    ...gate("estate", ESTATE_PORTAL_LOCAL),
-    ...gate("lab", labPortalLocal(portrait)),
-    ...gate("exchange", EXCHANGE_PORTAL_LOCAL),
+    ...gates,
     name("studio", 2.25),
     name("estate", 2.25, 0.2),
     name("lab", 2.45, 0.3),

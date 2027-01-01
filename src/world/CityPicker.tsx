@@ -4,6 +4,7 @@ import { useFrame, useThree } from "@react-three/fiber";
 import { useEffect, useMemo, useRef } from "react";
 import { Box3, Mesh, MeshBasicMaterial, Raycaster, RingGeometry, Vector2, Vector3 } from "three";
 import { type CityProject } from "@/lib/districts";
+import { fx } from "@/lib/fx";
 import { hoverState, type CityTarget } from "@/lib/hover-state";
 import { isCityTarget, listenToPointer, pointerState } from "@/lib/pointer-state";
 import { BOOKING_EVENT, VILLA_TOGGLE_EVENT } from "@/lib/estate-state";
@@ -15,20 +16,21 @@ import { WAVE_EVENT } from "@/lib/voice-state";
 import { ASK_EVENT, GO_EVENT, type GoDetail } from "@/lib/city-command";
 import { site } from "@content/site";
 import { ADI_POSITION } from "./city/Character";
-import { bookingLocal, ESTATE_PORTAL_LOCAL, VILLA_LOCAL } from "./city/EstateLive";
-import { callCardLocal, EXCHANGE_PORTAL_LOCAL, PHONE_LOCAL } from "./city/ExchangeLive";
-import { LAB_RAIL_LOCAL, labCardLocal, labPortalLocal } from "./city/LabLive";
-import { blockCentre, districtToWorld, PARK, TOWER, type BlockId } from "./city/layout";
+import { bookingLocal, VILLA_LOCAL } from "./city/EstateLive";
+import { callCardLocal, PHONE_LOCAL } from "./city/ExchangeLive";
+import { LAB_RAIL_LOCAL, labCardLocal } from "./city/LabLive";
+import { blockCentre, districtToWorld, gateLocal, PARK, TOWER } from "./city/layout";
 import { MODEL_LOCAL } from "./city/Park";
 import { ALEX_LOCAL, studioToWorld } from "./city/StudioExtras";
 import { boot } from "./boot";
+import { door, DOOR_REACH, openDoor } from "./door";
 import { flightState, flyTo } from "./flight";
 import { lamp } from "./lamp";
 import { palette } from "./palette";
 import { hiddenCards } from "./signs/SignAtlas";
 
 /** `small` targets sit inside a bigger one (the portal in the Studio, Adi on the plaza) and win whenever the ray touches them. */
-type Target = CityTarget & { box: Box3; half: number; action?: "wave" | "ask" | "villa" | "book" | "asof" | "call" | "rebuild" | "tower"; href?: string; small?: true; ringY?: number; noRing?: true };
+type Target = CityTarget & { box: Box3; half: number; action?: "wave" | "ask" | "villa" | "book" | "asof" | "call" | "rebuild" | "tower"; door?: { slug: string; href: string; gate: Vector3; front: Vector3 }; small?: true; ringY?: number; noRing?: true };
 
 const box = (cx: number, cy: number, cz: number, hx: number, hy: number, hz: number) =>
   new Box3(new Vector3(cx - hx, cy - hy, cz - hz), new Vector3(cx + hx, cy + hy, cz + hz));
@@ -56,24 +58,19 @@ function buildTargets(projects: CityProject[], portrait: boolean): Target[] {
     });
   }
   // each live district's "try it live" gate (see LivePortal), turned like its district
-  const portals: { district: BlockId; local: [number, number, number] }[] = [
-    { district: "studio", local: [portrait ? 1 : -1, 0.26, -1.15] },
-    { district: "estate", local: [ESTATE_PORTAL_LOCAL[0], 0.26, ESTATE_PORTAL_LOCAL[2]] },
-    { district: "lab", local: [labPortalLocal(portrait)[0], 0.26, labPortalLocal(portrait)[2]] },
-    { district: "exchange", local: [EXCHANGE_PORTAL_LOCAL[0], 0.26, EXCHANGE_PORTAL_LOCAL[2]] },
-  ];
-  for (const { district, local } of portals) {
+  for (const district of ["studio", "estate", "lab", "exchange"] as const) {
     const live = projects.find((p) => p.district === district && p.live);
     // the Estate only has its gate once it's the finished villa
     if (!live?.live || (district === "estate" && !(live.status === "live" && live.progress >= 1))) continue;
-    const gate = districtToWorld(district, local);
+    const [x, , z] = gateLocal(district, portrait);
+    const gate = districtToWorld(district, [x, 0.31, z]);
     out.push({
       id: `${district}-portal`,
       title: `Try ${live.title} live`,
-      hint: "Opens the real app",
-      href: live.live,
+      hint: "Step through to the app",
+      door: { slug: live.slug, href: live.live, gate, front: districtToWorld(district, [x, 0.31, z - 1]).sub(gate) },
       small: true,
-      box: box(gate.x, gate.y + 0.1, gate.z, 0.3, 0.5, 0.3),
+      box: box(gate.x, gate.y + 0.05, gate.z, 0.3, 0.5, 0.3),
       half: 0.3,
     });
   }
@@ -269,7 +266,7 @@ export function CityPicker({ projects }: { projects: CityProject[] }) {
     let best: Target | null = null;
     let bestDist = Infinity;
     for (const t of targets) {
-      if (hiddenCards.has(t.id)) continue;
+      if (hiddenCards.has(t.id) || (t.door && t.box.distanceToPoint(ray.ray.origin) > DOOR_REACH)) continue;
       if (!ray.ray.intersectBox(t.box, tmp.hit)) continue;
       const d = tmp.hit.distanceToSquared(ray.ray.origin);
       if (best?.small && !t.small) continue;
@@ -313,8 +310,11 @@ export function CityPicker({ projects }: { projects: CityProject[] }) {
         (e.clientY / window.innerHeight) * 2 - 1,
       );
       if (!hit) return;
-      if (hit.href) window.open(hit.href, "_blank", "noopener");
-      else if (hit.action === "ask") window.dispatchEvent(new Event(STUDIO_ASK_EVENT));
+      if (hit.door) {
+        const { slug, href, gate, front } = hit.door;
+        if (fx.door) openDoor(slug, gate, front, window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+        else window.open(href, "_blank", "noopener");
+      } else if (hit.action === "ask") window.dispatchEvent(new Event(STUDIO_ASK_EVENT));
       else if (hit.action === "villa") window.dispatchEvent(new Event(VILLA_TOGGLE_EVENT));
       else if (hit.action === "book") window.dispatchEvent(new Event(BOOKING_EVENT));
       else if (hit.action === "asof") window.dispatchEvent(new Event(LAB_ASOF_EVENT));
@@ -344,7 +344,7 @@ export function CityPicker({ projects }: { projects: CityProject[] }) {
   useFrame((_, delta) => {
     const g = glow.current;
     let hit: Target | null = null;
-    if (pointerState.fine && pointerState.active && pointerState.overCity && !document.hidden) {
+    if (pointerState.fine && pointerState.active && pointerState.overCity && !document.hidden && door.phase === "shut") {
       hit = pick(pointerState.x, pointerState.y);
     }
     if (hit?.id !== hoverState.target?.id) {

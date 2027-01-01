@@ -21,6 +21,7 @@ import type { CityProject } from "@/lib/districts";
 import { call, EXCHANGE_CALL_EVENT, resetCall, ringPhone, tickCall, type CallStep } from "@/lib/exchange-state";
 import { palette } from "../palette";
 import { SignBoard, type Board } from "../signs/SignAtlas";
+import { gateLocal } from "./layout";
 import { LivePortal } from "./LivePortal";
 import { Scaffold } from "./Scaffold";
 import { NameSign } from "./Sign";
@@ -42,13 +43,12 @@ const DESK_TOP = 0.32;
 /** The telephone on the desk, close to the open front so the roof never hides it. */
 const PHONE: [number, number, number] = [0.3, DESK_TOP, -0.36];
 
-/** Where the city's picker looks for the phone, the call card and the portal. */
+/** Where the city's picker looks for the phone and the call card. */
 export const PHONE_LOCAL: [number, number, number] = [PHONE[0], PHONE[1] + 0.13, PHONE[2]];
 /** The call card floats beside the desk, below the language signs; a portrait phone pulls it in so it stays on screen. */
 export function callCardLocal(portrait: boolean): [number, number, number] {
   return portrait ? [-0.78, 0.55, -1.0] : [-1.05, 0.5, -0.95];
 }
-export const EXCHANGE_PORTAL_LOCAL: [number, number, number] = [0.94, 0.04, -1.15];
 /** Height of the district's own sign (Glow.tsx and Air.tsx light it). */
 export const EXCHANGE_SIGN_Y = 2.2;
 
@@ -293,7 +293,7 @@ export function ExchangeLive({ project, shared }: { project: CityProject; shared
       )}
 
       <CallCard position={callCardLocal(portrait)} width={portrait ? 0.85 : 0.95} />
-      {project.live && <LivePortal position={EXCHANGE_PORTAL_LOCAL} />}
+      {project.live && <LivePortal position={gateLocal("exchange", portrait)} />}
 
       <NameSign
         district="Call Exchange"

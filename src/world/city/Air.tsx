@@ -2,7 +2,7 @@
 
 import { useFrame } from "@react-three/fiber";
 import { useMemo } from "react";
-import { AdditiveBlending, Color, CylinderGeometry, InstancedBufferAttribute, InstancedBufferGeometry, PlaneGeometry, ShaderMaterial } from "three";
+import { AdditiveBlending, BackSide, Color, CylinderGeometry, InstancedBufferAttribute, InstancedBufferGeometry, PlaneGeometry, ShaderMaterial } from "three";
 import { boot } from "../boot";
 import { palette } from "../palette";
 import { EXCHANGE_SIGN_Y } from "./ExchangeLive";
@@ -89,6 +89,7 @@ function Cones() {
       transparent: true,
       depthWrite: false,
       blending: AdditiveBlending,
+      side: BackSide, // the far half only, so the light falls behind a billboard instead of over its picture
       uniforms: { uUp: { value: 0 } },
       vertexShader: /* glsl */ `
         attribute vec3 aAt;

@@ -15,6 +15,7 @@ import { chirp } from "@/lib/ambience";
 import type { CityProject } from "@/lib/districts";
 import { booking, BOOKING_EVENT, pressBooking, tickBooking, villa, VILLA_TOGGLE_EVENT } from "@/lib/estate-state";
 import { palette } from "../palette";
+import { gateLocal } from "./layout";
 import { LivePortal } from "./LivePortal";
 import { SignBoard, type Board } from "../signs/SignAtlas";
 import { NameSign } from "./Sign";
@@ -39,7 +40,7 @@ const H2 = 0.32;
 const W2 = 1.05;
 const D2 = 0.84;
 
-/** Where the city's picker looks for the villa, the booking card and the portal. */
+/** Where the city's picker looks for the villa and the booking card. */
 export const VILLA_LOCAL: [number, number, number] = [CX + 0.05, 0.5, CZ];
 /** The booking card floats beside the villa; a portrait phone pulls it in so it stays on screen. */
 export function bookingLocal(portrait: boolean): [number, number, number] {
@@ -47,10 +48,11 @@ export function bookingLocal(portrait: boolean): [number, number, number] {
 }
 /** Where the Estate's name plate hangs: to the side, clear of the HQ tower that stands in front of it. */
 export const ESTATE_PLATE: [number, number, number] = [-1.9, 2.6, 0];
-export const ESTATE_PORTAL_LOCAL: [number, number, number] = [1.05, 0.04, -1.15];
 
 /** The billboard loop is cropped to the tour's 3D view: 560 × 418. */
 const BOARD_ASPECT = 560 / 418;
+/** The demo's stay is always next month. */
+const STAY = `21–24 ${new Date(new Date().getFullYear(), new Date().getMonth() + 1).toLocaleString("en", { month: "short" })}`;
 const ESTATE_SECTIONS = '[data-cam="district-estate"],[data-cam="work-estate"]';
 
 const box = (w: number, h: number, d: number, x: number, y: number, z: number) =>
@@ -296,7 +298,7 @@ export function EstateLive({ project, shared }: { project: CityProject; shared: 
       )}
 
       <BookingCard position={bookingLocal(portrait)} width={portrait ? 0.85 : 0.95} />
-      {project.live && <LivePortal position={ESTATE_PORTAL_LOCAL} />}
+      {project.live && <LivePortal position={gateLocal("estate", portrait)} />}
 
       <NameSign district="Estate Quarter" plateAt={ESTATE_PLATE} lines={["Estate Quarter", project.title]} position={[-0.1, 2.25, 0.2]} accent={project.accent} />
       <mesh position-y={0.02} material={shared.slab}>
@@ -343,9 +345,9 @@ function BookingCard({ position, width = 0.95 }: { position: [number, number, nu
 
       const lines =
         s === "available"
-          ? ["₹1.6L a month · 21–24 Oct", "Quote priced on the server"]
+          ? [`₹1.6L a month · ${STAY}`, "Quote priced on the server"]
           : s === "booked"
-            ? ["21–24 Oct is yours.", "Paid via Razorpay (test mode)"]
+            ? [`${STAY} is yours.`, "Paid via Razorpay (test mode)"]
             : ["Those dates were just taken.", "No double-booking, ever."];
       ctx.fillStyle = "rgba(237, 234, 226, 0.78)";
       ctx.font = "500 26px Geist, system-ui, sans-serif";

@@ -12,6 +12,7 @@ import { Bench } from "./Bench";
 import { boot, BOOT_SECONDS, FALL_SECONDS, CITY_READY_EVENT, tellPage, type CityReadyDetail } from "./boot";
 import { CameraRig } from "./CameraRig";
 import { CityPicker } from "./CityPicker";
+import { DoorCard } from "./DoorCard";
 import { Agents } from "./city/Agents";
 import { Air } from "./city/Air";
 import { Arrival } from "./city/Arrival";
@@ -268,6 +269,7 @@ export default function Scene({ tier, isMobile, gpu = 2, projects, onReady, onCo
   return (
     <>
     {fx.cursor && !still && !isMobile && <TargetCursor />}
+    {fx.door && <DoorCard projects={projects} />}
     <Canvas
       flat
       dpr={now.dpr}

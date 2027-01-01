@@ -43,7 +43,7 @@ describe("assignDistricts", () => {
   it("only exposes serialisable city fields", () => {
     const [c] = assignDistricts([p("a", "auto", 1)]);
     expect(Object.keys(c).sort()).toEqual(
-      ["accent", "district", "live", "progress", "progressNote", "screen", "slug", "status", "tagline", "title"].sort(),
+      ["accent", "district", "live", "progress", "progressNote", "screen", "slug", "status", "still", "tagline", "title"].sort(),
     );
   });
 

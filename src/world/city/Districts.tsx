@@ -11,7 +11,7 @@ import {
 import { DISTRICT_NAMES, type CityProject, type DistrictId } from "@/lib/districts";
 import { boot } from "../boot";
 import { palette } from "../palette";
-import { blockCentre } from "./layout";
+import { blockCentre, gateLocal } from "./layout";
 import { StaticBatch } from "../StaticBatch";
 import { Scaffold } from "./Scaffold";
 import { NameSign, Sign } from "./Sign";
@@ -117,7 +117,7 @@ function Studio({ project, mats }: { project?: CityProject; mats: Mats }) {
         />
       )}
       {project?.screen && side < 0 && <StudioBubble position={[1.0 * side, 1.42, -1.05]} width={1.15} />}
-      {project?.live && <LivePortal position={[side, 0.04, -1.15]} />}
+      {project?.live && <LivePortal position={gateLocal("studio", side > 0)} />}
       <mesh position={[0.8, 1.4, 0.1]} material={mats.dark}>
         <cylinderGeometry args={[0.02, 0.03, 0.6, 6]} />
       </mesh>

@@ -10,10 +10,11 @@ import { pipelineState } from "@/lib/pipeline-state";
 import { reach, tickWake } from "@/lib/wake-state";
 import { listenToPointer, pointerState } from "@/lib/pointer-state";
 import { CAMERA_KEYS, framing, type CameraKey, type CameraShot } from "./cameraKeys";
+import { dive } from "./door";
 import { FLIGHT_SECONDS, flightCurve, flightEase, flightState, rideAt, rideWeight, turnBetween } from "./flight";
 
 /** `hold`: fraction of the section during which its shot stays put before gliding on. */
-type Section = { key: string; shot: CameraShot; top: number; height: number; hold: number };
+type Section = { el: HTMLElement; key: string; shot: CameraShot; top: number; height: number; hold: number };
 
 const smoothstep = (a: number, b: number, x: number) => {
   const t = Math.min(1, Math.max(0, (x - a) / (b - a)));
@@ -30,7 +31,7 @@ function measureSections(): Section[] {
       const shot = CAMERA_KEYS[el.dataset.cam as keyof typeof CAMERA_KEYS];
       const rect = el.getBoundingClientRect();
       const hold = Number(el.dataset.camHold ?? 0.45);
-      return shot ? { key: el.dataset.cam!, shot, top: rect.top + window.scrollY, height: rect.height, hold } : null;
+      return shot ? { el, key: el.dataset.cam!, shot, top: rect.top + window.scrollY, height: rect.height, hold } : null;
     })
     .filter((s): s is Section => s !== null)
     .sort((a, b) => a.top - b.top);
@@ -62,7 +63,10 @@ export function CameraRig({ isMobile, still }: { isMobile: boolean; still: boole
   const speed = useRef(0);
   const grip = useRef(1);
   const tmp = useMemo(
-    () => ({ pos: new Vector3(), target: new Vector3(), a: new Vector3(), b: new Vector3(), right: new Vector3() }),
+    () => ({
+      pos: new Vector3(), target: new Vector3(), a: new Vector3(), b: new Vector3(),
+      view: { pos: new Vector3(), target: new Vector3(), fov: 0, fx: 0, fy: 0 },
+    }),
     [],
   );
 
@@ -97,6 +101,7 @@ export function CameraRig({ isMobile, still }: { isMobile: boolean; still: boole
     const pick = (shot: CameraShot): CameraKey => (portrait ? shot.mobile : shot.desktop);
 
     // Which section is the middle of the viewport in, and how far through it?
+    if (sections.current[0]?.el.isConnected === false) sections.current = measureSections(); // another page has opened
     const list = sections.current;
     const mid = window.scrollY + window.innerHeight * 0.5;
     let from: CameraKey = pick(CAMERA_KEYS.hero);
@@ -207,15 +212,20 @@ export function CameraRig({ isMobile, still }: { isMobile: boolean; still: boole
     c.fy += (frameY - c.fy) * d;
     c.bank += (bank - c.bank) * d;
 
-    camera.position.copy(c.pos);
-    camera.lookAt(c.target);
+    // a visit through a gate starts from this shot and comes back to it
+    const { view } = tmp;
+    view.pos.copy(c.pos);
+    view.target.copy(c.target);
+    [view.fov, view.fx, view.fy] = [c.fov, c.fx, c.fy];
+    dive(view, delta);
+
+    camera.position.copy(view.pos);
+    camera.lookAt(view.target);
     camera.rotateZ(c.bank);
-    if (Math.abs(camera.fov - c.fov) > 0.01) {
-      camera.fov = c.fov;
-    }
+    camera.fov = view.fov;
     const w = size.width;
     const h = size.height;
-    camera.setViewOffset(w, h, c.fx * w, c.fy * h, w, h);
+    camera.setViewOffset(w, h, view.fx * w, view.fy * h, w, h);
     camera.updateProjectionMatrix();
   });
 

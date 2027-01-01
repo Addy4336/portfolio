@@ -19,11 +19,10 @@ export type CameraShot = { desktop: CameraKey; mobile: CameraKey };
  * A shot from just outside a corner district, looking back in towards HQ.
  * `textSide` is where the page text sits, so the district is framed opposite.
  */
-function districtShot(cx: number, cz: number, lift: number, textSide: "left" | "right", phoneY = 0.27): CameraShot {
+function districtShot(cx: number, cz: number, lift: number, textSide: "left" | "right", phoneY = 0.27, frameX = textSide === "left" ? -0.2 : 0.2): CameraShot {
   const len = Math.hypot(cx, cz);
   const ox = cx / len;
   const oz = cz / len;
-  const frameX = textSide === "left" ? -0.2 : 0.2;
   return {
     desktop: {
       position: [cx + ox * 5.2, 3.5 + lift, cz + oz * 5.2],
@@ -61,7 +60,7 @@ export const CAMERA_KEYS = {
     desktop: { position: [6.4, 13, 9.6], target: [0.2, 0, 0.5], fov: 38, frame: [-0.21, 0.03] },
     mobile: { position: [12.5, 27, 17.5], target: [0, 0, 0.6], fov: 40, frame: [0, 0.29] },
   },
-  "district-studio": districtShot(4, -4, 0.1, "left", 0.19),
+  "district-studio": districtShot(4, -4, 0.1, "left", 0.19, -0.16), // leaves room for what Alex says, at the right edge
   "district-estate": districtShot(-4, -4, 0.1, "right", 0.19),
   "district-lab": districtShot(4, 4, 0.5, "left", 0.19),
   "district-exchange": districtShot(-4, 4, 0, "right", 0.19),

@@ -375,7 +375,7 @@ export function StudioBubble({ position, width = 1.25 }: { position: [number, nu
       ctx.fillStyle = palette.paper;
       ctx.font = '500 21px "Geist Mono", ui-monospace, monospace';
       ctx.textAlign = "right";
-      ctx.fillText("CLICK ALEX FOR ANOTHER", BUBBLE_W - 30, BUBBLE_H - 6 - 28 + 4);
+      ctx.fillText("CLICK ALEX FOR ANOTHER", BUBBLE_W - 30, BUBBLE_H - 17);
       ctx.textAlign = "start";
       ctx.globalAlpha = 1;
   }, []);

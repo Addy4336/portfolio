@@ -11,7 +11,7 @@ import "./TargetCursor.css";
  */
 
 const LINKS = 'a, button, summary, [role="button"]';
-const OWN_POINTER = "input, textarea, select, video";
+const OWN_POINTER = "input, textarea, select, video, dialog";
 const HALF = 15; // half the brackets' width when free
 const PADDING = 7;
 const NAV_HEIGHT = 64;

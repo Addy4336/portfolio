@@ -76,6 +76,12 @@ export function districtToWorld(id: BlockId, local: [number, number, number]): V
   return new Vector3(...local).applyAxisAngle(new Vector3(0, 1, 0), districtRotation(id)).add(new Vector3(x, 0, z));
 }
 
+/** Where each live project's "try it live" gate stands (LivePortal.tsx), in its district's own frame. */
+export function gateLocal(id: "studio" | "estate" | "lab" | "exchange", portrait: boolean): [number, number, number] {
+  const side = portrait ? 1 : -1;
+  return { studio: [side, 0.04, -1.15], estate: [1.05, 0.04, -1.15], lab: [1.05 * side, 0.04, -0.45], exchange: [0.94, 0.04, -1.15] }[id] as [number, number, number];
+}
+
 /** The edge-middle blocks hold the pipeline stations (see route.ts). */
 export const STATION_BLOCKS: BlockId[] = ["north", "east", "south", "west"];
 

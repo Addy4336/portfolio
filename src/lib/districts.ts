@@ -19,6 +19,8 @@ export type CityProject = Pick<
   district: DistrictId;
   /** Where the building's "try it" portal leads, if the project is live. */
   live?: string;
+  /** The picture waiting behind that portal. */
+  still?: { src: string; aspect: number };
   /** Poster and silent loop for the building's video screen. */
   screen?: { poster: string; board: string };
 };
@@ -52,6 +54,11 @@ export function assignDistricts(projects: Project[]): CityProject[] {
       accent: p.accent,
       district,
       live: p.links.live,
+      still: p.video
+        ? { src: p.video.poster, aspect: p.video.aspect ?? 1904 / 880 }
+        : p.cover
+          ? { src: p.cover, aspect: p.coverAspect ?? 16 / 9 }
+          : undefined,
       screen: p.video?.board ? { poster: p.video.boardPoster ?? p.video.poster, board: p.video.board } : undefined,
     };
   });

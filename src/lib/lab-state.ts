@@ -17,8 +17,8 @@ export const RULE = {
 export const TIMELINE_START = 2022;
 export const TIMELINE_END = 2027;
 
-/** Today on the timeline (the demo's "now"). */
-export const TODAY = dec(2026, 11, 6);
+/** The last date the demo asks about. */
+export const LAST_ASKED = dec(2026, 11, 6);
 
 export const lab = {
   /** The date being asked about, as a decimal year. */

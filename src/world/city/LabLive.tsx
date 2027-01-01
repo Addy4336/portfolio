@@ -18,10 +18,11 @@ import {
   RULE,
   TIMELINE_END,
   TIMELINE_START,
-  TODAY,
+  LAST_ASKED,
   versionOn,
 } from "@/lib/lab-state";
 import { palette } from "../palette";
+import { gateLocal } from "./layout";
 import { LivePortal } from "./LivePortal";
 import { Scaffold } from "./Scaffold";
 import { SignBoard, type Board } from "../signs/SignAtlas";
@@ -37,20 +38,20 @@ const RAIL_W = 2.3;
 const RAIL_H = 0.44;
 const RAIL_TILT = 1.05;
 
-/** Where the city's picker looks for the timeline, the answer card and the portal. */
+/** Where the city's picker looks for the timeline and the answer card. */
 export const LAB_RAIL_LOCAL = RAIL;
 export function labCardLocal(portrait: boolean): [number, number, number] {
-  return portrait ? [-0.3, 2.02, -0.1] : [-1.05, 1.32, -0.55];
+  return portrait ? [-0.8, 2.02, -0.1] : [-1.11, 1.32, -0.55];
 }
 /** Where the Lab's name plate hangs. */
 export const LAB_PLATE: [number, number, number] = [0, 2.6, 0.3];
-export function labPortalLocal(portrait: boolean): [number, number, number] {
-  return [portrait ? 1.05 : -1.05, 0.04, -0.45];
-}
 
-/** The real "now", so the sweep ends today. */
+/** The older document stands clear of the newer one's top edge, whichever of them is raised. */
+const V1_Y = 1.28;
+const V2_Y = 0.8;
+
 const SWEEP_FROM = 2023.1;
-const SWEEP_TO = TODAY;
+const SWEEP_TO = LAST_ASKED;
 const SWEEP_SECONDS = 14;
 
 /** Canvas x (0…1 across the board) for a decimal year. */
@@ -113,7 +114,7 @@ function drawRail(ctx: CanvasRenderingContext2D) {
   const y = 92;
   const x1 = toU(RULE.v1.from) * W;
   const x2 = toU(RULE.v2.from) * W;
-  const x3 = toU(TODAY) * W;
+  const x3 = toU(LAST_ASKED) * W;
   // version spans
   ctx.fillStyle = palette.violet;
   ctx.fillRect(x1, y - 12, x2 - x1 - 3, 24);
@@ -255,7 +256,7 @@ export function LabLive({ project, shared }: { project: CityProject; shared: Sha
   useEffect(() => {
     const onAsk = () => {
       // jump to the other side of the change and hold there for a while
-      lab.target = versionOn(lab.asOf) === "v1" ? TODAY : 2024.2;
+      lab.target = versionOn(lab.asOf) === "v1" ? LAST_ASKED : 2024.2;
       chirp();
     };
     window.addEventListener(LAB_ASOF_EVENT, onAsk);
@@ -304,7 +305,7 @@ export function LabLive({ project, shared }: { project: CityProject; shared: Sha
       const g = ref.current;
       if (!g) continue;
       const on = version === v ? 1 : 0;
-      g.position.y += ((v === "v1" ? 0.98 : 0.8) + on * 0.1 - g.position.y) * k;
+      g.position.y += ((v === "v1" ? V1_Y : V2_Y) + on * 0.1 - g.position.y) * k;
       g.scale.setScalar(g.scale.x + ((0.9 + on * 0.12) - g.scale.x) * k);
     }
 
@@ -314,12 +315,12 @@ export function LabLive({ project, shared }: { project: CityProject; shared: Sha
     // the card floats
     if (card.current) card.current.position.y = labCardLocal(portrait)[1] + Math.sin(t * 1.3) * 0.015;
 
-    // questions in three languages orbit the archive
+    // questions in three languages orbit the archive, the near side higher so they never cross the documents
     const g = tags.current;
     if (g) {
       g.children.forEach((tag, i) => {
         const a = t * 0.35 + (i / g.children.length) * Math.PI * 2;
-        tag.position.set(Math.cos(a) * 0.95, 1.6 + Math.sin(t * 1.1 + i) * 0.04, 0.45 + Math.sin(a) * 0.55);
+        tag.position.set(Math.cos(a) * 0.95, 1.99 - Math.sin(a) * 0.09 + Math.sin(t * 1.1 + i) * 0.03, 0.45 + Math.sin(a) * 0.55);
       });
     }
 
@@ -328,6 +329,7 @@ export function LabLive({ project, shared }: { project: CityProject; shared: Sha
   });
 
   const cardPos = labCardLocal(portrait);
+  const docW = portrait ? 0.8 : 0.95;
   return (
     <group>
       <mesh position-y={0.02} material={shared.slab}>
@@ -347,11 +349,11 @@ export function LabLive({ project, shared }: { project: CityProject; shared: Sha
       </mesh>
 
       {/* the two versions of the rule, v1 behind and higher, v2 in front */}
-      <group ref={doc1} position={[0.12, 0.98, 0.72]} rotation-x={0.12} userData={{ dynamic: true }}>
-        <SignBoard handle={board1} size={DOC} width={0.95} letters={64} billboard={false} rotationY={Math.PI} draw={drawV1} />
+      <group ref={doc1} position={[portrait ? 0.1 : 0.02, V1_Y, 0.72]} rotation-x={0.12} userData={{ dynamic: true }}>
+        <SignBoard handle={board1} size={DOC} width={docW} letters={64} billboard={false} rotationY={Math.PI} draw={drawV1} />
       </group>
-      <group ref={doc2} position={[-0.12, 0.8, 0.36]} rotation-x={0.12} userData={{ dynamic: true }}>
-        <SignBoard handle={board2} size={DOC} width={0.95} letters={64} billboard={false} rotationY={Math.PI} draw={drawV2} />
+      <group ref={doc2} position={[portrait ? -0.15 : -0.18, V2_Y, 0.36]} rotation-x={0.12} userData={{ dynamic: true }}>
+        <SignBoard handle={board2} size={DOC} width={docW} letters={64} billboard={false} rotationY={Math.PI} draw={drawV2} />
       </group>
 
       {/* the timeline, tilted up towards the camera, with the "as of" marker */}
@@ -371,22 +373,25 @@ export function LabLive({ project, shared }: { project: CityProject; shared: Sha
         <SignBoard handle={answer} size={CARD} width={portrait ? 0.85 : 0.95} letters={60} draw={drawAnswer} pickId="lab-card" />
       </group>
 
-      <group ref={tags} userData={{ dynamic: true }}>
-        {TAGS.map((tag) => (
-          <group key={tag.text}>
-            <LanguageTag text={tag.text} font={tag.font} />
-          </group>
-        ))}
-      </group>
+      {/* too small to read on a phone */}
+      {!portrait && (
+        <group ref={tags} userData={{ dynamic: true }}>
+          {TAGS.map((tag) => (
+            <group key={tag.text}>
+              <LanguageTag text={tag.text} font={tag.font} />
+            </group>
+          ))}
+        </group>
+      )}
 
       {/* still being built: the paper, unpublished until it is independently reviewed */}
-      <Scaffold width={0.45} depth={0.45} height={0.75} position={[0.66, 0.49, 0.72]} />
-      <mesh ref={status} position={[0.66, 1.28, 0.72]} material={mats.status} userData={{ dynamic: true }}>
+      <Scaffold width={0.3} depth={0.45} height={0.75} position={[0.7, 0.49, 0.72]} />
+      <mesh ref={status} position={[0.7, 1.28, 0.72]} material={mats.status} userData={{ dynamic: true }}>
         <sphereGeometry args={[0.035, 10, 8]} />
       </mesh>
       <Sign lines={["Paper review", "Pending"]} width={0.62} position={[0.66, 0.66, 0.06]} />
 
-      {project.live && <LivePortal position={labPortalLocal(portrait)} />}
+      {project.live && <LivePortal position={gateLocal("lab", portrait)} />}
 
       <NameSign
         district="Research Lab"
