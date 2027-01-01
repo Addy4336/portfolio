@@ -327,12 +327,12 @@ The scanner is a prompt to look, not a judge. It dislikes some things you chose,
 **Free tools:** none new. Vercel Web Analytics is optional: 50,000 events a month free on Hobby, and it pauses at the limit instead of charging. It shows page views only, and turning it on is your call.
 
 **Acceptance**
-- [ ] In a private window, no link 404s and no "Code" link asks for a login.
-- [ ] With WebGL disabled in Chrome, `/?tier=2` shows the full page and the still backdrop.
-- [ ] Throwing an error inside `Scene` on purpose leaves all text readable.
-- [ ] `WEBGL_lose_context` in the console falls back without a white screen.
-- [ ] On tier 2, `effects: true` reports a clearly higher cost than the scene-only bench. If it doesn't, the bench is still wrong.
-- [ ] `docs/baseline.md` holds real numbers and names what costs the extra time.
+- [x] In a private window, no link 404s and no "Code" link asks for a login.
+- [x] With WebGL disabled in Chrome, `/?tier=2` shows the full page and the still backdrop.
+- [x] Throwing an error inside `Scene` on purpose leaves all text readable.
+- [x] `WEBGL_lose_context` in the console falls back without a white screen.
+- [x] On tier 2, `effects: true` reports a clearly higher cost than the scene-only bench. If it doesn't, the bench is still wrong.
+- [x] `docs/baseline.md` holds real numbers and names what costs the extra time.
 
 **Risks:** making InterviewIQ public can expose old secrets in git history. Scan the full history first (`gitleaks` is free).
 
@@ -381,11 +381,11 @@ The prompt for this phase is the kickoff prompt, in `kickoff-prompt.md`.
 **Free tools:** none new.
 
 **Acceptance**
-- [ ] Someone who has never seen the site tells you, within 30 seconds, what you do, where you are and whether you're available, and finds your résumé.
-- [ ] InterviewIQ is one tap from the hero.
-- [ ] On `/quick/` the network tab shows no three.js chunk and no video. It prints on one page.
-- [ ] On your real phone, every district and Adi are visible without closing anything.
-- [ ] Hero text passes WCAG AA contrast over the brightest part of the city.
+- [ ] Someone who has never seen the site tells you, within 30 seconds, what you do, where you are and whether you're available, and finds your résumé. *Needs a person: ask a friend who hasn't seen it.*
+- [x] InterviewIQ is one tap from the hero.
+- [x] On `/quick/` the network tab shows no three.js chunk and no video. It prints on one page.
+- [ ] On your real phone, every district and Adi are visible without closing anything. *Passes in an emulated phone. Yours: [phone-test.md](phone-test.md).*
+- [x] Hero text passes WCAG AA contrast over the brightest part of the city.
 - [ ] The slop check in section 5B passes, with before and after screenshots.
 
 **Risks:** two versions drifting apart (solved by one content source). Overclaiming (use only proof points already in your case studies).
@@ -435,10 +435,10 @@ The aim: tier 1 should look like today's tier 2 and run at least as fast as toda
 - **`?fx=` flag** that turns each effect off by name, so you can measure what each one costs.
 
 **Acceptance, 2A**
-- [ ] Hero, studio and contact on tier 1: `__cityFps(5)` averages 45 or more on your laptop, with 120 draw calls or fewer.
-- [ ] Side by side, the new tier 1 hero looks richer than the old tier 2 hero. You decide, from screenshots.
-- [ ] District names are readable in the hero at 1258 x 581.
-- [ ] `docs/baseline.md` lists the cost of each effect. Anything over 2 ms on tier 1 is cut or moved up.
+- [x] Hero, studio and contact on tier 1: `__cityFps(5)` averages 45 or more on your laptop, with 120 draw calls or fewer.
+- [ ] Side by side, the new tier 1 hero looks richer than the old tier 2 hero. You decide, from screenshots. *Adi's call.*
+- [x] District names are readable in the hero at 1258 x 581.
+- [x] `docs/baseline.md` lists the cost of each effect. Anything over 2 ms on tier 1 is cut or moved up.
 
 ### 2B. Camera
 
@@ -455,10 +455,10 @@ The aim: tier 1 should look like today's tier 2 and run at least as fast as toda
 **Free libraries:** already installed: three (`CatmullRomCurve3`), drei, postprocessing, Lenis. The camera doesn't use GSAP. The page does, in 2C.
 
 **Acceptance, 2B**
-- [ ] Unit test: for every pair of districts, 50 points along `flightCurve` never enter the HQ tower or drop below y = 0.8.
-- [ ] Scrolling mid-flight takes over within one frame, with no jump.
-- [ ] Clicking a district lands on the same view as scrolling to it.
-- [ ] Reduced motion: no flights, no streak, no chase.
+- [x] Unit test: for every pair of districts, 50 points along `flightCurve` never enter the HQ tower or drop below y = 0.8.
+- [x] Scrolling mid-flight takes over within one frame, with no jump.
+- [x] Clicking a district lands on the same view as scrolling to it.
+- [x] Reduced motion: no flights, no streak, no chase.
 - [ ] Screen-record the arrival and the ride. If you wouldn't post them, it isn't done.
 
 ### 2C. The page layer: cursor, scroll scenes, text
@@ -486,13 +486,13 @@ The cursor and city glow run on tiers 1 to 3 with a mouse. Tier 0 gets the stati
 **Needs your yes:** `gsap` 3.15.1 and `@gsap/react` 2.1.2 from npm.
 
 **Acceptance, 2C**
-- [ ] `docs/baseline.md` lists each effect with its cost on tier 1. All together: 2 ms a frame or less.
-- [ ] `__cityFps(5)` still averages 45 or more on your laptop, idle and while scrolling. Any effect that breaks that is cut, not excused.
-- [ ] Still one WebGL canvas on the page.
-- [ ] Camera and text agree at every section with GSAP on, and the 2B tests still pass.
-- [ ] Initial JS is still within 145 KB. GSAP shows up only in a later chunk.
-- [ ] On a phone: no custom cursor, no GSAP smooth scroll, and no text waiting on an effect to be readable.
-- [ ] Reduced motion: everything readable straight away, normal pointer.
+- [x] `docs/baseline.md` lists each effect with its cost on tier 1. All together: 2 ms a frame or less.
+- [x] `__cityFps(5)` still averages 45 or more on your laptop, idle and while scrolling. Any effect that breaks that is cut, not excused.
+- [x] Still one WebGL canvas on the page.
+- [x] Camera and text agree at every section with GSAP on, and the 2B tests still pass.
+- [x] Initial JS is still within 145 KB. GSAP shows up only in a later chunk.
+- [x] On a phone: no custom cursor, no GSAP smooth scroll, and no text waiting on an effect to be readable.
+- [x] Reduced motion: everything readable straight away, normal pointer.
 - [ ] The slop check in section 5B passes.
 
 **Risks**
@@ -574,7 +574,7 @@ export function listenOnce(opts: { phrases: string[]; signal: AbortSignal }): Pr
 **Acceptance, 3A**
 - [x] "Show me the interview project" typed, tapped and spoken (with a stand-in for the mic) all fly to the Studio.
 - [x] Tests cover 40 or more phrases, including misheard ones and ten that must return `unknown`.
-- [ ] Spoken commands work in Chrome on your laptop, Chrome on Android and Safari on an iPhone.
+- [ ] Spoken commands work in Chrome on your laptop, Chrome on Android and Safari on an iPhone. *Needs real devices: [phone-test.md](phone-test.md).*
 - [x] No permission prompt before a press. Refusing the mic leaves the typed bar working.
 - [x] The bar works by keyboard alone, and answers are announced to screen readers.
 - [x] Tier 0: the same commands scroll the page, with no 3D.
@@ -600,7 +600,7 @@ export function listenOnce(opts: { phrases: string[]; signal: AbortSignal }): Pr
 
 **Acceptance, 3B**
 - [x] No audio plays before a click, and every line has captions.
-- [ ] Works on iPhone Safari and Android Chrome with sound on and off.
+- [ ] Works on iPhone Safari and Android Chrome with sound on and off. *Needs real devices: [phone-test.md](phone-test.md).*
 - [x] A command never waits for audio. The flight starts at once.
 - [ ] Record the third reel: you speak, the city goes.
 
@@ -655,8 +655,8 @@ The districts already have working toys, so this is about arriving in the real p
 **Acceptance**
 - [ ] Phone: 30 fps or more while scrolling, no crash in 5 minutes.
 - [ ] Lighthouse phone: performance no lower than the phase 0 baseline, accessibility 100 or every miss explained.
-- [ ] Tier 0, reduced motion, no mic: each one is still a complete site.
-- [ ] Every portal opens the right product, with no popup blocked.
+- [x] Tier 0, reduced motion, no mic: each one is still a complete site.
+- [x] Every portal opens the right product, with no popup blocked.
 - [ ] You have three clips you'd post.
 
 **Risks:** polish never ends. When the list is ticked, ship it.

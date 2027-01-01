@@ -2,6 +2,80 @@
 
 One entry per phase: what changed, why, and what was kept on purpose. The rules are in [DESIGN.md](../DESIGN.md).
 
+## Phase 4: doors, phones and the final pass (1 January 2027)
+
+Pictures: [1440x900](design/phase4-hero-1440.webp), [1258x581](design/phase4-park-1258.webp), [390x844](design/phase4-park-390.webp), [844x390](design/phase4-sideways-844.webp)
+
+### What changed
+
+- **Gates are doors.** Click a district's glowing gate and the camera dives through violet to a card with the product's picture and a real link, so no browser blocks it. "Back to the city" returns to the same view.
+- **Opening a case study is one move:** the project's billboard lifts off the city and lands on the page's picture.
+- **This city is a project too.** It stands in the Miniature Park as a white card model on a table, with a board showing what the current frame costs, and has its own case study.
+- **Case studies open with the product:** picture beside the text, and no video is fetched before someone presses play.
+- **Smooth edges on every tier,** for 0.9 to 1.5 ms a frame on tier 1. They were jagged before.
+- **The city paces itself.** A slow device gives up sharpness first, then passers-by, then effects. After ten quiet seconds a phone rests at 30 fps, and a hidden tab draws nothing.
+- **Three layouts, one rule.** Text sits beside the city in a wide window and under it on phones and upright tablets. The page and the camera share that rule, and a test keeps them in step. A phone held sideways gets shorter cards and a lowered city.
+- **The moving city can be turned off** from the footer. The choice lasts for the visit, and the footer then offers to turn it back on.
+- **Buttons answer a press:** they shrink by 3% for as long as they are held.
+- PolicyDrift's picture is new, taken from the live app.
+
+### Fixed on the way
+
+- A phone held sideways showed a nearly black hero, and its districts hid behind the card.
+- On an upright tablet the text lay beside a city that was framed for text below it, and the command bar floated over the words. The bar now sits in the header there.
+- At 200% zoom "How I build" cut its text off. Low windows now list all four stops and pin nothing.
+- Resting reset the city's clock, which froze parts of it on phones, and made the pacing forget what it had learned.
+- On small phones the district names showed through "Aditya Mishra.". Names now stay above the heading, and are left out on screens under 350 px wide.
+- On a desktop the command chips slid over "Hello from HQ." in the first moments of scrolling.
+- In squarer windows (1024x768) Alex's words ran off the right edge. The camera now looks wider there.
+- On case-study pages the district's name sign was cut by the header.
+- PolicyDrift's gate could not be clicked at 1258x581: a looser box in front of it took the click.
+- `@react-three/drei` was installed but never used. It is gone.
+
+### Decided without Adi
+
+- The role line for "This city" ("My own site. 3D scene, commands, content and performance") is my wording.
+- Real phones are tested with `/?fps`, which shows frames a second in the corner. The steps are in [phone-test.md](phone-test.md).
+- Small things outside the plan: the off switch, and "opens in a new tab" for screen readers on outside links.
+
+### Slop check
+
+- **Every section** photographed at 360x740, 390x844, 1258x581 and 1440x900, plus 320x640, 375x553, 390x664, 844x390, 820x1180, 1024x1366, 1080x1920 and a 200% zoom (629x290).
+- **Could it be someone else's site?** No: every screen but the quick page shows the city, and the quick page is plain on purpose, because it gets printed.
+- **Taken away:** the Research Lab's floating answer card, whenever you are in another district. It stuck out from behind two other projects' text.
+- **Scanner** (`avoid-ai-design`, check only): 11 findings, none P0, at most one tell in any file. What is new since phase 1:
+
+| Flagged | Why it stays |
+|---|---|
+| Warm glow under the lit words in About | It is a row of lit windows, and the only place with it |
+| "No mic found" | An error message with its cause, not an empty state |
+
+- **Motion**, against `review-animations`: one finding, no press feedback on buttons. Added. Interface motion stays under 300 ms and scrolling always wins.
+- **Reduced motion:** no flights, no chase, no cursor effects, and a door opens its card at once (`check-flights`, `check-doors`).
+
+### Accessibility, WCAG 2.2 AA
+
+| Finding | Criterion | Was | Now |
+|---|---|---|---|
+| Text cut off at 200% zoom in "How I build" | 1.4.4, 1.4.10 | serious | All four stops are listed |
+| No way to stop the moving city without a system setting | 2.2.2 | serious | A switch in the footer, first in the tab order too, that lasts for the visit |
+| Demo films had no description of their picture | 1.1.1 | moderate | Each has one |
+| Outside links opened a new tab without saying so | 3.2.5 (AAA) | minor | Screen readers hear it |
+| Quick page and footer links under 44 px on touch | 2.5.8 passed, our own rule did not | minor | 44 px, except links inside a sentence |
+
+Keyboard: every control has a name and a visible focus, in reading order, on the home page, the quick page, the case studies and the 404. Text over the city: all 52 lines pass.
+The glowing gates only open with a click or a tap. By keyboard, each project's "Live" link leads to the same place.
+No one has tried it with a real screen reader yet.
+
+### Not checked
+
+- The frame rate, the Lighthouse scores and five minutes on a phone, on the finished build: other programs kept the laptop too busy to measure fairly.
+  The first view took 90 draw calls. The 60 frames a second in the "This city" case study is from phase 2B.
+- The three vertical clips (`scripts/film.mjs`) are not filmed yet.
+- A real iPhone and a real Android phone: [phone-test.md](phone-test.md).
+- The voice recordings are postponed (Adi's choice). Until then the tower answers in writing.
+- An error inside a running frame still freezes the city's picture. The page stays usable.
+
 ## Phase 3B: the radio tower, and four scroll scenes (30 December 2026)
 
 Pictures: [1258x581](design/phase3b-tower-1258.webp), [390x844](design/phase3b-tower-390.webp)
