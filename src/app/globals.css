@@ -1,6 +1,13 @@
 @import "tailwindcss";
 @import "lenis/dist/lenis.css";
 
+/* Room for a bar floating over the page: not a phone, upright or sideways. */
+@custom-variant desk {
+  @media (min-width: 1024px), (min-width: 768px) and (min-height: 501px) {
+    @slot;
+  }
+}
+
 /* Design tokens. The 3D palette mirrors these in src/world/palette.ts. */
 :root {
   --void: #07080c;
