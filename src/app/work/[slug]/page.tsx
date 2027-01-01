@@ -94,7 +94,7 @@ export default async function WorkPage({ params }: { params: Promise<Params> }) 
                   </a>
                 )}
                 {project.links.github && (
-                  <a href={project.links.github} target="_blank" rel="noreferrer" className="inline-flex items-center gap-2 rounded-full border border-line px-4 py-2 text-sm pointer-coarse:min-h-11 text-paper hover:border-paper/40">
+                  <a href={project.links.github} target="_blank" rel="noreferrer" className={`inline-flex items-center gap-2 rounded-full px-4 py-2 text-sm pointer-coarse:min-h-11 ${project.links.live ? "border border-line text-paper hover:border-paper/40" : "bg-signal font-medium text-void"}`}>
                     <CodeXml size={15} aria-hidden /> Read the code
                   </a>
                 )}

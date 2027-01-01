@@ -1,4 +1,4 @@
-// Proves each case study opens with its product: no demo download before the button, "Try it live" on a small
+// Proves each case study opens with its product: no demo download before the button, the main (lime) button on a small
 // laptop's first screen, no sideways scrolling, no layout shift, and text that reads over the city.
 //   node scripts/check-case-studies.mjs [baseUrl] [tier]     (serve a build first; SHOTS=folder also saves pictures,
 // SLUGS=nexstate,vaanidesk checks only those)
@@ -7,7 +7,7 @@ import { sleep, withChrome } from "./cdp.mjs";
 
 const BASE = process.argv[2] ?? "http://localhost:4173";
 const TIER = process.argv[3] ?? "0";
-const SLUGS = process.env.SLUGS?.split(",") ?? ["interviewiq", "nexstate", "policydrift", "vaanidesk"];
+const SLUGS = process.env.SLUGS?.split(",") ?? ["interviewiq", "nexstate", "policydrift", "vaanidesk", "this-city"];
 const SIZES = [[1258, 581], [390, 844], [1440, 900], [360, 740], [844, 390]];
 const READ = new Set(["390x844", "1258x581", "1440x900"]); // sizes whose contrast is measured
 
@@ -68,7 +68,7 @@ await withChrome({ args: ["--hide-scrollbars"] }, async ({ send, evaluate, waitF
       await send("Page.navigate", { url: `${BASE}/work/${slug}/?tier=${TIER}` });
       const up = await waitFor(`document.documentElement.dataset.tier === "${TIER}" && (${TIER} === 0 || !!document.querySelector('.stage-canvas[data-ready="true"]'))`, 40_000);
       await sleep(TIER === "0" ? 600 : 3000);
-      const s = await evaluate(`({ live: Math.round([...document.querySelectorAll(".work-hero a")].find((a) => /Try it live/.test(a.textContent)).getBoundingClientRect().bottom),
+      const s = await evaluate(`({ live: Math.round(document.querySelector(".work-hero a.bg-signal").getBoundingClientRect().bottom),
         wide: document.documentElement.scrollWidth - innerWidth, shift: +window.__shift.toFixed(4), picture: document.querySelector("[data-hero-shot]").naturalWidth > 0 })`);
       if (process.env.SHOTS) writeFileSync(`${process.env.SHOTS}/${slug}-${size}-t${TIER}.png`, Buffer.from((await send("Page.captureScreenshot", { format: "png" })).data, "base64"));
       let low = { ratio: 21 };
@@ -86,7 +86,7 @@ await withChrome({ args: ["--hide-scrollbars"] }, async ({ send, evaluate, waitF
         }
       }
       report(`${slug} ${size} tier ${TIER}`, { city: up, "picture shows": s.picture, "no sideways scroll": s.wide <= 0, "layout shift": s.shift < 0.02, "no clip yet": !clips.length,
-        "Try it live on the first screen": size !== "1258x581" || s.live <= height, "4.5:1": low.ratio >= 4.5 }, { ...s, low });
+        "main button on the first screen": size !== "1258x581" || s.live <= height, "4.5:1": low.ratio >= 4.5 }, { ...s, low });
     }
     // The button: by keyboard, so the focus can be seen to move to the video.
     if (await evaluate(`!!document.querySelector(".work-hero button")`)) {
