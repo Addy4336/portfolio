@@ -5,9 +5,11 @@ import { useCallback, useEffect, useMemo, useRef } from "react";
 import {
   AdditiveBlending,
   Group,
+  MathUtils,
   Mesh,
   MeshBasicMaterial,
   MeshLambertMaterial,
+  Vector3,
 } from "three";
 import { chirp } from "@/lib/ambience";
 import type { CityProject } from "@/lib/districts";
@@ -38,6 +40,7 @@ const RAIL: [number, number, number] = [0, 0.2, -0.95];
 const RAIL_W = 2.3;
 const RAIL_H = 0.44;
 const RAIL_TILT = 1.05;
+const at = new Vector3();
 
 /** Where the city's picker looks for the timeline and the answer card. */
 export const LAB_RAIL_LOCAL = RAIL;
@@ -264,7 +267,7 @@ export function LabLive({ project, shared }: { project: CityProject; shared: Sha
     return () => window.removeEventListener(LAB_ASOF_EVENT, onAsk);
   }, []);
 
-  useFrame(({ clock }, delta) => {
+  useFrame(({ clock, camera }, delta) => {
     const t = clock.elapsedTime;
     // the date: a visitor's choice glides there and holds; otherwise a slow sweep
     if (lab.target !== null) {
@@ -313,8 +316,12 @@ export function LabLive({ project, shared }: { project: CityProject; shared: Sha
     // the date marker rides the timeline
     if (knob.current) knob.current.position.x = (0.5 - toU(lab.asOf)) * RAIL_W;
 
-    // the card floats
-    if (card.current) card.current.position.y = labCardLocal(portrait)[1] + Math.sin(t * 1.3) * 0.015;
+    // the card floats, and unfolds as the camera arrives: from the other districts it stuck out from behind their text
+    if (card.current) {
+      card.current.position.y = labCardLocal(portrait)[1] + Math.sin(t * 1.3) * 0.015;
+      const open = MathUtils.smoothstep(-camera.position.distanceTo(card.current.getWorldPosition(at)), -10.5, -9);
+      card.current.scale.setScalar(Math.max(0.001, open)); // the atlas leaves out what is too small to read
+    }
 
     // questions in three languages orbit the archive, the near side higher so they never cross the documents
     const g = tags.current;

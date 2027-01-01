@@ -259,7 +259,8 @@ A phone that falls behind gives up sharpness first, then passers-by, and starts 
 
 ## Bundle
 
-First load 145.0 KB, unchanged. Loaded later: 309.5 KB (303.4 before).
+First load **145.0 KB** of 145, 47 bytes under the limit: anything new on the first page has to push something else out.
+Loaded later: 390.5 KB, of which 236.5 KB is the 3D city and 44.5 KB is GSAP.
 
 ## Safety net
 

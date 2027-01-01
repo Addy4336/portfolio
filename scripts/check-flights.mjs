@@ -10,7 +10,8 @@ const check = (ok, what) => {
 };
 const dist = (a, b) => Math.hypot(...a.map((v, i) => v - b[i]));
 
-await withChrome({ headless: false, args: ["--disable-features=CalculateNativeWinOcclusion"] }, async (page) => {
+// No window: a visible one draws nothing once it is minimised or the screen goes off, and the check then waited for ever.
+await withChrome({}, async (page) => {
   const open = async (reduced) => {
     await page.send("Emulation.setEmulatedMedia", { features: [{ name: "prefers-reduced-motion", value: reduced ? "reduce" : "no-preference" }] });
     await page.send("Page.navigate", { url: `${BASE}/?tier=1&bench` });

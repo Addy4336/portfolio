@@ -20,6 +20,7 @@ await withChrome({ headless: false, args: ["--disable-features=CalculateNativeWi
           window.scrollTo({ top: el.getBoundingClientRect().top + scrollY + innerHeight * 0.3, behavior: "instant" }); })()`);
         await sleep(3000);
       }
+      if (await page.evaluate("document.hidden")) throw new Error("The Chrome window is hidden, so it draws nothing. Keep it open and the screen on, then run this again.");
       const fps = await page.evaluate("window.__cityFps(5)");
       const scene = await page.evaluate("window.__cityBench(60)");
       const full = await page.evaluate("(() => { try { return window.__cityBench(60, { effects: true }); } catch { return null; } })()");
