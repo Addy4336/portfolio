@@ -27,11 +27,11 @@ function Status({ project }: { project: Project }) {
 }
 
 /** Each project is a case file: a folder with its status on the tab. */
-const FILE = "rounded-b-lg rounded-tr-lg border border-line bg-void/90 p-5 sm:p-7 [@media(max-height:700px)]:md:p-5";
+const FILE = "rounded-b-lg rounded-tr-lg border border-line bg-void/97 p-5 sm:p-7 [@media(max-height:700px)]:md:p-5";
 
 function FileTab({ children }: { children: React.ReactNode }) {
   return (
-    <div data-part="tab" className="relative -mb-px flex w-fit flex-wrap items-center gap-x-4 rounded-t-lg border border-b-0 border-line bg-void/90 px-5 py-2 text-sm text-paper-dim">
+    <div data-part="tab" className="relative -mb-px flex w-fit flex-wrap items-center gap-x-4 rounded-t-lg border border-b-0 border-line bg-void/97 px-5 py-2 text-sm text-paper-dim">
       {children}
     </div>
   );
@@ -142,7 +142,7 @@ export function Work({ projects, city }: Props) {
   return (
     <div id="work">
       <div className="px-4 pb-8 pt-24 sm:px-8">
-        <div className="mx-auto max-w-7xl rounded-2xl bg-void/88 p-5 md:bg-transparent md:p-0">
+        <div className="mx-auto max-w-7xl rounded-2xl bg-void/95 p-5 md:bg-transparent md:p-0">
           <h2 className="max-w-2xl font-display text-3xl font-semibold tracking-tight sm:text-5xl">
             Every project gets its own corner of the city.
           </h2>

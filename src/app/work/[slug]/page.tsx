@@ -104,7 +104,7 @@ export default async function WorkPage({ params }: { params: Promise<Params> }) 
       </section>
 
       <div className="relative px-4 pb-24 sm:px-8">
-        <article className="prose-city mx-auto max-w-3xl rounded-3xl border border-line bg-void/92 px-5 py-10 sm:px-12 sm:py-14">
+        <article className="prose-city mx-auto max-w-3xl rounded-3xl border border-line bg-void/97 px-5 py-10 sm:px-12 sm:py-14">
           <p className="text-lg leading-relaxed text-paper">{project.summary}</p>
           {project.video && (
             <DemoVideo
@@ -120,7 +120,7 @@ export default async function WorkPage({ params }: { params: Promise<Params> }) 
         {next.slug !== slug && (
           <Link
             href={`/work/${next.slug}/`}
-            className="group mx-auto mt-6 flex max-w-3xl items-center justify-between gap-4 rounded-3xl border border-line bg-void/85 px-5 py-6 transition-colors hover:border-signal/60 sm:px-12"
+            className="group mx-auto mt-6 flex max-w-3xl items-center justify-between gap-4 rounded-3xl border border-line bg-void/97 px-5 py-6 transition-colors hover:border-signal/60 sm:px-12"
           >
             <span>
               <span className="text-sm text-paper-dim">Next district</span>

@@ -25,10 +25,10 @@ const mobileLinks = [
 export function Nav() {
   return (
     // A solid, blurred bar, so nothing on the page ever reads through it.
-    <header className="fixed inset-x-0 top-0 z-50 border-b border-line bg-void/80 backdrop-blur-md print:hidden">
+    <header className="fixed inset-x-0 top-0 z-50 border-b border-line bg-void/80 px-4 backdrop-blur-md sm:px-8 print:hidden">
       <nav
         aria-label="Main"
-        className="relative mx-auto flex max-w-7xl items-center justify-between gap-4 px-4 py-3 sm:px-8"
+        className="relative mx-auto flex max-w-7xl items-center justify-between gap-4 py-3"
       >
         <Link href="/" className="group flex min-w-0 items-center gap-2.5 whitespace-nowrap" aria-label={`${site.name}, home`}>
           <span className="size-2 shrink-0 rounded-full bg-signal" />

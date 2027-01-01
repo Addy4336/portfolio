@@ -59,7 +59,7 @@ export function MobileMenu({ items }: { items: Item[] }) {
       <ul
         id="mobile-menu"
         hidden={!open}
-        className="absolute inset-x-4 top-full mt-2 rounded-2xl border border-line bg-void/95 p-2 shadow-xl backdrop-blur-md"
+        className="absolute inset-x-0 top-full mt-2 rounded-2xl border border-line bg-void/95 p-2 shadow-xl backdrop-blur-md"
       >
         {items.map((item) => (
           <li key={item.href}>
