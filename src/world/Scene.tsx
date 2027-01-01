@@ -1,11 +1,10 @@
 "use client";
 
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
-import { PerformanceMonitor } from "@react-three/drei";
-import { lazy, startTransition, Suspense, useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { QUALITY, type Tier } from "@/lib/tier";
+import { lazy, startTransition, Suspense, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { PHONE_DPR, QUALITY, type Tier } from "@/lib/tier";
 import { fx } from "@/lib/fx";
-import { createSafetyNet } from "@/lib/safety-net";
+import { createGovernor, levelsFor } from "@/lib/governor";
 import { wakeAll } from "@/lib/wake-state";
 import "./vignette";
 import TargetCursor from "../bits/TargetCursor";
@@ -30,9 +29,11 @@ import { generateBuildings } from "./city/layout";
 import { Packet } from "./city/Packet";
 import { RadioTower } from "./city/RadioTower";
 import { Stations } from "./city/Stations";
+import { applyLevel, rememberedLevel, rememberLevel } from "./level";
 import { palette } from "./palette";
 import { Precompile } from "./Precompile";
 import { SignAtlas } from "./signs/SignAtlas";
+import { SmoothEdges } from "./SmoothEdges";
 import { BatchShaders } from "./StaticBatch";
 
 // Post-processing is only downloaded on tiers that use it.
@@ -41,6 +42,7 @@ const Effects = lazy(() => import("./Effects"));
 type SceneProps = {
   tier: Exclude<Tier, 0>;
   isMobile: boolean;
+  gpu?: number;
   projects: CityProject[];
   onReady: () => void;
   onContextLost: () => void;
@@ -112,12 +114,57 @@ function BootClock({ agents, still, onReady }: { agents: number; still: boolean;
   return null;
 }
 
-/** Gives up bloom when the lowest resolution isn't enough (see safety-net.ts). */
-function SafetyNet({ atLowest, onTrip }: { atLowest: boolean; onTrip: () => void }) {
-  const net = useMemo(() => createSafetyNet(), []);
+/** Gives up sharpness, agents and effects, in that order, while the city can't keep up (see governor.ts). */
+function Governor({ levels, start, onLevel }: { levels: number; start: number; onLevel: (level: number) => void }) {
+  const [govern] = useState(() => createGovernor(levels, start));
+  const level = useRef(start);
   useFrame((_, delta) => {
-    if (net(delta, atLowest && boot.value >= 1)) onTrip();
+    if (boot.value < 1) return;
+    const next = govern(delta);
+    if (next === level.current) return;
+    level.current = next;
+    onLevel(next);
   });
+  return null;
+}
+
+const REST_AFTER_MS = 10_000;
+
+/** True once nobody has touched the page for 10 seconds. */
+function useResting(on: boolean) {
+  const [resting, setResting] = useState(false);
+  useEffect(() => {
+    if (!on) return;
+    let timer = 0;
+    const wake = () => {
+      setResting(false);
+      window.clearTimeout(timer);
+      timer = window.setTimeout(() => setResting(true), REST_AFTER_MS);
+    };
+    const inputs = ["pointerdown", "touchstart", "scroll", "keydown"] as const;
+    for (const name of inputs) window.addEventListener(name, wake, { passive: true });
+    wake();
+    return () => {
+      window.clearTimeout(timer);
+      for (const name of inputs) window.removeEventListener(name, wake);
+    };
+  }, [on]);
+  return resting;
+}
+
+/** Draws 30 frames a second while the page rests. */
+function SlowLoop() {
+  const invalidate = useThree((s) => s.invalidate);
+  useEffect(() => {
+    let last = 0;
+    let frame = requestAnimationFrame(function loop(now) {
+      frame = requestAnimationFrame(loop);
+      if (now - last < 30) return;
+      last = now;
+      invalidate();
+    });
+    return () => cancelAnimationFrame(frame);
+  }, [invalidate]);
   return null;
 }
 
@@ -181,29 +228,52 @@ function City({
 
 const LAST_STAGE = 3;
 
-export default function Scene({ tier, isMobile, projects, onReady, onContextLost }: SceneProps) {
+export default function Scene({ tier, isMobile, gpu = 2, projects, onReady, onContextLost }: SceneProps) {
+  // The tier is fixed for the session; the governor moves between its levels.
   const quality = QUALITY[tier];
-  // The tier is fixed for the session; PerformanceMonitor nudges DPR within its range.
-  const [dpr, setDpr] = useState(quality.dpr[1]);
+  const levels = useMemo(() => levelsFor(isMobile ? PHONE_DPR : quality.dpr), [isMobile, quality]);
+  const [benching] = useState(() => new URLSearchParams(window.location.search).has("bench")); // timings need a level that stays put
+  const [start] = useState(() => {
+    const sharp = isMobile && gpu < 2 ? 1 : window.devicePixelRatio;
+    return (benching ? null : rememberedLevel(tier, levels.length)) ?? levels.findIndex((l) => l.dpr <= Math.max(1, sharp));
+  });
+  const [level, setLevel] = useState(start);
+  const now = levels[level];
+  const bloom = quality.bloom && now.effects;
+  const onLevel = useCallback(
+    (next: number) => {
+      setLevel(next);
+      rememberLevel(tier, next);
+    },
+    [tier],
+  );
+  const resting = useResting(isMobile);
   // Nothing renders until the whole city is mounted and every shader has
   // compiled in the background.
   const [staged, setStaged] = useState(false);
   const onStaged = useCallback(() => setStaged(true), []);
-  const [bloom, setBloom] = useState(quality.bloom);
   // Only reached with a forced ?tier=: otherwise reduced motion gets the still picture.
   const [still] = useState(() => window.matchMedia("(prefers-reduced-motion: reduce)").matches);
   const [compiled, setCompiled] = useState(false);
   const onCompiled = useCallback(() => setCompiled(true), []);
   const agents = isMobile ? Math.round(quality.agents * 0.6) : quality.agents;
+  const walking = Math.ceil(agents * now.agents);
+  useLayoutEffect(() => applyLevel(now, quality.bloom), [now, quality]);
+  const told = useRef(walking);
+  useEffect(() => {
+    if (told.current === walking) return;
+    told.current = walking;
+    tellPage(new CustomEvent<CityReadyDetail>(CITY_READY_EVENT, { detail: { agents: walking } }));
+  }, [walking]);
 
   return (
     <>
     {fx.cursor && !still && !isMobile && <TargetCursor />}
     <Canvas
       flat
-      dpr={dpr}
-      frameloop={compiled ? "always" : "never"}
-      gl={{ antialias: quality.antialias, powerPreference: "high-performance" }}
+      dpr={now.dpr}
+      frameloop={compiled ? (resting ? "demand" : "always") : "never"}
+      gl={{ antialias: false, powerPreference: "high-performance" }} // edges are smoothed in SmoothEdges and Effects
       camera={{ position: [14, 11, 15], fov: 30, near: 0.1, far: 120 }}
       onCreated={({ gl }) => {
         // Checking each shader for errors forces a synchronous wait on the
@@ -213,10 +283,6 @@ export default function Scene({ tier, isMobile, projects, onReady, onContextLost
     >
       <color attach="background" args={[palette.void]} />
       <fogExp2 attach="fog" args={[palette.void, 0.022]} />
-      <PerformanceMonitor
-        onDecline={() => setDpr((d) => Math.max(quality.dpr[0], d - 0.25))}
-        onIncline={() => setDpr((d) => Math.min(quality.dpr[1], d + 0.25))}
-      />
       <hemisphereLight args={["#8d97c9", palette.ground, 0.55]} />
       <directionalLight position={[-6, 12, 5]} intensity={1.1} color="#c3cbff" />
       <pointLight position={[0, 1.2, 0]} intensity={6} distance={9} color={palette.violet} />
@@ -227,14 +293,16 @@ export default function Scene({ tier, isMobile, projects, onReady, onContextLost
       <CityPicker projects={projects} />
       <BatchShaders />
       {staged && <Precompile onDone={onCompiled} />}
-      <BootClock agents={agents} still={still} onReady={onReady} />
+      <BootClock agents={walking} still={still} onReady={onReady} />
       <ContextGuard onLost={onContextLost} />
       <Bench />
-      {bloom && <SafetyNet atLowest={dpr <= quality.dpr[0]} onTrip={() => setBloom(false)} />}
-      {bloom && (
+      {resting ? <SlowLoop /> : !benching && <Governor levels={levels.length} start={level} onLevel={onLevel} />}
+      {bloom ? (
         <Suspense fallback={null}>
           <Effects />
         </Suspense>
+      ) : (
+        fx.smooth && (now.effects || quality.bloom) && <SmoothEdges />
       )}
     </Canvas>
     </>

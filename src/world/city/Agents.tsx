@@ -4,6 +4,7 @@ import { useFrame } from "@react-three/fiber";
 import { useMemo, useRef } from "react";
 import { CapsuleGeometry, InstancedMesh, Object3D, SphereGeometry } from "three";
 import { boot } from "../boot";
+import { crowd } from "../level";
 import { palette } from "../palette";
 import { mulberry32, streetGraph } from "./layout";
 
@@ -53,7 +54,8 @@ export function Agents({ count }: { count: number }) {
     if (!b || !l) return;
     const dt = Math.min(delta, 0.05);
     const t = clock.elapsedTime;
-    for (let i = 0; i < agents.length; i++) {
+    b.count = l.count = Math.ceil(agents.length * crowd.share);
+    for (let i = 0; i < b.count; i++) {
       const a = agents[i];
       const [ax, az] = graph.nodes[a.from];
       const [bx, bz] = graph.nodes[a.to];

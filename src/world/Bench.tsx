@@ -1,15 +1,14 @@
 "use client";
 
 import { useThree } from "@react-three/fiber";
-import type { EffectComposer } from "postprocessing";
-import { createRef, useEffect } from "react";
+import { useEffect } from "react";
 import type { PerspectiveCamera } from "three";
 import { fx, type Fx } from "@/lib/fx";
 import { frameStats, type FrameStats } from "@/lib/frame-stats";
 import { flightState } from "./flight";
 
-/** Filled by Effects.tsx on tiers that have post-processing. */
-export const composerRef = createRef<EffectComposer>();
+/** How a whole frame is drawn, filled by SmoothEdges.tsx (tier 1) or Effects.tsx. Null with `?fx=smooth` on tier 1. */
+export const picture: { draw: (() => void) | null } = { draw: null };
 
 declare global {
   interface Window {
@@ -34,7 +33,7 @@ declare global {
  * tab is hidden and requestAnimationFrame is throttled.
  *
  * That is the scene alone. `__cityBench(120, { effects: true })` renders
- * through the EffectComposer, as tiers 2 and 3 really do, and
+ * with the edges smoothed (and the glow, on tiers 2 and 3), as visitors see it, and
  * `__cityFps(5)` times what the visitor actually sees, page included.
  */
 export function Bench() {
@@ -45,9 +44,8 @@ export function Bench() {
     const pixel = new Uint8Array(4);
     window.__cityBench = (frames = 120, { effects = false } = {}) => {
       const ctx = gl.getContext();
-      const composer = composerRef.current;
-      if (effects && !composer) throw new Error("This tier has no effects to measure. Try ?tier=2&bench.");
-      const draw = effects ? () => composer!.render(1 / 60) : () => gl.render(scene, camera);
+      if (effects && !picture.draw) throw new Error("Nothing is drawn over the scene here.");
+      const draw = effects ? picture.draw! : () => gl.render(scene, camera);
       // The composer turns autoClear off for good and its React wrapper turns it on around each
       // frame. Without it, leftover depth hides most of the scene and the bench reads too cheap.
       const { autoClear } = gl;

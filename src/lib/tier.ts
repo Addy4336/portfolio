@@ -5,26 +5,29 @@
  *   0  no WebGL at all: static backdrop (no WebGL, reduced motion, save-data, very weak GPU)
  *   1  light city: phones and integrated GPUs
  *   2  full city
- *   3  full city plus extras (higher DPR, contact shadows)
+ *   3  full city, sharper and busier
  * `?tier=N` in the URL forces a tier, for testing (1 to 3 still need WebGL2).
  */
 export type Tier = 0 | 1 | 2 | 3;
 
-export type TierResult = { tier: Tier; isMobile: boolean; reason: string };
+/** `gpu` is the graphics chip's own class, 0 to 3, when it was looked up. */
+export type TierResult = { tier: Tier; isMobile: boolean; reason: string; gpu?: number };
 
+/** `dpr` is the range of sharpness the governor moves in (see governor.ts). */
 export type Quality = {
   dpr: [number, number];
   agents: number;
   bloom: boolean;
-  antialias: boolean;
-  shadows: boolean;
 };
 
 export const QUALITY: Record<Exclude<Tier, 0>, Quality> = {
-  1: { dpr: [1, 1], agents: 24, bloom: false, antialias: false, shadows: false },
-  2: { dpr: [1, 1.5], agents: 60, bloom: true, antialias: false, shadows: false },
-  3: { dpr: [1, 2], agents: 120, bloom: true, antialias: true, shadows: true },
+  1: { dpr: [0.75, 1], agents: 24, bloom: false },
+  2: { dpr: [1, 1.5], agents: 60, bloom: true },
+  3: { dpr: [1, 2], agents: 120, bloom: true },
 };
+
+/** Phones pack 2 or 3 real pixels into each of the page's, so 1 looks blurry there. */
+export const PHONE_DPR: [number, number] = [0.75, 1.5];
 
 function clampTier(n: number): Tier {
   return Math.max(0, Math.min(3, Math.round(n))) as Tier;
@@ -70,5 +73,5 @@ export async function detectTier(): Promise<TierResult> {
   if (gpuMobile || (memory !== undefined && memory <= 4) || cores <= 4) {
     tier = Math.min(tier, 1) as Tier;
   }
-  return { tier, isMobile: gpuMobile, reason: `gpu tier ${gpuTier}` };
+  return { tier, isMobile: gpuMobile, reason: `gpu tier ${gpuTier}`, gpu: gpuTier };
 }

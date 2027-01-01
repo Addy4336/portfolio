@@ -146,6 +146,7 @@ function CityStage({ projects, children }: Props) {
               <Scene
                 tier={tier.tier}
                 isMobile={tier.isMobile}
+                gpu={tier.gpu}
                 projects={projects}
                 onReady={() => setReady(true)}
                 onContextLost={dropToStill}
