@@ -1,47 +1,36 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useState } from "react";
 
-type Props = { src: string; poster: string; caption?: string; aspect?: string };
+type Props = { src: string; poster: string; seconds?: number; title: string; aspect?: number };
 
-/**
- * A recorded demo: plays (muted, looping) while it is on screen and pauses
- * when it is not, never autoplays for people who prefer reduced motion, and
- * keeps normal controls so it can be paused or scrubbed.
- */
-export function DemoVideo({ src, poster, caption, aspect = "1904 / 880" }: Props) {
-  const video = useRef<HTMLVideoElement>(null);
+const start = (el: HTMLVideoElement | null) => {
+  el?.focus();
+  void el?.play().catch(() => {}); // the controls are there if the browser says no
+};
 
-  useEffect(() => {
-    const el = video.current;
-    if (!el || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    const io = new IntersectionObserver(
-      ([entry]) => {
-        if (entry.isIntersecting) void el.play().catch(() => {});
-        else el.pause();
-      },
-      { threshold: 0.5 },
-    );
-    io.observe(el);
-    return () => io.disconnect();
-  }, []);
+/** The demo's poster with a play button over it. The clip isn't in the page, so nothing of it downloads, until that is pressed. */
+export function DemoVideo({ src, poster, seconds, title, aspect = 1904 / 880 }: Props) {
+  const [playing, setPlaying] = useState(false);
+  const video = { src, poster, controls: true, playsInline: true, preload: "none", "aria-label": `${title} demo`, className: "absolute inset-0 size-full bg-void" } as const;
 
   return (
-    <figure className="my-8">
-      <video
-        ref={video}
-        className="w-full rounded-2xl border border-line bg-void"
-        style={{ aspectRatio: aspect }}
-        poster={poster}
-        muted
-        loop
-        playsInline
-        controls
-        preload="metadata"
-      >
-        <source src={src} type="video/mp4" />
-      </video>
-      {caption && <figcaption className="mt-3 text-sm leading-relaxed text-paper-dim">{caption}</figcaption>}
-    </figure>
+    <div className="relative" style={{ aspectRatio: aspect }}>
+      {/* eslint-disable-next-line @next/next/no-img-element -- static export, no image optimiser */}
+      <img data-hero-shot="" src={poster} alt="" className="absolute inset-0 size-full object-cover object-top" />
+      {playing ? (
+        <video {...video} ref={start} />
+      ) : (
+        <button type="button" onClick={() => setPlaying(true)} className="group absolute inset-0 flex cursor-pointer items-end p-3 focus-visible:-outline-offset-2">
+          <span className="inline-flex min-h-11 items-center gap-2 rounded-full border border-line bg-void/95 px-4 text-sm text-paper group-hover:border-paper/40">
+            <svg viewBox="0 0 10 12" width="10" height="12" fill="currentColor" aria-hidden><path d="M0 0l10 6-10 6z" /></svg>
+            Watch the demo{seconds && `, ${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, "0")}`}
+          </span>
+        </button>
+      )}
+      <noscript>
+        <video {...video} />
+      </noscript>
+    </div>
   );
 }

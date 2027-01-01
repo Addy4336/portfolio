@@ -49,10 +49,16 @@ export const projectSchema = z.object({
       /** Width ÷ height of `src`; defaults to the InterviewIQ recording's 1904 ÷ 880. */
       aspect: z.number().positive().optional(),
       caption: z.string().optional(),
+      /** Length of `src`, shown on its play button. */
+      seconds: z.number().int().positive().optional(),
     })
     .optional(),
   /** Path under /public, e.g. /projects/interviewiq/cover.webp */
   cover: z.string().startsWith("/").optional(),
+  /** What the cover shows, for the case study of a project without a video. */
+  coverAlt: z.string().min(1).optional(),
+  /** Width ÷ height of `cover`; the case study crops it to 16:9 without this. */
+  coverAspect: z.number().positive().optional(),
   /** Optional per-project colour for its sign and highlights. */
   accent: z
     .string()
