@@ -25,7 +25,7 @@ await withChrome({ args: ["--hide-scrollbars"] }, async ({ send, evaluate }) => 
   const focused = () => evaluate("document.activeElement.innerText.trim().split(/\\s+/)[0]");
 
   for (const [w, h] of [[390, 844], [360, 740]]) {
-    for (const id of ["studio", "estate", "lab", "exchange"]) {
+    for (const id of ["studio", "estate", "lab", "exchange", "park"]) {
       await open(w, h, true);
       // state of the section, its card and the text behind "More"
       const state = () => evaluate(`(() => {
@@ -81,11 +81,11 @@ await withChrome({ args: ["--hide-scrollbars"] }, async ({ send, evaluate }) => 
   await open(1440, 900, false);
   const d = await evaluate(`({ more: [...document.querySelectorAll("article summary")].some((e) => e.getClientRects().length),
     details: [...document.querySelectorAll('article [aria-label="Stack"]')].filter((e) => e.getClientRects().length).length })`);
-  report("desktop shows everything", { "no More control": !d.more, "all details": d.details === 4 }, d);
+  report("desktop shows everything", { "no More control": !d.more, "all details": d.details === 5 }, d);
 
   // A small laptop: each case file, tab included, sits clear of the header and the bottom edge.
   await open(1258, 581, false);
-  const gaps = await evaluate(`["studio", "estate", "lab", "exchange"].map((id) => { const s = document.getElementById("district-" + id);
+  const gaps = await evaluate(`["studio", "estate", "lab", "exchange", "park"].map((id) => { const s = document.getElementById("district-" + id);
     window.scrollTo({ top: s.offsetTop + s.offsetParent.getBoundingClientRect().top + scrollY + 40, behavior: "instant" });
     const r = s.querySelector("article").getBoundingClientRect(); return [r.top - document.querySelector("header").getBoundingClientRect().bottom, innerHeight - r.bottom].map(Math.round); })`);
   report("case files fit 1258x581", { fits: gaps.flat().every((g) => g >= 0) }, gaps);

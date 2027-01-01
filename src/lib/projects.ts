@@ -42,6 +42,9 @@ export function getProjects(): Project[] {
   return cache;
 }
 
+/** The work itself, without the city it is shown in: for counts and for the 30-second page. */
+export const getWork = () => getProjects().filter((p) => p.district !== "park");
+
 export function getProject(slug: string): Project | undefined {
   return getProjects().find((p) => p.slug === slug);
 }

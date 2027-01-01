@@ -412,6 +412,27 @@ html:is([data-fx*="star"], [data-fx*="all"]) .star-border > i::before {
   color: var(--paper-dim);
   white-space: pre;
 }
+.prose-city table {
+  width: 100%;
+  margin: 0 0 1.5rem;
+  border-collapse: collapse;
+  font-size: 0.95rem;
+  line-height: 1.5;
+  font-variant-numeric: tabular-nums;
+}
+.prose-city th,
+.prose-city td {
+  padding: 0.6rem 0.75rem 0.6rem 0;
+  border-bottom: 1px solid var(--line);
+  text-align: left;
+  vertical-align: top;
+}
+.prose-city th {
+  font-weight: 500;
+}
+.prose-city td:last-child {
+  color: var(--paper);
+}
 
 @media (prefers-reduced-motion: reduce) {
   *,

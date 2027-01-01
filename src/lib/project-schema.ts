@@ -17,8 +17,8 @@ export const projectSchema = z.object({
   progressNote: z.string().min(1).optional(),
   /** One checkable fact, shown on the 30-second page. */
   proof: z.string().min(1),
-  /** The project's own corner of the city. `auto` takes the next free one. */
-  district: z.enum(["studio", "estate", "lab", "exchange", "auto"]).default("auto"),
+  /** The project's own corner of the city. `auto` takes the next free one of the four blocks. */
+  district: z.enum(["studio", "estate", "lab", "exchange", "park", "auto"]).default("auto"),
   year: z.number().int().min(2000).max(2100),
   role: z.string().min(1),
   stack: z.array(z.string().min(1)).min(1),

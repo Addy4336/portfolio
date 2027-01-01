@@ -3,22 +3,23 @@
 import { useFrame, useThree } from "@react-three/fiber";
 import { useEffect, useMemo, useRef } from "react";
 import { Box3, Mesh, MeshBasicMaterial, Raycaster, RingGeometry, Vector2, Vector3 } from "three";
-import { type CityProject, type DistrictId } from "@/lib/districts";
+import { type CityProject } from "@/lib/districts";
 import { hoverState, type CityTarget } from "@/lib/hover-state";
 import { isCityTarget, listenToPointer, pointerState } from "@/lib/pointer-state";
 import { BOOKING_EVENT, VILLA_TOGGLE_EVENT } from "@/lib/estate-state";
 import { EXCHANGE_CALL_EVENT } from "@/lib/exchange-state";
 import { LAB_ASOF_EVENT } from "@/lib/lab-state";
+import { PARK_REBUILD_EVENT } from "@/lib/park-state";
 import { STUDIO_ASK_EVENT } from "@/lib/studio-state";
 import { WAVE_EVENT } from "@/lib/voice-state";
 import { ASK_EVENT, GO_EVENT, type GoDetail } from "@/lib/city-command";
 import { site } from "@content/site";
 import { ADI_POSITION } from "./city/Character";
-import { OFFCLOCK_CENTRE } from "./city/OffClock";
 import { bookingLocal, ESTATE_PORTAL_LOCAL, VILLA_LOCAL } from "./city/EstateLive";
 import { callCardLocal, EXCHANGE_PORTAL_LOCAL, PHONE_LOCAL } from "./city/ExchangeLive";
 import { LAB_RAIL_LOCAL, labCardLocal, labPortalLocal } from "./city/LabLive";
-import { blockCentre, districtToWorld, TOWER } from "./city/layout";
+import { blockCentre, districtToWorld, PARK, TOWER, type BlockId } from "./city/layout";
+import { MODEL_LOCAL } from "./city/Park";
 import { ALEX_LOCAL, studioToWorld } from "./city/StudioExtras";
 import { boot } from "./boot";
 import { flightState, flyTo } from "./flight";
@@ -27,7 +28,7 @@ import { palette } from "./palette";
 import { hiddenCards } from "./signs/SignAtlas";
 
 /** `small` targets sit inside a bigger one (the portal in the Studio, Adi on the plaza) and win whenever the ray touches them. */
-type Target = CityTarget & { box: Box3; half: number; action?: "wave" | "ask" | "villa" | "book" | "asof" | "call" | "tower"; href?: string; small?: true; ringY?: number; noRing?: true };
+type Target = CityTarget & { box: Box3; half: number; action?: "wave" | "ask" | "villa" | "book" | "asof" | "call" | "rebuild" | "tower"; href?: string; small?: true; ringY?: number; noRing?: true };
 
 const box = (cx: number, cy: number, cz: number, hx: number, hy: number, hz: number) =>
   new Box3(new Vector3(cx - hx, cy - hy, cz - hz), new Vector3(cx + hx, cy + hy, cz + hz));
@@ -44,7 +45,7 @@ function buildTargets(projects: CityProject[], portrait: boolean): Target[] {
   const out: Target[] = [];
   for (const p of projects) {
     const id = p.district;
-    const [x, z] = blockCentre(id);
+    const [x, z] = id === "park" ? [PARK.x, PARK.z] : blockCentre(id);
     out.push({
       id,
       title: p.title,
@@ -54,9 +55,8 @@ function buildTargets(projects: CityProject[], portrait: boolean): Target[] {
       half: 1.6,
     });
   }
-  // the Studio's "try it live" gate (see StudioPortal), turned like its district
   // each live district's "try it live" gate (see LivePortal), turned like its district
-  const portals: { district: DistrictId; local: [number, number, number] }[] = [
+  const portals: { district: BlockId; local: [number, number, number] }[] = [
     { district: "studio", local: [portrait ? 1 : -1, 0.26, -1.15] },
     { district: "estate", local: [ESTATE_PORTAL_LOCAL[0], 0.26, ESTATE_PORTAL_LOCAL[2]] },
     { district: "lab", local: [labPortalLocal(portrait)[0], 0.26, labPortalLocal(portrait)[2]] },
@@ -151,6 +151,19 @@ function buildTargets(projects: CityProject[], portrait: boolean): Target[] {
       noRing: true,
     });
   }
+  if (projects.some((p) => p.district === "park")) {
+    const [mx, my, mz] = MODEL_LOCAL;
+    out.push({
+      id: "park-model",
+      title: "The city, at a tenth of the size",
+      hint: "Click to build it again",
+      action: "rebuild",
+      small: true,
+      box: box(PARK.x + mx, PARK.y + my + 0.22, PARK.z + mz, 0.78, 0.26, 0.78),
+      half: 0.7,
+      ringY: PARK.y + my + 0.02,
+    });
+  }
   // Alex, the interviewer, once the Studio has its interview set
   if (projects.some((p) => p.district === "studio" && p.screen)) {
     const alex = studioToWorld(ALEX_LOCAL);
@@ -207,17 +220,6 @@ function buildTargets(projects: CityProject[], portrait: boolean): Target[] {
     box: box(ax, 0.3, az, 0.2, 0.32, 0.2),
     half: 0.16,
   });
-  if (site.offClock.length) {
-    const [ox, , oz] = OFFCLOCK_CENTRE;
-    out.push({
-      id: "offclock",
-      title: "Off the clock",
-      hint: "Visit the park",
-      flyTo: "offclock",
-      box: box(ox, 0.8, oz, 1.5, 0.8, 1.5),
-      half: 1.5,
-    });
-  }
   return out;
 }
 
@@ -317,6 +319,7 @@ export function CityPicker({ projects }: { projects: CityProject[] }) {
       else if (hit.action === "book") window.dispatchEvent(new Event(BOOKING_EVENT));
       else if (hit.action === "asof") window.dispatchEvent(new Event(LAB_ASOF_EVENT));
       else if (hit.action === "call") window.dispatchEvent(new Event(EXCHANGE_CALL_EVENT));
+      else if (hit.action === "rebuild") window.dispatchEvent(new Event(PARK_REBUILD_EVENT));
       else if (hit.action === "tower") window.dispatchEvent(new CustomEvent(ASK_EVENT, { detail: hit.hint }));
       else if (hit.action === "wave") window.dispatchEvent(new Event(WAVE_EVENT));
       else if (hit.flyTo) flyTo(hit.flyTo);

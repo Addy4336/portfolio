@@ -112,12 +112,6 @@ export const site = {
   /** Shown under the availability line in Contact. */
   location: "Ahmedabad, open to remote",
   joining: "Available to join immediately",
-  /**
-   * Off the clock: a few things outside engineering, shown as lit signs on a
-   * little island next to the city. Leave the list empty to hide the section.
-   * `note` is one short line.
-   */
-  offClock: [] as { title: string; note: string }[],
   /** Public contact email. Leave empty to hide the email button. */
   email: "adityamishra7990@gmail.com" as string,
   /** Path under /public, e.g. "/resume.pdf". Leave empty to hide. */

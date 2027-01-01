@@ -40,6 +40,12 @@ function districtShot(cx: number, cz: number, lift: number, textSide: "left" | "
   };
 }
 
+/** From beyond the park island (Park.tsx), on the line through the model's tower and HQ: the model in front, the real city behind it. */
+const PARK_SHOT: CameraShot = {
+  desktop: { position: [-16.2, 2.6, -4.26], target: [-10.6, 1.72, -2.79], fov: 45, frame: [-0.2, 0.02] },
+  mobile: { position: [-18.4, 3.7, -4.84], target: [-10.6, 1.5, -2.79], fov: 44, frame: [0, 0.2] },
+};
+
 export const CAMERA_KEYS = {
   hero: {
     desktop: { position: [17, 13, 18], target: [0, 1, 0], fov: 30, frame: [-0.34, 0.02] },
@@ -59,11 +65,7 @@ export const CAMERA_KEYS = {
   "district-estate": districtShot(-4, -4, 0.1, "right", 0.19),
   "district-lab": districtShot(4, 4, 0.5, "left", 0.19),
   "district-exchange": districtShot(-4, 4, 0, "right", 0.19),
-  // The little park island west of the city (OffClock.tsx), text on the left.
-  offclock: {
-    desktop: { position: [-7.6, 2.9, 1.6], target: [-11, 0.75, -3], fov: 40, frame: [-0.2, 0.02] },
-    mobile: { position: [-6.8, 4.2, 3.2], target: [-11, 0.7, -3], fov: 46, frame: [0, 0.27] },
-  },
+  "district-park": PARK_SHOT,
   // From beyond the radio tower (RadioTower.tsx), looking back: the tower beside the text, the city behind it.
   contact: {
     desktop: { position: [-3.4, 4.2, -27], target: [2.5, 4.2, -13], fov: 38, frame: [-0.15, 0.02] },
@@ -74,6 +76,7 @@ export const CAMERA_KEYS = {
   "work-estate": districtShot(-4, -4, 0.1, "left"),
   "work-lab": districtShot(4, 4, 0.5, "left"),
   "work-exchange": districtShot(-4, 4, 0, "left"),
+  "work-park": PARK_SHOT,
 } satisfies Record<string, CameraShot>;
 
 /** Which of the two shots the camera is using, set by CameraRig on every frame. Tablets and phones held sideways use the phone ones. */

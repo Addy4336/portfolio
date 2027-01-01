@@ -12,7 +12,8 @@ const studio: Intent = { kind: "go", key: "district-studio" };
 const estate: Intent = { kind: "go", key: "district-estate" };
 const lab: Intent = { kind: "go", key: "district-lab" };
 const exchange: Intent = { kind: "go", key: "district-exchange" };
-const act = (action: "wave" | "ask" | "villa" | "shut" | "book" | "asof" | "call"): Intent => ({ kind: "act", action });
+const park: Intent = { kind: "go", key: "district-park" };
+const act = (action: "wave" | "ask" | "villa" | "shut" | "book" | "asof" | "call" | "rebuild"): Intent => ({ kind: "act", action });
 const answer = (id: "work" | "location" | "pay" | Broadcast["id"]): Intent => ({ kind: "answer", id });
 const open = (target: "resume" | "email" | "quick" | "experience" | "work"): Intent => ({ kind: "open", target });
 
@@ -32,6 +33,10 @@ const PHRASES: [string, Intent][] = [
   ["show me VaaniDesk", exchange],
   ["the phone receptionist", exchange],
   ["the call exchange", exchange],
+  ["show me this city", park],
+  ["the miniature park", park],
+  ["go to the model", park],
+  ["build the city again", act("rebuild")],
   ["side projects", open("work")],
   ["how do you build", { kind: "go", key: "pipeline" }],
   ["show me the stations", { kind: "go", key: "pipeline" }],

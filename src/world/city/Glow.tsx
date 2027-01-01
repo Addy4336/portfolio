@@ -25,8 +25,7 @@ import { ESTATE_PORTAL_LOCAL } from "./EstateLive";
 import { EXCHANGE_PORTAL_LOCAL, EXCHANGE_SIGN_Y } from "./ExchangeLive";
 import { HQ_TOP } from "./HQ";
 import { labPortalLocal } from "./LabLive";
-import { districtToWorld, type BlockId } from "./layout";
-import { OFFCLOCK_CENTRE } from "./OffClock";
+import { districtToWorld, PARK, type BlockId } from "./layout";
 import { STATIONS } from "./route";
 
 type Light = {
@@ -46,7 +45,7 @@ function cityLights(projects: CityProject[], portrait: boolean): Light[] {
   const at = (id: BlockId, local: [number, number, number]) => districtToWorld(id, local).toArray() as [number, number, number];
   const live = (id: string) => projects.some((p) => p.district === id && p.live);
   const side = portrait ? 1 : -1;
-  const [px, py, pz] = OFFCLOCK_CENTRE;
+  const { x: px, y: py, z: pz } = PARK;
   const gate = (id: BlockId, [x, y, z]: [number, number, number]): Light[] =>
     live(id) ? [{ at: at(id, [x, y + 0.26, z]), size: [1.5, 1.5], color: palette.violet, strength: 0.4, block: id }] : [];
   const name = (id: BlockId, y: number, z = 0): Light => ({ at: at(id, [0, y, z]), size: [2.8, 1.3], color: palette.signal, strength: 0.16, kind: "sign" });
@@ -77,7 +76,7 @@ function cityLights(projects: CityProject[], portrait: boolean): Light[] {
     { at: [STATIONS.voice[0], 0.8, STATIONS.voice[1]], size: [1.6, 1.9], color: palette.signal, strength: 0.18, block: "west" },
     { at: [STATIONS.ear[0], 1.3, STATIONS.ear[1]], size: [1.2, 1.2], color: palette.signal, strength: 0.25, block: "north" },
     // the park's lamp and fairy lights
-    { at: [px + 0.85, py + 0.87, pz - 0.25], size: [1.7, 1.7], color: WARM, strength: 0.55 },
+    { at: [px + PARK.lamp[0], py + PARK.lamp[1], pz + PARK.lamp[2]], size: [1.7, 1.7], color: WARM, strength: 0.55 },
     { at: [px - 0.55, py + 0.7, pz - 0.35], size: [1.7, 1.5], color: WARM, strength: 0.28 },
   ];
 }

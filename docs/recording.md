@@ -68,6 +68,7 @@ The words live in `content/tower.ts`. If you say something different, change the
 | `to-estate.mp3` | Flying you to the Estate. |
 | `to-lab.mp3` | Flying you to the Lab. |
 | `to-exchange.mp3` | Flying you to the Call Exchange. |
+| `to-park.mp3` | Flying you to the Miniature Park. |
 | `villa.mp3` | Lifting the roof. Look inside. |
 | `shut.mp3` | The villa's roof is back on. |
 | `wave.mp3` | Adi waves back. |
@@ -75,5 +76,6 @@ The words live in `content/tower.ts`. If you say something different, change the
 | `call.mp3` | The clinic's phone is ringing. VaaniDesk picks up. |
 | `book.mp3` | Trying the villa's dates. Ask twice and the second booking is refused. |
 | `asof.mp3` | Asking about another date. The rule's answer changes with it. |
+| `rebuild.mp3` | Building the model again, block by block, in the order the city did. |
 | `stopped.mp3` | The flight was stopped, so I left it there. |
 | `unknown.mp3` | I can't do that one yet. Try one of these. |

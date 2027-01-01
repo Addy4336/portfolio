@@ -1,13 +1,14 @@
 import type { Project } from "./project-schema";
 
-/** The four corner blocks that hold projects. */
-export type DistrictId = "studio" | "estate" | "lab" | "exchange";
+/** A project's own place: one of the four corner blocks, or the park island, where this city's own model stands. */
+export type DistrictId = "studio" | "estate" | "lab" | "exchange" | "park";
 
 export const DISTRICT_NAMES: Record<DistrictId, string> = {
   studio: "Interview Studio",
   estate: "Estate Quarter",
   lab: "Research Lab",
   exchange: "Call Exchange",
+  park: "Miniature Park",
 };
 
 /** What the 3D city needs to know about a project (serialisable, no MDX). */
@@ -22,11 +23,12 @@ export type CityProject = Pick<
   screen?: { poster: string; board: string };
 };
 
-const DISTRICTS = Object.keys(DISTRICT_NAMES) as DistrictId[];
+/** What `auto` picks from: the park is only given by name. */
+const BLOCKS = (Object.keys(DISTRICT_NAMES) as DistrictId[]).filter((d) => d !== "park");
 
 /**
  * Gives every project its own district: the one it asks for, or with `auto`
- * the next free one. The city has four, so a fifth project stops the build.
+ * the next free block. There are four, so one project too many stops the build.
  */
 export function assignDistricts(projects: Project[]): CityProject[] {
   // Named districts first, so an `auto` project never takes one.
@@ -37,8 +39,8 @@ export function assignDistricts(projects: Project[]): CityProject[] {
     taken.add(district);
   }
   return projects.map((p) => {
-    const district = p.district === "auto" ? DISTRICTS.find((d) => !taken.has(d)) : p.district;
-    if (!district) throw new Error(`content/projects/${p.slug}.mdx: all ${DISTRICTS.length} districts are taken`);
+    const district = p.district === "auto" ? BLOCKS.find((d) => !taken.has(d)) : p.district;
+    if (!district) throw new Error(`content/projects/${p.slug}.mdx: all ${BLOCKS.length} blocks are taken`);
     taken.add(district);
     return {
       slug: p.slug,

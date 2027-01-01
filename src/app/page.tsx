@@ -3,10 +3,9 @@ import { join } from "node:path";
 import { site } from "@content/site";
 import { CommandBarSlot } from "@/components/CommandBarSlot";
 import { assignDistricts } from "@/lib/districts";
-import { getProjects } from "@/lib/projects";
+import { getProjects, getWork } from "@/lib/projects";
 import type { Project } from "@/lib/project-schema";
 import { Contact } from "@/sections/Contact";
-import { OffClock } from "@/sections/OffClock";
 import { Work } from "@/sections/Work";
 import { About } from "@/sections/About";
 import { Readouts, type Readout } from "@/sections/Readouts";
@@ -43,15 +42,14 @@ export default function Home() {
   const city = assignDistricts(projects);
   return (
     <main>
-      <Hero projects={projects} />
+      <Hero projects={getWork()} />
       <About story={site.story}>
-        <Readouts readouts={readoutsFor(projects)} />
+        <Readouts readouts={readoutsFor(getWork())} />
       </About>
       <Experience jobs={site.experience} schools={site.education} />
       <Pipeline stages={site.pipeline} />
       <Toolbox tools={site.toolbox} />
       <Work projects={projects} city={city} />
-      <OffClock items={site.offClock} />
       <Contact
         name={site.name}
         availability={site.availability}

@@ -8,9 +8,9 @@ describe("the sign atlas", () => {
   it("fits a full city without overlaps: every sign, plate, card and kiosk", () => {
     const shelves = createShelves(2048, 2048);
     const sizes: [number, number][] = [
-      ...Array<[number, number]>(22).fill([512, 160]), // names, gates, nine kiosks, four park signs
+      ...Array<[number, number]>(19).fill([512, 160]), // names, gates, nine kiosks, the park's name
       ...Array<[number, number]>(4).fill([512, 192]), // name plates
-      [512, 300], [512, 320], [512, 330], [512, 330], [1024, 196], [512, 340], // cards
+      [512, 300], [512, 300], [512, 320], [512, 330], [512, 330], [1024, 196], [512, 340], // cards
       ...Array<[number, number]>(3).fill([256, 96]), // language tags
     ];
     const spots = sizes.map(([w, h]) => shelves.take(w, h));

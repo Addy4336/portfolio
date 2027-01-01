@@ -27,8 +27,8 @@ describe("the waking city", () => {
     expect(wakeState.lab).toBe(0);
   });
   it("wakes every block by the end of the page, whatever is on it", () => {
-    const seen = new Set(Object.keys(CAMERA_KEYS).filter((key) => key !== "contact").flatMap(blocksOf));
-    expect(blocksOf("contact")).toEqual(BLOCK_IDS);
+    const seen = new Set(Object.keys(CAMERA_KEYS).filter((key) => key !== "contact" && !key.endsWith("-park")).flatMap(blocksOf));
+    for (const view of ["contact", "district-park", "work-park"]) expect(blocksOf(view)).toEqual(BLOCK_IDS);
     expect([...seen].sort()).toEqual(BLOCK_IDS.filter((id) => id !== "hq").sort());
   });
   it("is awake at once with reduced motion", () => {

@@ -8,6 +8,7 @@ import type { CityProject } from "./districts";
 import { BOOKING_EVENT, VILLA_TOGGLE_EVENT } from "./estate-state";
 import { EXCHANGE_CALL_EVENT } from "./exchange-state";
 import { LAB_ASOF_EVENT } from "./lab-state";
+import { PARK_REBUILD_EVENT } from "./park-state";
 import { STUDIO_ASK_EVENT } from "./studio-state";
 import { WAVE_EVENT } from "./voice-state";
 
@@ -19,6 +20,7 @@ const ACTION_EVENT: Record<Action, () => Event> = {
   book: () => new Event(BOOKING_EVENT),
   asof: () => new Event(LAB_ASOF_EVENT),
   call: () => new Event(EXCHANGE_CALL_EVENT),
+  rebuild: () => new Event(PARK_REBUILD_EVENT),
 };
 
 /** What the last command did. `times` are measured, in milliseconds, in the order of the four stations. */

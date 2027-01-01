@@ -32,7 +32,7 @@ summary: Two or three sentences for the panel on the home page.
 status: live            # live | building | research | idea
 progress: 1             # 0–1; low values show the building under scaffolding
 proof: One checkable fact, for the 30-second page.
-district: auto          # studio | estate | lab | exchange | auto; one project each
+district: auto          # studio | estate | lab | exchange | auto; one project each (park is this site itself)
 year: 2026
 role: Solo build
 stack: [Python, FastAPI]
@@ -87,7 +87,7 @@ SHOTS=og,still-desktop,still-phone node scripts/shoot.mjs    # re-render share i
 
 ## Edit your details
 
-Name, headline, story, pipeline stages, toolbox, hobbies, email, links and the deployed
+Name, headline, story, pipeline stages, toolbox, email, links and the deployed
 URL all live in `content/site.ts`. Empty fields simply don't render.
 
 ## Credits

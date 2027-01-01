@@ -13,9 +13,10 @@ const TEXT_SIDE: Record<DistrictId, "left" | "right"> = {
   estate: "right",
   lab: "left",
   exchange: "right",
+  park: "left",
 };
 
-const DISTRICT_ORDER: DistrictId[] = ["studio", "estate", "lab", "exchange"];
+const DISTRICT_ORDER: DistrictId[] = ["studio", "estate", "lab", "exchange", "park"];
 
 function Status({ project }: { project: Project }) {
   return (

@@ -17,6 +17,9 @@ export const ISLAND_HALF = 7.4;
 /** The radio tower's own rock, north of the island and outside every flight (see flight.test.ts). `top` is the light, in world height. */
 export const TOWER = { x: 2.5, z: -13.4, base: 0.2, half: 1.3, top: 6.6 };
 
+/** The park island west of the city, where the city's own model stands. `y` is its lawn; the lamp's light is `lamp` from there. */
+export const PARK = { x: -11, y: 0.35, z: -3, halfW: 1.7, halfD: 1.5, lamp: [0.5, 1.15, -0.65] as [number, number, number] };
+
 export type BlockId = "hq" | "studio" | "estate" | "lab" | "exchange" | "north" | "east" | "south" | "west";
 
 /** Block centres in block coordinates (−1, 0, 1) → id. z− is "north" (far from the default camera). */

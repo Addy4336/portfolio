@@ -7,8 +7,7 @@ import { boot } from "../boot";
 import { palette } from "../palette";
 import { EXCHANGE_SIGN_Y } from "./ExchangeLive";
 import { FxMesh, SOFT_LIGHT } from "./Glow";
-import { districtToWorld } from "./layout";
-import { OFFCLOCK_CENTRE } from "./OffClock";
+import { districtToWorld, PARK } from "./layout";
 
 /** Distances from the city's centre, away from the camera: behind HQ, between the rows, in front of it. */
 const LAYERS = [5.2, 1.9, -2];
@@ -66,13 +65,13 @@ function Haze() {
 const CONES = (() => {
   const under = (id: "studio" | "estate" | "lab" | "exchange", y: number, z: number, h: number) =>
     [...districtToWorld(id, [0, y, z]).toArray(), h, 1.05];
-  const [px, py, pz] = OFFCLOCK_CENTRE;
+  const { x: px, y: py, z: pz } = PARK;
   return [
     under("studio", 2.05, 0, 2),
     under("estate", 2.05, 0.2, 2),
     under("lab", 2.25, 0.3, 2.2),
     under("exchange", EXCHANGE_SIGN_Y - 0.2, 0.1, 2),
-    [px + 0.85, py + 0.87, pz - 0.25, 0.85, 0.6],
+    [px + PARK.lamp[0], py + PARK.lamp[1], pz + PARK.lamp[2], PARK.lamp[1], 0.6],
   ];
 })();
 

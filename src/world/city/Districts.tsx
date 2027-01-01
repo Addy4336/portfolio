@@ -42,7 +42,7 @@ function useMats() {
 type Mats = ReturnType<typeof useMats>;
 
 /** Places a district at its block, turned so local −z faces out of the city (towards its camera). */
-function DistrictFrame({ id, children }: { id: DistrictId; children: React.ReactNode }) {
+function DistrictFrame({ id, children }: { id: Exclude<DistrictId, "park">; children: React.ReactNode }) {
   const [x, z] = blockCentre(id);
   return (
     <group position={[x, 0, z]} rotation-y={Math.atan2(-x, -z)}>
@@ -300,7 +300,7 @@ function Lab({ project, mats }: { project?: CityProject; mats: Mats }) {
   );
 }
 
-/** All four project districts, filled from the project files. */
+/** The four corner districts, filled from the project files. The fifth is the park island (Park.tsx). */
 export function Districts({ projects }: { projects: CityProject[] }) {
   const mats = useMats();
   const root = useRef<Group>(null);

@@ -20,8 +20,7 @@ import { Character } from "./city/Character";
 import { Districts } from "./city/Districts";
 import { Flare } from "./city/Flare";
 import { Glow } from "./city/Glow";
-import { OffClock } from "./city/OffClock";
-import { site } from "@content/site";
+import { Park } from "./city/Park";
 import type { CityProject } from "@/lib/districts";
 import { Ground } from "./city/Ground";
 import { HQ, hqBuildings } from "./city/HQ";
@@ -216,7 +215,7 @@ function City({
       {stage >= 2 && <group name="districts"><Districts projects={projects} /></group>}
       {stage >= 3 && (
         <>
-          <group name="offclock"><OffClock items={site.offClock} /></group>
+          <group name="park"><Park project={projects.find((p) => p.district === "park")} buildings={buildings} /></group>
           <group name="tower"><RadioTower /></group>
           <group name="flare"><Flare /><Arrival /></group>
           <group name="looks"><Glow projects={projects} bloom={bloom} still={still} /><Air /></group>

@@ -11,7 +11,7 @@ export type Intent =
   | { kind: "open"; target: "resume" | "email" | "quick" | "experience" | "work" }
   | { kind: "unknown"; suggestions: readonly string[] };
 
-export type Action = "wave" | "ask" | "villa" | "shut" | "book" | "asof" | "call";
+export type Action = "wave" | "ask" | "villa" | "shut" | "book" | "asof" | "call" | "rebuild";
 
 export const CHIPS = ["Show me the interview project", "Wave at Adi", "Is he open to work?"] as const;
 
@@ -24,6 +24,7 @@ export const ACTION_PLACE: Record<Action, CameraKeyName> = {
   book: "district-estate",
   asof: "district-lab",
   call: "district-exchange",
+  rebuild: "district-park",
 };
 
 /** Ways to say each project beyond its title, with what speech recognition tends to hear instead. */
@@ -32,6 +33,7 @@ const PROJECT_WORDS: Record<string, string[]> = {
   nexstate: ["next state", "nexus state", "necks state", "next estate", "rentals", "rental platform", "estate", "villa", "home tour", "house tour", "location villa"],
   policydrift: ["policy draft", "policy rift", "police drift", "policy trip", "research", "lab"],
   vaanidesk: ["vani desk", "vanity desk", "wani desk", "funny desk", "receptionist", "phone agent", "exchange"],
+  "this-city": ["miniature", "miniature city", "model", "city model", "model city", "tiny city", "mini city", "park", "this site", "this website"],
 };
 
 const FIXED: [Intent, string[]][] = [
@@ -46,6 +48,7 @@ const FIXED: [Intent, string[]][] = [
   [{ kind: "act", action: "book" }, ["book villa", "reserve villa", "book demo villa"]],
   [{ kind: "act", action: "asof" }, ["another date", "different date", "change date", "older rule", "other rule"]],
   [{ kind: "act", action: "call" }, ["ring phone", "ring clinic", "call clinic", "call receptionist", "call vaani desk", "call vani desk", "answer phone", "pick up phone"]],
+  [{ kind: "act", action: "rebuild" }, ["build again", "rebuild", "build city again", "build model again", "rebuild city", "rebuild model"]],
   [{ kind: "answer", id: "work" }, ["open to work", "he available", "you available", "adi available", "aditya available", "available hire", "available work", "looking for job", "looking for work", "hire him", "hire you", "hire adi"]],
   [{ kind: "answer", id: "location" }, ["where based", "where he live", "where you live", "his location", "your location", "adi location", "remote"]],
   [{ kind: "answer", id: "pay" }, ["salary", "notice period", "compensation", "ctc", "how much he cost"]],

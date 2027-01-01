@@ -37,7 +37,7 @@ function measureSections(): Section[] {
 }
 
 /** Shots far enough apart that a straight line between them would cut through the city. */
-const isPlace = (key: string) => key.startsWith("district-") || key === "offclock" || key === "contact";
+const isPlace = (key: string) => key.startsWith("district-") || key === "contact";
 
 function endFlight(landed: boolean) {
   flightState.active = false;

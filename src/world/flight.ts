@@ -40,7 +40,7 @@ export function flightCurve(from: CameraKey, to: CameraKey): CatmullRomCurve3 {
   const ra = Math.hypot(ax, az);
   const rb = Math.hypot(bx, bz);
   // A long hop between two low shots needs the most height; a dive already has it.
-  const lift = Math.max(0, Math.hypot(bx - ax, bz - az) * 0.25 - Math.abs(by - ay) * 0.25);
+  const lift = Math.max(0, Math.hypot(bx - ax, bz - az) * 0.29 - Math.abs(by - ay) * 0.25);
   const steps = 10;
   const points = Array.from({ length: steps + 1 }, (_, i) => {
     const u = i / steps;

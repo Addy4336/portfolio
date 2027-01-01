@@ -92,7 +92,7 @@ export const broadcasts: readonly Broadcast[] = [
     question: "How was this city built?",
     answer:
       "It's 3D, drawn in code, and it runs in your browser. Every project gets its own district. When you ask the city for something, it matches your words against a fixed list. There's no AI model behind it.",
-    flyTo: "hero",
+    flyTo: "district-park",
   },
 ];
 
@@ -106,6 +106,7 @@ export const replies = {
   "to-estate": "Flying you to the Estate.",
   "to-lab": "Flying you to the Lab.",
   "to-exchange": "Flying you to the Call Exchange.",
+  "to-park": "Flying you to the Miniature Park.",
   villa: "Lifting the roof. Look inside.",
   shut: "The villa's roof is back on.",
   wave: "Adi waves back.",
@@ -113,6 +114,7 @@ export const replies = {
   call: "The clinic's phone is ringing. VaaniDesk picks up.",
   book: "Trying the villa's dates. Ask twice and the second booking is refused.",
   asof: "Asking about another date. The rule's answer changes with it.",
+  rebuild: "Building the model again, block by block, in the order the city did.",
   stopped: "The flight was stopped, so I left it there.",
   unknown: "I can't do that one yet. Try one of these.",
 } as const;

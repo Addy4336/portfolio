@@ -11,8 +11,7 @@ const WAKE_SECONDS = 1.2;
 /** The blocks a page section shows, by its `data-cam` name. */
 export function blocksOf(section: string): BlockId[] {
   if (section === "pipeline") return STATION_BLOCKS;
-  if (section === "offclock") return ["west"];
-  if (section === "contact") return BLOCK_IDS;
+  if (section === "contact" || section.endsWith("-park")) return BLOCK_IDS; // both look at the whole city
   const district = section.replace(/^(district|work)-/, "") as BlockId;
   return district in BLOCKS ? [district] : [];
 }

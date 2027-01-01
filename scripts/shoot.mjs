@@ -83,7 +83,7 @@ const ALL = [
   { name: "work-iq-body-desktop", path: "/work/interviewiq/?tier=2", device: desktop, scroll: 1100, wait: 6000 },
   { name: "work-research-desktop", path: "/work/policydrift/?tier=2", device: desktop, scroll: null, wait: 6000 },
   { name: "work-iq-phone", path: "/work/interviewiq/?tier=1", device: phone, scroll: null, wait: 6000 },
-  { name: "offclock-desktop", path: "/?tier=2", device: desktop, scroll: ["off-the-clock", 0.3], wait: 6000 },
+  { name: "park-desktop", path: "/?tier=2", device: desktop, scroll: ["cam:district-park", 0.3], wait: 6000 },
   { name: "contact-desktop", path: "/?tier=2", device: desktop, scroll: ["contact", 0.05], wait: 6000 },
   { name: "flare-desktop", path: "/?tier=2", device: desktop, scroll: ["contact", 0.05], wait: 6000, eval: "window.dispatchEvent(new Event('city:flare'))", after: 1300 },
   { name: "contact-phone", path: "/?tier=1", device: phone, scroll: ["contact", 0.05], wait: 6000 },
@@ -92,6 +92,8 @@ const ALL = [
   { name: "og", path: "/?tier=2", device: og, scroll: null, wait: 7000, still: { file: "public/og.jpg", format: "jpeg", quality: 88, keepHtml: true } },
   { name: "still-desktop", path: "/?tier=2&fx=wake", device: desktop, scroll: null, wait: 7000, still: { file: "public/stills/city-desktop.webp", format: "webp", quality: 80 } },
   { name: "still-phone", path: "/?tier=2&fx=wake", device: phone, scroll: null, wait: 7000, still: { file: "public/stills/city-phone.webp", format: "webp", quality: 78 } },
+  // This city's own case-study picture: the wide view keeps the model clear of where the page's card would be, then the card's side is cut off.
+  { name: "cover-park", path: "/?tier=2&fx=wake", device: { width: 2400, height: 900, mobile: false, scale: 1 }, scroll: ["cam:district-park", 0.05], settle: 5000, wait: 7000, still: { file: "public/projects/this-city/cover.jpg", format: "jpeg", quality: 84, clip: { x: 980, y: 52, width: 1280, height: 720, scale: 1 } } },
   // Performance: renders 120 frames back to back via the ?bench hook and prints the result.
   { name: "bench-t1", path: "/?tier=1&bench", device: desktop, scroll: null, wait: 6000, bench: true },
   { name: "bench-t2", path: "/?tier=2&bench", device: desktop, scroll: null, wait: 6000, bench: true },
@@ -234,7 +236,10 @@ async function main() {
           expression: "document.querySelector('body > .relative').style.visibility = 'hidden'",
         });
         await sleep(300);
-        const { data } = await send("Page.captureScreenshot", { format: shot.still.format, quality: shot.still.quality });
+        // a clip counts from the top of the page, not of the screen
+        const { result: scrolled } = await send("Runtime.evaluate", { expression: "scrollY" });
+        const clip = shot.still.clip && { ...shot.still.clip, y: shot.still.clip.y + scrolled.value };
+        const { data } = await send("Page.captureScreenshot", { format: shot.still.format, quality: shot.still.quality, clip });
         const file = join(process.cwd(), shot.still.file);
         mkdirSync(join(file, ".."), { recursive: true });
         writeFileSync(file, Buffer.from(data, "base64"));

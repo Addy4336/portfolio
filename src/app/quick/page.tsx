@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { site } from "@content/site";
 import { CopyEmail } from "@/components/CopyEmail";
-import { getProjects } from "@/lib/projects";
+import { getWork } from "@/lib/projects";
 
 const work = `${site.role} working on ${site.focus.join(" and ")}`;
 
@@ -35,7 +35,7 @@ function PaperUrl({ href }: { href: string }) {
 
 /** Everything a recruiter needs, on one screen and one printed page. No 3D here (see Stage). */
 export default function QuickPage() {
-  const projects = getProjects();
+  const projects = getWork();
   const [job] = site.experience;
   const [school] = site.education;
 
