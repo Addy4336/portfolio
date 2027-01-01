@@ -13,6 +13,7 @@ import { boot, BOOT_SECONDS, FALL_SECONDS, CITY_READY_EVENT, tellPage, type City
 import { CameraRig } from "./CameraRig";
 import { CityPicker } from "./CityPicker";
 import { DoorCard } from "./DoorCard";
+import { GrowScreen } from "./GrowScreen";
 import { Agents } from "./city/Agents";
 import { Air } from "./city/Air";
 import { Arrival } from "./city/Arrival";
@@ -292,6 +293,7 @@ export default function Scene({ tier, isMobile, gpu = 2, projects, onReady, onCo
         <CameraRig isMobile={isMobile} still={still} />
       </SignAtlas>
       <CityPicker projects={projects} />
+      <GrowScreen projects={projects} />
       <BatchShaders />
       {staged && <Precompile onDone={onCompiled} />}
       <BootClock agents={walking} still={still} onReady={onReady} />

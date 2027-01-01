@@ -2,7 +2,7 @@
 
 import { useThree } from "@react-three/fiber";
 import { useEffect } from "react";
-import type { PerspectiveCamera } from "three";
+import { Matrix4, type PerspectiveCamera } from "three";
 import { fx, type Fx } from "@/lib/fx";
 import { frameStats, type FrameStats } from "@/lib/frame-stats";
 import { flightState } from "./flight";
@@ -20,8 +20,8 @@ declare global {
       parts: Record<string, number>;
     };
     __cityFx?: Fx;
-    /** Where the camera is now, for checking flights. */
-    __cityCamera?: () => { position: number[]; quaternion: number[]; fov: number; time: number; flying: boolean };
+    /** Where the camera is now, for checking flights. `view` takes a world point to the screen (column-major, clip space). */
+    __cityCamera?: () => { position: number[]; quaternion: number[]; fov: number; view: number[]; time: number; flying: boolean };
     __cityFps?: (seconds?: number) => Promise<FrameStats>;
   }
 }
@@ -95,6 +95,7 @@ export function Bench() {
       position: camera.position.toArray(),
       quaternion: camera.quaternion.toArray(),
       fov: (camera as PerspectiveCamera).fov,
+      view: new Matrix4().multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse).toArray(),
       time: clock.elapsedTime,
       flying: flightState.active,
     });

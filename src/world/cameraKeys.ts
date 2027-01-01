@@ -39,6 +39,24 @@ function districtShot(cx: number, cz: number, lift: number, textSide: "left" | "
   };
 }
 
+/**
+ * A district on its case-study page: its billboard stays hidden behind the page's picture and its name sign shows above it.
+ * The page lays that picture out higher in windows up to 700 px tall, so those can have a `short` frame. Where that leaves
+ * no room for the sign under the header (Estate, Exchange), the sign stays behind the picture too rather than being cut in half.
+ */
+function workShot(shot: CameraShot, tall: CameraKey["frame"], short = tall): CameraShot {
+  const { position, target, fov } = shot.desktop;
+  const desktop: CameraKey = {
+    position,
+    target,
+    fov,
+    get frame() {
+      return typeof window !== "undefined" && window.innerHeight <= 700 ? short : tall;
+    },
+  };
+  return { ...shot, desktop };
+}
+
 /** From beyond the park island (Park.tsx), on the line through the model's tower and HQ: the model in front, the real city behind it. */
 const PARK_SHOT: CameraShot = {
   desktop: { position: [-16.2, 2.6, -4.26], target: [-10.6, 1.72, -2.79], fov: 45, frame: [-0.2, 0.02] },
@@ -71,10 +89,10 @@ export const CAMERA_KEYS = {
     mobile: { position: [-6, 6, -35], target: [2.5, 3.6, -13], fov: 52, frame: [0.15, 0.275] },
   },
   // Case-study pages: the same districts, always framed right of the text.
-  "work-studio": districtShot(4, -4, 0.1, "left"),
-  "work-estate": districtShot(-4, -4, 0.1, "left"),
+  "work-studio": workShot(districtShot(4, -4, 0.1, "left"), [-0.2, -0.1], [-0.2, 0.052]),
+  "work-estate": workShot(districtShot(-4, -4, 0.1, "left"), [-0.265, -0.0715]),
   "work-lab": districtShot(4, 4, 0.5, "left"),
-  "work-exchange": districtShot(-4, 4, 0, "left"),
+  "work-exchange": workShot(districtShot(-4, 4, 0, "left"), [-0.2, -0.055]),
   "work-park": PARK_SHOT,
 } satisfies Record<string, CameraShot>;
 
