@@ -165,7 +165,7 @@ function PhoneLoop({ resting }: { resting: boolean }) {
       frame = requestAnimationFrame(loop);
       if (resting && boot.value >= 1 && now - last < 30) return;
       last = now;
-      invalidate();
+      invalidate(resting ? 1 : 2); // asked for one frame at a time, R3F stops its loop after each and draws only every second one
     });
     return () => cancelAnimationFrame(frame);
   }, [invalidate, resting]);
