@@ -56,8 +56,9 @@ export function Contact({ name, availability, location, joining, email, resume, 
       </section>
 
       <footer className="relative border-t border-line bg-void/85 px-4 pb-24 pt-8 sm:px-8">
-        <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-4 text-sm text-paper-dim">
-          <p>
+        <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-4 text-sm text-paper-dim desk:beside:flex-col desk:beside:items-start">
+          {/* half the window at most: the command bar floats on the right */}
+          <p className="desk:beside:max-w-[50vw]">
             © {name}. The whole city is drawn in code with three.js and React
             Three Fiber: not a single 3D model was downloaded. The cursor, station board and button
             light are adapted from{" "}
@@ -71,13 +72,13 @@ export function Contact({ name, availability, location, joining, email, resume, 
             .
             <span className="city-off mt-2 block">
               Too much motion?{" "}
-              <a href="?tier=0" className="text-paper underline underline-offset-4">
+              <a href="?tier=0" className="-my-3.5 inline-block py-3.5 text-paper underline underline-offset-4">
                 Turn the moving city off
               </a>
             </span>
             <span className="city-on mt-2 hidden">
               The city is standing still.{" "}
-              <a href="?tier=auto" className="text-paper underline underline-offset-4">
+              <a href="?tier=auto" className="-my-3.5 inline-block py-3.5 text-paper underline underline-offset-4">
                 Turn it back on
               </a>
             </span>

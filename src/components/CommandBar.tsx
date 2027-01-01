@@ -289,7 +289,7 @@ export function CommandBar({ projects, recorded }: { projects: CityProject[]; re
             <ArrowUp size={17} aria-hidden />
           </button>
         </form>
-        {atTop && !shown && <div className="hidden lg:block">{chips}</div>}
+        {atTop && !left && !shown && <div className="hidden lg:beside:block">{chips}</div>}
       </div>
 
       {/* With the text under the city it sits in the header's free space, left of its buttons, so it is always there and never over the page. */}

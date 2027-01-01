@@ -110,7 +110,7 @@ await withChrome({ width: view.width, height: view.height, args: ["--hide-scroll
     await run(60, { film: false, until: ready });
     await run(4, { film: false });
     await run(0.8);
-    await click(`document.querySelector("[aria-label='Ask the city'][data-ui] button")`);
+    await click(`[...document.querySelectorAll("[aria-label='Ask the city'][data-ui] button")].find((b) => b.checkVisibility())`);
     await run(0.6);
     for (const letter of "show me the interview project") {
       await page.send("Input.insertText", { text: letter });

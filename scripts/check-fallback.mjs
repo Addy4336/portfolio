@@ -35,7 +35,22 @@ const cases = [
         return ctx; };`,
     tier: "0",
   },
-  { name: "turned-off", ready: true, act: `document.querySelector("footer .city-off a").click()`, tier: "0" },
+  {
+    name: "turned-off",
+    ready: true,
+    act: `document.querySelector("footer .city-off a").click()`,
+    tier: "0",
+    // The choice has to last on the next page, and the footer has to offer the way back.
+    async then(page) {
+      const tier = "document.documentElement.dataset.tier";
+      await page.send("Page.navigate", { url: `${BASE}/work/interviewiq/` });
+      const lasts = await page.waitFor(`location.pathname.startsWith("/work/") && ${tier} === "0"`, 10_000);
+      await page.send("Page.navigate", { url: `${BASE}/` });
+      const offered = await page.waitFor(`location.pathname === "/" && ${tier} === "0" && !!document.querySelector("footer .city-on")?.offsetHeight`, 10_000);
+      await page.evaluate(`document.querySelector("footer .city-on a").click()`);
+      return { lasts, offered, "back on": await page.waitFor(READY, 25_000) };
+    },
+  },
   // Control: nothing goes wrong, so the city must stay.
   { name: "healthy", ready: true, tier: "2" },
 ];
@@ -60,7 +75,8 @@ async function check(page, c) {
   const { data } = await page.send("Page.captureScreenshot", { format: "png" });
   writeFileSync(`${OUT}/${c.name}.png`, Buffer.from(data, "base64"));
   const fallback = c.tier === "0";
-  return { ok: s.tier === c.tier && s.sections === 4 && s.canvas === !fallback && s.still === fallback && (s.status === "static view") === fallback && s.cursor === !fallback, ...s };
+  const then = (await c.then?.(page)) ?? {};
+  return { ok: Object.values(then).every(Boolean) && s.tier === c.tier && s.sections === 4 && s.canvas === !fallback && s.still === fallback && (s.status === "static view") === fallback && s.cursor === !fallback, ...s, ...then };
 }
 
 // The 3D cases share one browser and take turns: several at once starve a laptop and

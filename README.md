@@ -17,7 +17,7 @@ npm run preview    # serve out/ on http://localhost:4173
 npm test           # validates every project file
 ```
 
-Add `?tier=0` … `?tier=3` to any URL to force a device tier (0 = no WebGL).
+Add `?tier=0` … `?tier=3` to any URL to force a device tier (0 = no WebGL). It lasts for that browser tab; `?tier=auto` goes back to choosing by device.
 
 ## Add a project
 
@@ -76,6 +76,7 @@ scripts/            checks, measurements, screenshots and clips
 - `bash scripts/lighthouse.sh http://localhost:4173/ label` (with `npm run preview`
   running) prints Lighthouse scores for mobile and desktop.
 - `?bench` exposes `window.__cityBench()` in the console: real GPU cost per frame.
+- `?fps` shows frames a second and the current sharpness in the corner, for real phones ([phone test](docs/phone-test.md)).
 
 ## Visual QA
 

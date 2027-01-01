@@ -270,10 +270,10 @@ export function SignAtlas({ children }: { children: ReactNode }) {
         // and one that would sit under the header drops below it
         const top = 1 - (HEADER + (plate * aspect) / 2) / (vh / 2);
         if (framing.phone) {
-          // no names behind the page's text, which starts at its heading; a small phone held sideways has no room for any
+          // no names behind the page's text, which starts at its heading; a phone held sideways, or a very narrow one, has no room for any
           const text = 1 - (2 * (framing.heading - window.scrollY)) / vh;
           const bottom = Math.min(y, top) - (plate * aspect) / vh;
-          opacity *= vw > vh ? 0 : Math.min(1, Math.max(0, (bottom - text) / 0.02));
+          opacity *= vw > vh || vw < 350 ? 0 : Math.min(1, Math.max(0, (bottom - text) / 0.02));
         }
         if ((Math.abs(x) > edge && Math.abs(x) < edge + 0.6) || y > top) {
           const inside = Math.min(edge, Math.max(-edge, x));

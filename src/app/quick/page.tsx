@@ -76,17 +76,17 @@ export default function QuickPage() {
           <ul className="mt-4 print:mt-2 print:flex print:flex-wrap print:gap-x-6">
             {site.email && (
               <li>
-                <a href={`mailto:${site.email}`} className={`${link} inline-block py-2 print:py-0`}>
+                <a href={`mailto:${site.email}`} className={`${link} inline-block py-3 print:py-0`}>
                   {site.email}
                 </a>
               </li>
             )}
             <li className="flex flex-wrap gap-x-6 print:contents">
-              <a href={site.links.linkedin} target="_blank" rel="noreferrer" className={`${link} py-2 print:block print:py-0`}>
+              <a href={site.links.linkedin} target="_blank" rel="noreferrer" className={`${link} py-3 print:block print:py-0`}>
                 LinkedIn
                 <PaperUrl href={site.links.linkedin} />
               </a>
-              <a href={site.links.github} target="_blank" rel="noreferrer" className={`${link} py-2 print:block print:py-0`}>
+              <a href={site.links.github} target="_blank" rel="noreferrer" className={`${link} py-3 print:block print:py-0`}>
                 GitHub
                 <PaperUrl href={site.links.github} />
               </a>
@@ -98,7 +98,7 @@ export default function QuickPage() {
               )}
             </li>
           </ul>
-          <Link href="/" className={`${link} mt-6 inline-block py-2 text-paper-dim print:hidden`}>
+          <Link href="/" className={`${link} mt-6 inline-block py-3 text-paper-dim print:hidden`}>
             Explore the full 3D city
           </Link>
         </header>
@@ -117,12 +117,12 @@ export default function QuickPage() {
                   <p className="mt-2 text-sm text-paper-dim print:mt-1">{p.role}</p>
                   <p className="mt-1 flex flex-wrap gap-x-6 text-sm">
                     {p.links.live && (
-                      <a href={p.links.live} target="_blank" rel="noreferrer" className={`${link} py-2 print:block print:py-0`}>
+                      <a href={p.links.live} target="_blank" rel="noreferrer" className={`${link} py-3 print:block print:py-0`}>
                         Try it live<span className="sr-only print:hidden">: {p.title}</span>
                         <PaperUrl href={p.links.live} />
                       </a>
                     )}
-                    <Link href={`/work/${p.slug}/`} className={`${link} py-2 print:block print:py-0`}>
+                    <Link href={`/work/${p.slug}/`} className={`${link} py-3 print:block print:py-0`}>
                       Read the case study<span className="sr-only print:hidden">: {p.title}</span>
                       <PaperUrl href={`/work/${p.slug}/`} />
                     </Link>
